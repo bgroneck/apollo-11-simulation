@@ -42,7 +42,7 @@ python3 scripts/run_apollo.py [--no-band-avoid]
 python3 scripts/run_convex.py [--pointing-deg=VALUE]
 ```
 
-## Full mission framework (work in progress)
+## Full mission framework
 
 `mission/` is the framework for a launch-to-splashdown simulation of an
 Apollo 11-style mission (mission Phase 1). It provides time scales and
@@ -50,7 +50,7 @@ frames, an analytic Moon/Sun ephemeris for July 1969, restricted n-body and
 conic models, a fixed-step RK4 propagator, targeting, the phase interface
 and hand-off contract, the historical event timeline, and the versioned
 mission data file. The phases themselves (ascent through entry) are added
-by later work. Docs: `docs/MISSION_CONTRACT.md` (interface, owners,
+by mission phases 2A-2C and chained in mission Phase 3 (below). Docs: `docs/MISSION_CONTRACT.md` (interface, owners,
 hand-off rules), `docs/MISSION_DATA_FORMAT.md`, `docs/CONVENTIONS.md`
 ("Mission conventions"), `docs/ASSUMPTIONS.md` (M items),
 `docs/SOURCES.md` ("Full mission").
@@ -62,6 +62,37 @@ python3 -m pytest -q tests/test_mission_*.py   # mission framework tests only (a
 Historical reference data with sources: `mission/data/apollo11_reference.json`
 (trajectory rows, maneuvers, masses, sites) and
 `mission/data/apollo11_events.json` (event timeline).
+
+## Mission simulation: pad to splashdown (mission Phase 3)
+
+All 14 phases chained from the historical pad state, each starting from the
+previous phase's end. Report with per-phase results vs. history, hand-off
+errors and Δv/propellant budgets: [`report/mission/index.md`](report/mission/index.md).
+Derivation of the chain and the powered-descent adapter:
+`docs/derivation_3_mission_chain.md`; assumptions P1-P6.
+
+```bash
+python3 scripts/run_mission.py            # full chain (about 5 min) -> results/mission.json.gz (data file, schema 1.1)
+                                          #                            and results/mission_summary.json
+python3 scripts/make_mission_report.py    # report/mission/ from the data file (about 15 s)
+python3 -m pytest -q tests/test_mission_3_chain.py          # adapter + data-file + report tests (about 10 s)
+MISSION_FULL=1 python3 -m pytest -q tests/test_mission_3_chain.py   # adds the full chain (about 5 min more)
+python3 scripts/investigate_tli_plane.py  # TLI plane investigation, report finding F1 (about 3 min)
+```
+
+`results/mission.json.gz` (about 0.9 MB, committed) is the interface to the
+walkthrough: trajectories of every vehicle in ECI, guidance channels,
+historical and simulated events (labelled), burns, hand-offs, Moon/Sun
+positions and orientations (`docs/MISSION_DATA_FORMAT.md`).
+
+Limitations: one nominal run, no dispersions; 3-DOF point masses, perfect
+navigation, point-mass Moon; reconstructed or simplified guidance in every
+phase except entry; no crew actions or program alarms in the simulation;
+RCS and consumables not modelled. Open findings (report section 6): the TLI
+needs a -441 m/s out-of-plane component (twice the historical plane
+change), and the transearth MCC-5 costs 54 m/s (history 1.5 m/s) because
+TEI is planned in-plane from a lunar orbit 2.1° off the historical
+departure plane.
 
 ## Mission 2A: launch to PDI, and the transearth coast
 
@@ -117,7 +148,9 @@ unverified atmosphere and parachute data (docs/ASSUMPTIONS.md E1-E10).
 - `descent/comparison.py`: method registry, margin metrics, one-run and one-trial runners
 - `descent/stats.py`, `descent/reporting.py`, `descent/figures.py`, `descent/interactive.py`: statistics, tables, figures, viewer
 - `scripts/`: run and report scripts (above)
-- `mission/`: full-mission framework (see above); `mission/phases/` holds phase implementations
+- `mission/`: full-mission framework (see above); `mission/phases/` holds phase implementations;
+  `mission/full_run.py` chains them
+- `report/mission/`: full-mission report (generated)
 - `docs/`: `CONVENTIONS.md` (frames, units, metric definitions), `ASSUMPTIONS.md`,
   `SOURCES.md` (all UNVERIFIED values), `apollo_guidance.md`, `convex_guidance.md` (derivations)
 

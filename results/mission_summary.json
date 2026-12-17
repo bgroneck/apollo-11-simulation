@@ -1,0 +1,2679 @@
+{
+ "ok": true,
+ "problems": [],
+ "solver_failures": {
+  "launch_ascent": 0,
+  "earth_parking_orbit": 0,
+  "tli": 0,
+  "translunar_coast": 0,
+  "lunar_orbit_insertion": 0,
+  "lunar_orbit_predescent": 0,
+  "powered_descent": 0,
+  "lunar_surface": 0,
+  "lm_ascent": 0,
+  "rendezvous": 0,
+  "lunar_orbit_postdocking": 0,
+  "tei": 0,
+  "transearth_coast": 0,
+  "entry": 0
+ },
+ "phases": [
+  {
+   "phase_id": "launch_ascent",
+   "title": "Saturn V ascent from the pad to Earth parking orbit insertion",
+   "get_start_s": 0.0,
+   "get_end_s": 716.9344360351563,
+   "hist_first_event_get_s": 0.0,
+   "hist_last_event_get_s": 699.33,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 134055.83269268653
+   },
+   "target_errors": {
+    "target_error_eoi_position_m": 30249.25223626697,
+    "target_error_eoi_speed_mps": -0.02060498502032715,
+    "target_error_eoi_radius_m": -12.498600546270609,
+    "target_error_eoi_plane_deg": 0.0009452743381003207
+   },
+   "solver_entries": 52,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "earth_parking_orbit",
+   "title": "Coast in parking orbit to TLI ignition",
+   "get_start_s": 716.9344360351563,
+   "get_end_s": 9856.2,
+   "hist_first_event_get_s": 709.33,
+   "hist_last_event_get_s": 709.33,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 134055.83269268653
+   },
+   "target_errors": {},
+   "solver_entries": 0,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "tli",
+   "title": "S-IVB second burn, translunar injection",
+   "get_start_s": 9856.2,
+   "get_end_s": 10197.992541503907,
+   "hist_first_event_get_s": 9856.2,
+   "hist_last_event_get_s": 10203.03,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 61834.577409729565
+   },
+   "target_errors": {
+    "target_error_eccentricity": -3.6170453476480624e-05,
+    "target_error_plane_rad": 1.2724312292443366e-06,
+    "target_error_perigee_arg_rad": 8.530722583923954e-06,
+    "target_error_energy_J_per_kg": 1.6779414638876915
+   },
+   "solver_entries": 33,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "translunar_coast",
+   "title": "Transposition and docking, S-IVB separation, midcourse corrections, coast to LOI ignition",
+   "get_start_s": 10197.992541503907,
+   "get_end_s": 272990.37,
+   "hist_first_event_get_s": 10213.03,
+   "hist_last_event_get_s": 96298.64,
+   "vehicles_end": [
+    "CSM_LM"
+   ],
+   "primary_end": "CSM_LM",
+   "mass_end_kg": {
+    "CSM_LM": 43759.89546335383
+   },
+   "target_errors": {
+    "target_error_perilune_alt_m": -0.9381385897286236,
+    "target_error_perilune_get_s": 0.004531249986030161,
+    "target_error_site_crossrange_m": 0.030417974430179545
+   },
+   "solver_entries": 4,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "title": "LOI-1 and LOI-2 (circularization) SPS burns",
+   "get_start_s": 272990.37,
+   "get_end_s": 288711.31396484375,
+   "hist_first_event_get_s": 272990.37,
+   "hist_last_event_get_s": 288713.63,
+   "vehicles_end": [
+    "CSM_LM"
+   ],
+   "primary_end": "CSM_LM",
+   "mass_end_kg": {
+    "CSM_LM": 32509.300811878915
+   },
+   "target_errors": {
+    "target_error_loi1_perilune_m": -0.34709035931155086,
+    "target_error_loi1_apolune_m": 15.107830245688092,
+    "target_error_loi2_perilune_m": -38.454668971244246,
+    "target_error_loi2_apolune_m": -29.676795469626086,
+    "target_error_site_crossrange_m": -10.92756035477783
+   },
+   "solver_entries": 2,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "title": "Lunar orbit coast, undocking, separation, DOI, coast to PDI",
+   "get_start_s": 288711.31396484375,
+   "get_end_s": 369339.5883606441,
+   "hist_first_event_get_s": 360720.0,
+   "hist_last_event_get_s": 368453.0,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM": 14996.706612941798
+   },
+   "target_errors": {
+    "target_error_pdi_alt_m": -0.8380132510792464,
+    "target_error_pdi_arc_m": -3.491457041935064,
+    "target_error_site_crossrange_m": -0.10345238394213076
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "powered_descent",
+   "title": "PDI to touchdown, existing descent/ package and P63/P64 guidance",
+   "get_start_s": 369339.5883606441,
+   "get_end_s": 370027.5369995646,
+   "hist_first_event_get_s": 369185.01,
+   "hist_last_event_get_s": 369941.4,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM": 7803.629432982986
+   },
+   "target_errors": {
+    "target_error_landing_position_m": 5.607001361742361
+   },
+   "solver_entries": 2,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_surface",
+   "title": "LM on the surface, CSM in orbit, to LM liftoff",
+   "get_start_s": 370027.5369995646,
+   "get_end_s": 448095.34125222627,
+   "hist_first_event_get_s": 376800.0,
+   "hist_last_event_get_s": 401953.0,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "LM": 7803.629432982986,
+    "CSM": 17409.615286680317
+   },
+   "target_errors": {},
+   "solver_entries": 3,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lm_ascent",
+   "title": "LM ascent stage powered ascent to orbit insertion",
+   "get_start_s": 448095.34125222627,
+   "get_end_s": 448533.7752366013,
+   "hist_first_event_get_s": 447720.79,
+   "hist_last_event_get_s": 448155.67,
+   "vehicles_end": [
+    "CSM",
+    "LM_AS"
+   ],
+   "primary_end": "LM_AS",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM_AS": 2683.47861531362
+   },
+   "target_errors": {
+    "target_error_altitude_m": -0.0025246203877031803,
+    "target_error_radial_rate_mps": -0.07123620405426578,
+    "target_error_horizontal_velocity_mps": 0.0003428019135753857,
+    "target_error_out_of_plane_position_m": 0.022500693235348614,
+    "target_error_out_of_plane_velocity_mps": 0.02418378831243222
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "rendezvous",
+   "title": "CSI, CDH, TPI, midcourse corrections, braking, docking",
+   "get_start_s": 448533.7752366013,
+   "get_end_s": 461193.90286118677,
+   "hist_first_event_get_s": 451175.0,
+   "hist_last_event_get_s": 460980.0,
+   "vehicles_end": [
+    "CSM_LM_AS"
+   ],
+   "primary_end": "CSM_LM_AS",
+   "mass_end_kg": {
+    "CSM_LM_AS": 20061.11905527532
+   },
+   "target_errors": {
+    "target_error_delta_h_m": -7.916367616504431,
+    "target_error_tpi_time_s": -3.4406936630257405
+   },
+   "solver_entries": 6,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_postdocking",
+   "title": "Crew transfer, LM jettison, separation, coast to TEI ignition",
+   "get_start_s": 461193.90286118677,
+   "get_end_s": 487869.639002372,
+   "hist_first_event_get_s": 468571.2,
+   "hist_last_event_get_s": 469801.0,
+   "vehicles_end": [
+    "CSM"
+   ],
+   "primary_end": "CSM",
+   "mass_end_kg": {
+    "CSM": 17405.51081801091
+   },
+   "target_errors": {},
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "tei",
+   "title": "Transearth injection SPS burn",
+   "get_start_s": 487869.639002372,
+   "get_end_s": 488032.1217779328,
+   "hist_first_event_get_s": 487422.28,
+   "hist_last_event_get_s": 487573.69,
+   "vehicles_end": [
+    "CSM"
+   ],
+   "primary_end": "CSM",
+   "mass_end_kg": {
+    "CSM": 12633.959772062542
+   },
+   "target_errors": {
+    "target_error_ei_get_s": 1000.6203737332253,
+    "target_error_ei_fpa_deg": -0.0007301543500126684,
+    "target_error_ei_lat_deg": -3.866090397632748,
+    "target_error_ei_lon_deg": -0.0008033627544534738
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "transearth_coast",
+   "title": "Transearth coast, midcourse corrections, CM/SM separation, coast to entry interface",
+   "get_start_s": 488032.1217779328,
+   "get_end_s": 702161.3895751953,
+   "hist_first_event_get_s": 541797.4,
+   "hist_last_event_get_s": 701352.7,
+   "vehicles_end": [
+    "CM"
+   ],
+   "primary_end": "CM",
+   "mass_end_kg": {
+    "CM": 5491.824260538
+   },
+   "target_errors": {
+    "target_error_ei_fpa_deg": 4.933641749466916e-05,
+    "target_error_ei_lat_deg": 0.00015982383430314552,
+    "target_error_ei_lon_deg": 7.686225149898158e-05
+   },
+   "solver_entries": 3,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "entry",
+   "title": "Entry guidance from entry interface to drogue deploy and splashdown",
+   "get_start_s": 702161.3895751953,
+   "get_end_s": 703107.181660376,
+   "hist_first_event_get_s": 702185.7,
+   "hist_last_event_get_s": 703115.0,
+   "vehicles_end": [
+    "CM"
+   ],
+   "primary_end": "CM",
+   "mass_end_kg": {
+    "CM": 4937.307588213
+   },
+   "target_errors": {
+    "target_error_splashdown_miss_m": 494.6152116626018,
+    "target_error_splashdown_miss_nmi": 0.2670708486299146
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  }
+ ],
+ "burns": [
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IC hold-down (on pad, restrained)",
+   "vehicle": "SATURN",
+   "engine": "S-IC 5 x F-1",
+   "reference_key": null,
+   "get_ignition_s": -6.4,
+   "duration_s": 6.4,
+   "dv_mps": 0.0,
+   "propellant_kg": 39374.0,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IC",
+   "vehicle": "SATURN",
+   "engine": "S-IC 5 x F-1",
+   "reference_key": null,
+   "get_ignition_s": 0.0,
+   "duration_s": 161.63,
+   "dv_mps": 3628.157960045435,
+   "propellant_kg": 2074429.084949769,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-II",
+   "vehicle": "SATURN",
+   "engine": "S-II 5/4 x J-2",
+   "reference_key": null,
+   "get_ignition_s": 163.04,
+   "duration_s": 385.18000000000006,
+   "dv_mps": 4653.148327029588,
+   "propellant_kg": 439847.04182340746,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IVB first burn",
+   "vehicle": "SATURN",
+   "engine": "S-IVB J-2",
+   "reference_key": "s_ivb_first_burn",
+   "get_ignition_s": 552.2,
+   "duration_s": 154.73443603515625,
+   "dv_mps": 901.0585017622226,
+   "propellant_kg": 32695.608736193448,
+   "hist_get_ignition_s": 552.2,
+   "hist_duration_s": 147.13,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "tli",
+   "name": "TLI (S-IVB second burn)",
+   "vehicle": "SATURN",
+   "engine": "S-IVB J-2",
+   "reference_key": "tli",
+   "get_ignition_s": 9856.2,
+   "duration_s": 341.79254150390625,
+   "dv_mps": 3194.6850316752134,
+   "propellant_kg": 72221.25528295699,
+   "hist_get_ignition_s": 9856.2,
+   "hist_duration_s": 346.83,
+   "hist_dv_mps": 3050.4688800000004,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "translunar_coast",
+   "name": "Evasive maneuver",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "evasive_maneuver",
+   "get_ignition_s": 16801.72,
+   "duration_s": 2.796484374997817,
+   "dv_mps": 6.004708932430611,
+   "propellant_kg": 85.23362666960747,
+   "hist_get_ignition_s": 16801.72,
+   "hist_duration_s": 2.93,
+   "hist_dv_mps": 6.00456,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "translunar_coast",
+   "name": "MCC-2",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "mcc1",
+   "get_ignition_s": 96298.64,
+   "duration_s": 1.8310546875,
+   "dv_mps": 3.93803595853905,
+   "propellant_kg": 55.80844042656099,
+   "hist_get_ignition_s": 96298.64,
+   "hist_duration_s": 3.13,
+   "hist_dv_mps": 6.3703199999999995,
+   "hist_propellant_kg": 97.06876717999694
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "name": "LOI-1",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "loi1",
+   "get_ignition_s": 272990.37,
+   "duration_s": 354.56396484375,
+   "dv_mps": 876.3637162490352,
+   "propellant_kg": 10806.701757447423,
+   "hist_get_ignition_s": 272990.37,
+   "hist_duration_s": 357.53,
+   "hist_dv_mps": 889.254,
+   "hist_propellant_kg": 10897.10309688
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "name": "LOI-2",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "loi2",
+   "get_ignition_s": 288696.75,
+   "duration_s": 14.56396484375,
+   "dv_mps": 41.90396809776984,
+   "propellant_kg": 443.89289402749637,
+   "hist_get_ignition_s": 288696.75,
+   "hist_duration_s": 16.88,
+   "hist_dv_mps": 48.402240000000006,
+   "hist_propellant_kg": 505.3019001799985
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "name": "CSM separation",
+   "vehicle": "CSM",
+   "engine": "SM RCS (4 thrusters)",
+   "reference_key": "csm_lm_separation",
+   "get_ignition_s": 362392.9,
+   "duration_s": 8.05029296875,
+   "dv_mps": 0.8229617970274776,
+   "propellant_kg": 5.038636338598735,
+   "hist_get_ignition_s": 362392.9,
+   "hist_duration_s": 9.0,
+   "hist_dv_mps": 0.8229600000000001,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "name": "DOI",
+   "vehicle": "LM",
+   "engine": "LM DPS",
+   "reference_key": "doi",
+   "get_ignition_s": 366003.33259892534,
+   "duration_s": 28.579980468784925,
+   "dv_mps": 19.853276664879246,
+   "propellant_kg": 97.94027591820304,
+   "hist_get_ignition_s": 365774.0,
+   "hist_duration_s": 30.0,
+   "hist_dv_mps": 23.286720000000003,
+   "hist_propellant_kg": 121.56275515999914
+  },
+  {
+   "phase_id": "powered_descent",
+   "name": "Powered descent (DPS)",
+   "vehicle": "LM",
+   "engine": "LM DPS",
+   "reference_key": "powered_descent",
+   "get_ignition_s": 369339.5883606441,
+   "duration_s": 687.9486389204976,
+   "dv_mps": 1992.2036842822934,
+   "propellant_kg": 7193.077179958812,
+   "hist_get_ignition_s": 369185.01,
+   "hist_duration_s": 756.39,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": 7823.742634708
+  },
+  {
+   "phase_id": "lm_ascent",
+   "name": "LM ascent (APS)",
+   "vehicle": "LM_AS",
+   "engine": "APS",
+   "reference_key": "lm_ascent",
+   "get_ignition_s": 448095.34125222627,
+   "duration_s": 438.4339843750349,
+   "dv_mps": 1856.7233424197195,
+   "propellant_kg": 2204.7049192283803,
+   "hist_get_ignition_s": 447720.79,
+   "hist_duration_s": 434.88,
+   "hist_dv_mps": 1850.16648,
+   "hist_propellant_kg": 2199.01580976
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "CSI",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "csi",
+   "get_ignition_s": 451573.8924748136,
+   "duration_s": 39.76552357536275,
+   "dv_mps": 13.234174032283786,
+   "propellant_kg": 12.458512928367327,
+   "hist_get_ignition_s": 451175.0,
+   "hist_duration_s": 47.0,
+   "hist_dv_mps": 15.6972,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "CDH",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "cdh",
+   "get_ignition_s": 455071.58643439284,
+   "duration_s": 11.703059717314318,
+   "dv_mps": 3.9065977296011587,
+   "propellant_kg": 3.666561073018329,
+   "hist_get_ignition_s": 454669.6,
+   "hist_duration_s": 17.8,
+   "hist_dv_mps": 6.06552,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "TPI",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "tpi",
+   "get_ignition_s": 457806.4645429383,
+   "duration_s": 22.35709244577447,
+   "dv_mps": 7.477970867621099,
+   "propellant_kg": 7.004462665970095,
+   "hist_get_ignition_s": 457431.8,
+   "hist_duration_s": 22.7,
+   "hist_dv_mps": 7.7114400000000005,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "LM MCC1",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "lm_mcc1",
+   "get_ignition_s": 458706.462359598,
+   "duration_s": 0.004366680572275072,
+   "dv_mps": 0.0014624838698516474,
+   "propellant_kg": 0.001368078211271495,
+   "hist_get_ignition_s": 458310.8,
+   "hist_duration_s": null,
+   "hist_dv_mps": 0.3048,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "LM MCC2",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "lm_mcc2",
+   "get_ignition_s": 459606.3760782054,
+   "duration_s": 0.1769294657278806,
+   "dv_mps": 0.059257655283692603,
+   "propellant_kg": 0.05543188767524043,
+   "hist_get_ignition_s": 459210.8,
+   "hist_duration_s": null,
+   "hist_dv_mps": 0.45720000000000005,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "TPF braking",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "tpf",
+   "get_ignition_s": 460203.29739243677,
+   "duration_s": 990.60546875,
+   "dv_mps": 9.410721680360268,
+   "propellant_kg": 8.788510085374583,
+   "hist_get_ignition_s": 459969.8,
+   "hist_duration_s": 28.4,
+   "hist_dv_mps": 9.57072,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "lunar_orbit_postdocking",
+   "name": "CSM separation",
+   "vehicle": "CSM",
+   "engine": "SM RCS",
+   "reference_key": "csm_final_separation",
+   "get_ignition_s": 470014.90286118677,
+   "duration_s": 7.4477479078341275,
+   "dv_mps": 0.6705600000282508,
+   "propellant_kg": 4.104468669404014,
+   "hist_get_ignition_s": 469801.0,
+   "hist_duration_s": 7.2,
+   "hist_dv_mps": 0.67056,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "tei",
+   "name": "TEI",
+   "vehicle": "CSM",
+   "engine": "SPS",
+   "reference_key": "tei",
+   "get_ignition_s": 487869.639002372,
+   "duration_s": 162.48277556081302,
+   "dv_mps": 994.8979273473991,
+   "propellant_kg": 4771.5510459483685,
+   "hist_get_ignition_s": 487422.28,
+   "hist_duration_s": 151.41,
+   "hist_dv_mps": 999.4392,
+   "hist_propellant_kg": 4614.395180009997
+  },
+  {
+   "phase_id": "transearth_coast",
+   "name": "MCC-5",
+   "vehicle": "CSM",
+   "engine": "SPS",
+   "reference_key": "mcc5",
+   "get_ignition_s": 541797.4,
+   "duration_s": 7.17724609375,
+   "dv_mps": 53.968091016453776,
+   "propellant_kg": 218.7542042214136,
+   "hist_get_ignition_s": 541797.4,
+   "hist_duration_s": 10.0,
+   "hist_dv_mps": 1.4630400000000001,
+   "hist_propellant_kg": null
+  }
+ ],
+ "handoffs": [
+  {
+   "from": "launch_ascent",
+   "to": "earth_parking_orbit",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "earth_parking_orbit",
+   "to": "tli",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "tli",
+   "to": "translunar_coast",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "translunar_coast",
+   "to": "lunar_orbit_insertion",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM"
+   ]
+  },
+  {
+   "from": "lunar_orbit_insertion",
+   "to": "lunar_orbit_predescent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM"
+   ]
+  },
+  {
+   "from": "lunar_orbit_predescent",
+   "to": "powered_descent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "powered_descent",
+   "to": "lunar_surface",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "lunar_surface",
+   "to": "lm_ascent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "lm_ascent",
+   "to": "rendezvous",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM_AS"
+   ]
+  },
+  {
+   "from": "rendezvous",
+   "to": "lunar_orbit_postdocking",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM_AS"
+   ]
+  },
+  {
+   "from": "lunar_orbit_postdocking",
+   "to": "tei",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM"
+   ]
+  },
+  {
+   "from": "tei",
+   "to": "transearth_coast",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM"
+   ]
+  },
+  {
+   "from": "transearth_coast",
+   "to": "entry",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CM"
+   ]
+  }
+ ],
+ "wall_time_s": 270.87716937065125,
+ "site": {
+  "landing_lat_deg": 0.67408,
+  "landing_lon_deg": 23.47297
+ },
+ "metrics": {
+  "launch_ascent": {
+   "pitch_kick_deg": 1.3385650678752472,
+   "s_ic_propellant_burned_in_flight_kg": 2074429.084949769,
+   "s_ic_oeco_alt_m": 66918.30210069753,
+   "s_ic_oeco_alt_hist_m": 66118.25200000001,
+   "s_ic_oeco_speed_mps": 2770.52628020315,
+   "s_ic_oeco_speed_hist_mps": 2764.10928,
+   "s_ic_oeco_fpa_deg": 19.113943229618187,
+   "s_ic_oeco_fpa_hist_deg": 19.114,
+   "s_ii_oeco_alt_m": 184318.30198284332,
+   "s_ii_oeco_alt_hist_m": 187314.984,
+   "s_ii_oeco_speed_mps": 6905.645132463107,
+   "s_ii_oeco_speed_hist_mps": 6916.15584,
+   "s_ii_oeco_fpa_deg": 0.880958303328176,
+   "s_ii_oeco_fpa_hist_deg": 0.619,
+   "s_ivb_cutoff_get_s": 706.9344360351563,
+   "s_ivb_cutoff_hist_get_s": 699.33,
+   "s_ivb_burn1_duration_s": 154.73443603515625,
+   "s_ivb_burn1_duration_hist_s": 147.13,
+   "eoi_mass_kg": 134055.83269268653,
+   "eoi_mass_hist_kg": 135669.0,
+   "eoi_s_ivb_propellant_kg": 74399.81778265655,
+   "eoi_perigee_alt_m": 183314.9985059891,
+   "eoi_apogee_alt_m": 185921.10254708957,
+   "eoi_perigee_hist_m": 183162.80000000002,
+   "eoi_apogee_hist_m": 185940.80000000002,
+   "eoi_inclination_deg": 32.520827133121955,
+   "eoi_inclination_hist_deg": 32.521,
+   "eoi_period_s": 5291.030594849616,
+   "eoi_period_hist_s": 5290.8,
+   "target_error_eoi_position_m": 30249.25223626697,
+   "target_error_eoi_speed_mps": -0.02060498502032715,
+   "target_error_eoi_radius_m": -12.498600546270609,
+   "target_error_eoi_plane_deg": 0.0009452743381003207,
+   "burn_S-IC_hold-down_propellant_kg": 39374.0,
+   "burn_S-IC_propellant_kg": 2074429.084949769,
+   "burn_S-II_propellant_kg": 439847.04182340746,
+   "burn_S-IVB_first_burn_propellant_kg": 32695.608736193448,
+   "rk4_step_s": 0.5,
+   "s_ic_rk4_step_s": 0.2,
+   "guidance_period_s": 2.0,
+   "igm_resolve_period_s": 10.0,
+   "igm_freeze_s": 40.0
+  },
+  "earth_parking_orbit": {
+   "rk4_step_s": 10.0,
+   "duration_s": 9139.265563964844,
+   "revolutions": 1.7273129308420874,
+   "start_periapsis_alt_m": 183314.9985059891,
+   "end_periapsis_alt_m": 179836.18287080247,
+   "start_apoapsis_alt_m": 185921.10254708957,
+   "end_apoapsis_alt_m": 200820.05230713263,
+   "start_inclination_deg": 32.520827133121955,
+   "end_inclination_deg": 32.55976789199864,
+   "start_period_s": 5291.030594849616,
+   "end_period_s": 5297.937460187903
+  },
+  "tli": {
+   "design_dv_lvlh_x_mps": -47.149486514577994,
+   "design_dv_lvlh_y_mps": 3147.4730506542905,
+   "design_dv_lvlh_z_mps": -441.2809798494335,
+   "design_dv_mps": 3178.60638989015,
+   "tli_cutoff_get_s": 10197.992541503907,
+   "tli_cutoff_hist_get_s": 10203.03,
+   "tli_duration_s": 341.79254150390625,
+   "tli_duration_hist_s": 346.83,
+   "tli_dv_achieved_mps": 3194.6850316752134,
+   "tli_dv_hist_mps": 3050.4688800000004,
+   "tli_propellant_kg": 72221.25528295699,
+   "s_ivb_propellant_left_kg": 2178.562499699561,
+   "c3_km2ps2": -1.473808599283591,
+   "c3_hist_km2ps2": -1.487528,
+   "eccentricity": 0.9757112587453359,
+   "eccentricity_hist": 0.975371,
+   "inclination_deg": 30.25702667186051,
+   "inclination_hist_deg": 31.386,
+   "plus10s_alt_m": 317062.35860462487,
+   "plus10s_alt_hist_m": 334436.012,
+   "plus10s_speed_mps": 10844.690063781325,
+   "plus10s_speed_hist_mps": 10834.29888,
+   "plus10s_fpa_deg": 7.820808219692801,
+   "plus10s_fpa_hist_deg": 7.367,
+   "target_error_eccentricity": -3.6170453476480624e-05,
+   "target_error_plane_rad": 1.2724312292443366e-06,
+   "target_error_perigee_arg_rad": 8.530722583923954e-06,
+   "target_error_energy_J_per_kg": 1.6779414638876915,
+   "rk4_step_s": 0.5,
+   "guidance_period_s": 2.0
+  },
+  "translunar_coast": {
+   "mcc1_get_s": 42603.03,
+   "mcc1_dv_computed_mps": 2.6830045887324023,
+   "mcc1_executed": false,
+   "mcc2_get_s": 96298.64,
+   "mcc2_dv_computed_mps": 3.9379447633570104,
+   "mcc2_executed": true,
+   "mcc2_burn_s": 1.8310546875,
+   "mcc2_propellant_kg": 55.80844042656099,
+   "mcc2_dv_hist_mps": 6.3703199999999995,
+   "mcc3_get_s": 193790.37,
+   "mcc3_dv_computed_mps": 0.0003660806872298529,
+   "mcc3_executed": false,
+   "mcc4_get_s": 254990.37,
+   "mcc4_dv_computed_mps": 0.0003660806872298529,
+   "mcc4_executed": false,
+   "target_error_perilune_alt_m": -0.9381385897286236,
+   "target_error_perilune_get_s": 0.004531249986030161,
+   "target_error_site_crossrange_m": 0.030417974430179545,
+   "near_earth_step_s": 10.0,
+   "far_step_s": 60.0,
+   "near_moon_step_s": 10.0,
+   "rk4_step_s": 60.0,
+   "burn_rk4_step_s": 0.2,
+   "burn_guidance_period_s": 2.0,
+   "mcc_mode": "as_flown"
+  },
+  "lunar_orbit_insertion": {
+   "loi1_dv_mps": 876.3637162490352,
+   "loi1_dv_hist_mps": 889.254,
+   "loi1_duration_s": 354.56396484375,
+   "loi1_duration_hist_s": 357.53,
+   "loi1_propellant_kg": 10806.701757447423,
+   "loi1_propellant_hist_kg": 10897.10309688,
+   "loi1_perilune_alt_m": 111119.65290964069,
+   "loi1_apolune_alt_m": 314299.50783024565,
+   "loi1_perilune_hist_m": 111120.0,
+   "loi1_apolune_hist_m": 314284.39999999997,
+   "loi1_inclination_deg": 175.4960552843056,
+   "loi2_dv_mps": 41.90396809776984,
+   "loi2_dv_hist_mps": 48.402240000000006,
+   "loi2_duration_s": 14.56396484375,
+   "loi2_duration_hist_s": 16.88,
+   "loi2_propellant_kg": 443.89289402749637,
+   "loi2_propellant_hist_kg": 505.3019001799985,
+   "loi2_perilune_alt_m": 100895.54533102876,
+   "loi2_apolune_alt_m": 122387.52320453036,
+   "loi2_perilune_hist_m": 100934.0,
+   "loi2_apolune_hist_m": 122417.19999999998,
+   "loi2_inclination_deg": 175.49772327808833,
+   "loi2_period_s": 7134.733891679576,
+   "target_error_loi1_perilune_m": -0.34709035931155086,
+   "target_error_loi1_apolune_m": 15.107830245688092,
+   "target_error_loi2_perilune_m": -38.454668971244246,
+   "target_error_loi2_apolune_m": -29.676795469626086,
+   "target_error_site_crossrange_m": -10.92756035477783,
+   "loi1_ignition_get_s": 272990.37,
+   "loi1_ignition_hist_get_s": 272990.37,
+   "loi1_cutoff_get_s": 273344.93396484375,
+   "loi1_cutoff_hist_get_s": 273347.9,
+   "loi2_cutoff_get_s": 288711.31396484375,
+   "loi2_cutoff_hist_get_s": 288713.63,
+   "rk4_step_s": 0.2,
+   "guidance_period_s": 2.0,
+   "coast_rk4_step_s": 10.0
+  },
+  "lunar_orbit_predescent": {
+   "undocking_csm_mass_kg": 17414.653923018916,
+   "undocking_csm_mass_hist_kg": 16817.753584016,
+   "undocking_lm_mass_kg": 15094.646888860001,
+   "undocking_lm_mass_hist_kg": 15278.578594895002,
+   "separation_dv_mps": 0.8229617970274776,
+   "separation_duration_s": 8.05029296875,
+   "separation_duration_hist_s": 9.0,
+   "doi_ignition_get_s": 366003.33259892534,
+   "doi_ignition_hist_get_s": 365774.0,
+   "doi_dv_mps": 19.853276664879246,
+   "doi_dv_hist_mps": 23.286720000000003,
+   "doi_duration_s": 28.579980468784925,
+   "doi_duration_hist_s": 30.0,
+   "doi_propellant_kg": 97.94027591820304,
+   "doi_propellant_hist_kg": 121.56275515999914,
+   "descent_orbit_perilune_alt_m": 15226.627189023187,
+   "descent_orbit_apolune_alt_m": 120933.12470338726,
+   "csm_perilune_alt_m": 101335.40235982696,
+   "csm_apolune_alt_m": 121883.93840709911,
+   "pdi_get_s": 369339.5883606441,
+   "pdi_get_hist_s": 369185.01,
+   "pdi_alt_m": 15239.16198676196,
+   "pdi_alt_hist_m": 11852.800000000001,
+   "pdi_speed_inertial_mps": 1696.833323666312,
+   "pdi_speed_hist_mps": 1696.1815199999999,
+   "pdi_arc_to_site_m": 479996.5085428945,
+   "pdi_lm_mass_kg": 14996.706612941798,
+   "pdi_lm_ds_propellant_kg": 8019.004466757798,
+   "pdi_approach_azimuth_deg": 265.55755531720837,
+   "pdi_L_x_m": -478070.4182382649,
+   "pdi_L_y_m": 262.4174123558503,
+   "pdi_L_z_m": -51223.07023484283,
+   "pdi_L_vx_mps": 1636.9615823020133,
+   "pdi_L_vy_mps": -0.25916840219807397,
+   "pdi_L_vz_mps": 464.116783749983,
+   "target_error_pdi_alt_m": -0.8380132510792464,
+   "target_error_pdi_arc_m": -3.491457041935064,
+   "target_error_site_crossrange_m": -0.10345238394213076,
+   "rk4_step_s": 0.2,
+   "coast_rk4_step_s": 10.0,
+   "guidance_period_s": 2.0
+  },
+  "powered_descent": {
+   "approach_azimuth_deg": 265.55755531720837,
+   "pdi_L_x_m": -478070.4182382649,
+   "pdi_L_y_m": 262.4174123558503,
+   "pdi_L_z_m": -51223.07023484283,
+   "pdi_L_vx_mps": 1636.9615823020133,
+   "pdi_L_vy_mps": -0.25916840219807397,
+   "pdi_L_vz_mps": 464.116783749983,
+   "pdi_state_diff_from_nominal_m": 262.44338788682217,
+   "pdi_velocity_diff_from_nominal_mps": 11.486868342907908,
+   "model_mismatch_60s_coast_m": 0.03351462718578769,
+   "duration_s": 687.948638920486,
+   "hist_duration_s": 756.39,
+   "touchdown_get_s": 370027.5369995646,
+   "hist_touchdown_get_s": 369939.9,
+   "pdi_get_s": 369339.5883606441,
+   "hist_pdi_get_s": 369185.01,
+   "dv_achieved_mps": 1992.2036842822934,
+   "propellant_used_kg": 7193.077179958812,
+   "propellant_remaining_kg": 825.9272867989857,
+   "hist_propellant_remaining_kg": 349.2661249,
+   "touchdown_vertical_speed_mps": 0.9965998299963367,
+   "touchdown_horizontal_speed_mps": 6.802277435670482e-05,
+   "target_error_landing_position_m": 5.607001361742361,
+   "forbidden_band_time_s": 0.0,
+   "min_glide_slope_margin_m": -0.4905581031257532,
+   "p64_get_s": 369889.5883606441,
+   "p66_get_s": 369993.5883606441,
+   "rk4_step_s": 0.1,
+   "guidance_period_s": 2.0
+  },
+  "lunar_surface": {
+   "planned_csi_mps": 13.233505602123797,
+   "liftoff_guess_get_s": 447720.79,
+   "liftoff_get_s": 448095.34125222627,
+   "hist_liftoff_get_s": 447720.79,
+   "diff_liftoff_get_s": 374.55125222628703,
+   "surface_stay_s": 78067.80425266165,
+   "site_lat_deg": 0.6740656525643232,
+   "site_lon_deg": 23.472785637657083,
+   "site_height_m": -1.0477378964424133e-08,
+   "csm_rk4_step_s": 10.0
+  },
+  "lm_ascent": {
+   "rk4_step_s": 0.2,
+   "guidance_period_s": 2.0,
+   "aps_thrust_N": 15568.775653411749,
+   "aps_isp_s": 315.7094081586874,
+   "insertion_periapsis_alt_m": 16785.463180813007,
+   "insertion_apoapsis_alt_m": 89411.70084165456,
+   "insertion_inclination_deg": 175.5160654017506,
+   "burn_duration_s": 438.4339843750349,
+   "propellant_kg": 2204.7049192283803,
+   "dv_ideal_mps": 1856.7233171058153,
+   "dv_achieved_mps": 1856.7233424197195,
+   "vertical_rise_s": 8.0,
+   "target_error_altitude_m": -0.0025246203877031803,
+   "target_error_radial_rate_mps": -0.07123620405426578,
+   "target_error_horizontal_velocity_mps": 0.0003428019135753857,
+   "target_error_out_of_plane_position_m": 0.022500693235348614,
+   "target_error_out_of_plane_velocity_mps": 0.02418378831243222,
+   "hist_duration_s": 434.88,
+   "hist_dv_mps": 1850.16648,
+   "hist_propellant_kg": 2199.01580976,
+   "hist_periapsis_alt_m": 17408.8,
+   "hist_apoapsis_alt_m": 88896.0,
+   "diff_duration_s": 3.553984375034929,
+   "diff_dv_ideal_mps": 6.556837105815248,
+   "diff_propellant_kg": 5.689109468380138
+  },
+  "rendezvous": {
+   "rk4_step_coast_s": 10.0,
+   "rk4_step_burn_s": 0.5,
+   "terminal_guidance_period_s": 1.0,
+   "lm_rcs_thrust_N": 891.0009676460824,
+   "lm_rcs_isp_s": 290.0,
+   "delta_h_at_cdh_m": 27772.083632383496,
+   "target_error_delta_h_m": -7.916367616504431,
+   "target_error_tpi_time_s": -3.4406936630257405,
+   "intercept_time_planned_s": 460398.8122786665,
+   "docking_get_s": 461193.90286118677,
+   "closing_speed_at_contact_mps": 0.15001665595361047,
+   "propellant_kg": 31.974846718616845,
+   "lm_as_propellant_remaining_kg": 173.75544747000322,
+   "total_dv_ideal_mps": 34.090184434672864,
+   "csi_dv_mps": 13.23417402476938,
+   "csi_duration_s": 39.76552357536275,
+   "csi_hist_dv_mps": 15.6972,
+   "csi_get_ignition_minus_insertion_s": 3040.1172382123186,
+   "csi_hist_get_ignition_minus_insertion_s": 3019.3300000000163,
+   "cdh_dv_mps": 3.906597727391525,
+   "cdh_duration_s": 11.703059717314318,
+   "cdh_hist_dv_mps": 6.06552,
+   "cdh_get_ignition_minus_insertion_s": 6537.81119779154,
+   "cdh_hist_get_ignition_minus_insertion_s": 6513.929999999993,
+   "tpi_dv_mps": 7.47797086334484,
+   "tpi_duration_s": 22.35709244577447,
+   "tpi_hist_dv_mps": 7.7114400000000005,
+   "tpi_get_ignition_minus_insertion_s": 9272.689306336979,
+   "tpi_hist_get_ignition_minus_insertion_s": 9276.130000000005,
+   "lm_mcc1_dv_mps": 0.001462483869690652,
+   "lm_mcc1_duration_s": 0.004366680572275072,
+   "lm_mcc1_hist_dv_mps": 0.3048,
+   "lm_mcc1_get_ignition_minus_insertion_s": 10172.687122996722,
+   "lm_mcc1_hist_get_ignition_minus_insertion_s": 10155.130000000005,
+   "lm_mcc2_dv_mps": 0.05925765527924864,
+   "lm_mcc2_duration_s": 0.1769294657278806,
+   "lm_mcc2_hist_dv_mps": 0.45720000000000005,
+   "lm_mcc2_get_ignition_minus_insertion_s": 11072.600841604115,
+   "lm_mcc2_hist_get_ignition_minus_insertion_s": 11055.130000000005,
+   "tpf_dv_mps": 9.410721680018181,
+   "tpf_duration_s": 990.60546875,
+   "tpf_hist_dv_mps": 9.57072,
+   "tpf_get_ignition_minus_insertion_s": 11669.522155835468,
+   "tpf_hist_get_ignition_minus_insertion_s": 11814.130000000005,
+   "hist_total_dv_mps": 39.80688,
+   "docking_minus_insertion_s": 12660.127624585468,
+   "hist_docking_minus_insertion_s": 12824.330000000016
+  },
+  "lunar_orbit_postdocking": {
+   "rk4_step_coast_s": 10.0,
+   "rk4_step_burn_s": 0.5,
+   "sm_rcs_thrust_N": 1567.29464675263,
+   "sm_rcs_isp_s": 290.0,
+   "jettison_get_s": 468785.1028611868,
+   "separation_get_s": 470014.90286118677,
+   "tei_ignition_get_s": 487869.639002372,
+   "hist_tei_ignition_get_s": 487422.28,
+   "diff_tei_ignition_get_s": 447.3590023719589,
+   "separation_dv_mps": 0.6705599999986159,
+   "hist_separation_dv_mps": 0.67056,
+   "csm_mass_at_tei_kg": 17405.51081801091,
+   "hist_csm_mass_at_tei_kg": 16767.359471708998,
+   "planned_tei_dv_lvlh_mps": [
+    -71.14079720970243,
+    992.3510192180188
+   ],
+   "planned_tei_dv_mps": 994.897762772976
+  },
+  "tei": {
+   "rk4_step_burn_s": 0.5,
+   "rk4_steps_coast_to_ei_s": [
+    20.0,
+    60.0,
+    5.0
+   ],
+   "sps_thrust_N": 91188.54311284024,
+   "sps_isp_s": 316.6411517119654,
+   "dv_lvlh_radial_mps": -71.14079011880365,
+   "dv_lvlh_transverse_mps": 992.3510189843673,
+   "dv_lvlh_normal_mps": 0.0,
+   "dv_ideal_mps": 994.8977620327697,
+   "dv_achieved_mps": 994.8979273473991,
+   "duration_s": 162.48277556081302,
+   "propellant_kg": 4771.5510459483685,
+   "sm_propellant_remaining_kg": 542.7747611575414,
+   "hist_dv_mps": 999.4392,
+   "hist_duration_s": 151.41,
+   "hist_propellant_kg": 4614.395180009997,
+   "diff_dv_ideal_mps": -4.5414379672303085,
+   "diff_duration_s": 11.072775560813028,
+   "diff_ignition_get_s": 447.3590023719589,
+   "plane_angle_to_historical_departure_deg": 2.0811080580164636,
+   "post_burn_eccentricity_moon": 1.5918969884039624,
+   "post_burn_speed_mci_mps": 2614.7392625369234,
+   "predicted_ei_get_s": 703186.2803737333,
+   "predicted_ei_fpa_deg": -6.480730154350013,
+   "predicted_ei_lat_deg": -7.059390397632748,
+   "predicted_ei_lon_deg": 171.95949663724554,
+   "predicted_ei_speed_mps": 11031.797770551795,
+   "target_error_ei_get_s": 1000.6203737332253,
+   "target_error_ei_fpa_deg": -0.0007301543500126684,
+   "target_error_ei_lat_deg": -3.866090397632748,
+   "target_error_ei_lon_deg": -0.0008033627544534738
+  },
+  "transearth_coast": {
+   "mcc5_get_s": 541797.4,
+   "mcc5_dv_computed_mps": 53.9679013190863,
+   "mcc5_executed": true,
+   "mcc5_burn_s": 7.17724609375,
+   "mcc5_propellant_kg": 218.7542042214136,
+   "mcc5_dv_hist_mps": 1.4630400000000001,
+   "mcc6_get_s": 648185.66,
+   "mcc6_dv_computed_mps": 0.0028145499635288747,
+   "mcc6_executed": false,
+   "mcc7_get_s": 691385.66,
+   "mcc7_dv_computed_mps": 0.0028145499635288747,
+   "mcc7_executed": false,
+   "ei_get_s": 702161.3895751953,
+   "ei_get_hist_s": 702185.66,
+   "ei_fpa_deg": -6.479950663582506,
+   "ei_fpa_hist_deg": -6.48,
+   "ei_lat_deg": -3.193140176165697,
+   "ei_lat_hist_deg": -3.1933,
+   "ei_lon_deg": 171.96037686225148,
+   "ei_lon_hist_deg": 171.9603,
+   "ei_speed_mps": 11033.254845262763,
+   "ei_speed_hist_mps": 11032.043366400001,
+   "ei_azimuth_deg": 49.28245180584472,
+   "ei_azimuth_hist_deg": 50.1761,
+   "ei_height_m": 121919.26368627045,
+   "target_error_ei_fpa_deg": 4.933641749466916e-05,
+   "target_error_ei_lat_deg": 0.00015982383430314552,
+   "target_error_ei_lon_deg": 7.686225149898158e-05,
+   "rk4_step_s": 60.0,
+   "near_earth_step_s": 10.0,
+   "near_moon_step_s": 10.0,
+   "burn_rk4_step_s": 0.2,
+   "mcc_mode": "as_flown"
+  },
+  "entry": {
+   "rk4_step_s": 0.1,
+   "guidance_period_s": 2.0,
+   "dap_period_s": 0.1,
+   "ei_speed_inertial_mps": 11033.254845262763,
+   "ei_fpa_inertial_deg": -6.479950663582506,
+   "ei_azimuth_inertial_deg": 49.28245180584472,
+   "ei_altitude_m": 121919.26368627045,
+   "splashdown_lat_deg": 13.317752228644725,
+   "splashdown_lon_deg": -169.16605544171261,
+   "target_error_splashdown_miss_m": 494.6152116626018,
+   "target_error_splashdown_miss_nmi": 0.2670708486299146,
+   "hist_miss_nmi": 1.7,
+   "distance_to_actual_splashdown_m": 2629.613492190618,
+   "relative_range_m": 2776562.5862434087,
+   "relative_range_nmi": 1499.2238586627477,
+   "hist_relative_range_nmi": 1497.0,
+   "max_load_g": 6.588998495954395,
+   "ei_to_max_load_s": 82.59999999997672,
+   "max_load_parachute_stages_g": 12.670996854378997,
+   "hist_max_load_g": 6.73,
+   "hist_ei_to_max_load_s": 82.0,
+   "first_min_altitude_m": 55755.29580837302,
+   "ei_to_first_min_altitude_s": 88.0,
+   "hist_first_min_altitude_m": 55506.823200000006,
+   "hist_ei_to_first_min_altitude_s": 88.0,
+   "skip_peak_altitude_m": 66857.54110246431,
+   "ei_to_skip_peak_s": 249.0,
+   "hist_skip_peak_altitude_m": 67056.0,
+   "hist_ei_to_skip_peak_s": 256.0,
+   "lateral_switch_count": 5,
+   "hist_lateral_switch_count": 3,
+   "duration_s": 945.7920851807576,
+   "hist_ei_to_splashdown_s": 929.3399999999674,
+   "hist_ei_to_drogue_s_70fm30": 553.0,
+   "hist_ei_to_drogue_s_sp4029": 541.2399999999907,
+   "splash_descent_rate_mps": 9.391015753367473,
+   "mass_at_ei_kg": 5491.824260538,
+   "mass_at_splashdown_kg": 4937.307588213,
+   "huntest_final_lewd": 0.15,
+   "ei_to_005g_s": 28.0,
+   "hist_ei_to_005g_s": 30.0,
+   "ei_to_upcontrol_s": 108.0,
+   "hist_ei_to_upcontrol_s": 118.0,
+   "ei_to_kepler_s": null,
+   "ei_to_final_phase_s": 190.0,
+   "hist_ei_to_final_phase_s": 200.0,
+   "ei_to_drogue_s": 578.9215705872048,
+   "hist_ei_to_drogue_s": 553.0,
+   "ei_to_main_s": 645.5369926297572,
+   "ei_to_steering_off_s": 504.0,
+   "v_final_phase_mps": 6470.184613080754,
+   "hist_v_final_phase_mps": 6495.714720000001
+  }
+ },
+ "solver_logs": {
+  "launch_ascent": [
+   {
+    "name": "S-IC pitch-kick angle for OECO flight-path angle",
+    "status": "converged",
+    "iterations": 3,
+    "kick_deg": 1.3385650678752472,
+    "residual_rad": [
+     -9.908300802607961e-07
+    ]
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 163.0 s",
+    "status": "converged",
+    "iterations": 3,
+    "residual": [
+     0.586785745806992,
+     -3.0412949009363125e-08,
+     -5.3355262020171297e-08,
+     9.290166352482124e-09
+    ],
+    "predicted_cutoff_get_s": 706.9290649414063,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 173.0 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -20.126272625289857,
+     -8.58364539420414e-06,
+     -1.8309509789151985e-08,
+     -1.6996927603339057e-07
+    ],
+    "predicted_cutoff_get_s": 706.9328491210938,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 183.0 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -25.715888030827045,
+     -1.0966118065161383e-05,
+     -1.5750023187034738e-08,
+     -2.1762999876758273e-07
+    ],
+    "predicted_cutoff_get_s": 706.9340087890625,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 194.3 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.28132982365787,
+     -1.1655573698404412e-05,
+     -1.707397208234647e-08,
+     -2.3078750094156725e-07
+    ],
+    "predicted_cutoff_get_s": 706.934375,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 205.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.668908474966884,
+     -1.1831087956572299e-05,
+     -1.566630557831147e-08,
+     -2.340442617875442e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 215.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.76108845230192,
+     -1.1875213272819141e-05,
+     -1.7801695594218112e-08,
+     -2.3483067075322e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 225.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.791821582242846,
+     -1.1889467463600145e-05,
+     -1.7331800378089612e-08,
+     -2.3513905599457644e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 235.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800996012985706,
+     -1.189348827748877e-05,
+     -1.7118646637169975e-08,
+     -2.3527588265862788e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 245.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800875787623227,
+     -1.1892914579784384e-05,
+     -1.7014748087214006e-08,
+     -2.3534108534129518e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 255.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800724122673273,
+     -1.1892336827622516e-05,
+     -1.6909208113660174e-08,
+     -2.3540559206418245e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 265.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800542240031064,
+     -1.1891755251268086e-05,
+     -1.6802017046456173e-08,
+     -2.3546937681202493e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 275.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800331360660493,
+     -1.189117007397423e-05,
+     -1.6693167534718416e-08,
+     -2.3553241801569187e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 285.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.800092718563974,
+     -1.1890581515004847e-05,
+     -1.6582649111435427e-08,
+     -2.355946884220639e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 295.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79982753098011,
+     -1.1889989784649756e-05,
+     -1.64704534101893e-08,
+     -2.3565616544620048e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 305.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79953705240041,
+     -1.1889395089313839e-05,
+     -1.6356569585506297e-08,
+     -2.3571682364455744e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 315.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.799222502857447,
+     -1.1888797623989852e-05,
+     -1.624098795999038e-08,
+     -2.357766393484162e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 325.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.798885164782405,
+     -1.1888197580710438e-05,
+     -1.6123696850296375e-08,
+     -2.3583558633707655e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 335.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.798526278696954,
+     -1.1887595141634979e-05,
+     -1.6004685507261684e-08,
+     -2.3589363952082274e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 345.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79814710933715,
+     -1.1886990478098805e-05,
+     -1.5883942034778954e-08,
+     -2.3595077545298083e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 355.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79774892795831,
+     -1.1886383756179518e-05,
+     -1.576145425600817e-08,
+     -2.3600696959894655e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 365.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.797333038412035,
+     -1.1885775130835791e-05,
+     -1.5637207990547992e-08,
+     -2.3606219184961814e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 375.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.796900721266866,
+     -1.1885164745754608e-05,
+     -1.5511189867483555e-08,
+     -2.3611642123403058e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 385.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.796453278511763,
+     -1.1884552735847608e-05,
+     -1.5383385473014928e-08,
+     -2.361696311984168e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 395.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79599204007536,
+     -1.1883939223050402e-05,
+     -1.525377839230465e-08,
+     -2.3622179455762543e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 405.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79551834985614,
+     -1.1883324320969814e-05,
+     -1.5122352715860612e-08,
+     -2.3627288441651785e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 415.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.7950335489586,
+     -1.1882708126089185e-05,
+     -1.4989089940598835e-08,
+     -2.3632287409784772e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 425.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79453900642693,
+     -1.1882090724800156e-05,
+     -1.485397181880023e-08,
+     -2.3637173715471787e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 435.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.794036115519702,
+     -1.1881472189141103e-05,
+     -1.4716978189525993e-08,
+     -2.3641944714438346e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 445.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.793526278808713,
+     -1.1880852574184538e-05,
+     -1.4578087336735999e-08,
+     -2.364659748459211e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 455.9 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.793010937049985,
+     -1.1880231922764984e-05,
+     -1.4437276008506756e-08,
+     -2.3651129156292144e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 466.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.792453978210688,
+     -1.1879565232591214e-05,
+     -1.4284168100990886e-08,
+     -2.3655849442264428e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344970703125,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 476.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.792025854811072,
+     -1.1877290177677576e-05,
+     -1.0798110582288163e-08,
+     -2.3662548492447034e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 486.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.791503035463393,
+     -1.187666617425513e-05,
+     -1.0651270441781995e-08,
+     -2.3666689421071257e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 496.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.79098116233945,
+     -1.1876041283506608e-05,
+     -1.0502431265209125e-08,
+     -2.3670696349604732e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 506.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.790461944416165,
+     -1.1875415541303194e-05,
+     -1.0351574821813443e-08,
+     -2.3674565987658492e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 516.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.789947122335434,
+     -1.1874788962580233e-05,
+     -1.0198680734196824e-08,
+     -2.3678294772576838e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 526.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.78943846002221,
+     -1.1874161541158368e-05,
+     -1.0043727460128324e-08,
+     -2.3681879193740245e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 536.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.788937746547163,
+     -1.187353324824054e-05,
+     -9.886691472673068e-09,
+     -2.368531574566508e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 546.6 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.78844685293734,
+     -1.187290403299992e-05,
+     -9.727546570717956e-09,
+     -2.3688600555816786e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 558.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.787893448024988,
+     -1.1872173646983739e-05,
+     -9.54064044019662e-09,
+     -2.369220993373024e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 568.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.78743093740195,
+     -1.1871542001611583e-05,
+     -9.376967329088064e-09,
+     -2.369515380060013e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 578.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.786985092796385,
+     -1.1870909748896394e-05,
+     -9.211211178069647e-09,
+     -2.3697932253897828e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 588.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.78655820712447,
+     -1.1870277071730258e-05,
+     -9.04339364934508e-09,
+     -2.3700540686309583e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 598.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.786152572371066,
+     -1.1869644131277008e-05,
+     -8.873537140528548e-09,
+     -2.3702974566423204e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 608.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.785770494490862,
+     -1.186901106700627e-05,
+     -8.701664934055489e-09,
+     -2.3705229392396125e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 618.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.78541427012533,
+     -1.1868377996368068e-05,
+     -8.527801295116182e-09,
+     -2.3707300553439622e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 628.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.7850862108171,
+     -1.1867745014181708e-05,
+     -8.351971459692965e-09,
+     -2.3709183646647614e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 638.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.784788636490703,
+     -1.1867112192141143e-05,
+     -8.17420164179167e-09,
+     -2.3710874284936904e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 648.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.784523874521255,
+     -1.1866479578711756e-05,
+     -7.994518816240651e-09,
+     -2.3712367940785494e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 658.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.784294267185032,
+     -1.1865847198412778e-05,
+     -7.812951183732657e-09,
+     -2.371366042638198e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "S-II/S-IVB IGM steering solve at GET 668.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -27.784102173522115,
+     -1.1865215051514501e-05,
+     -7.629527666537412e-09,
+     -2.3714747349922504e-07
+    ],
+    "predicted_cutoff_get_s": 706.9344360351563,
+    "predicted_stop": "cutoff"
+   }
+  ],
+  "earth_parking_orbit": [],
+  "tli": [
+   {
+    "name": "TLI impulsive design (n-body, lunar-arrival targets)",
+    "status": "converged",
+    "iterations": 4,
+    "dv_lvlh_mps": [
+     -47.149486514577994,
+     3147.4730506542905,
+     -441.2809798494335
+    ],
+    "residual": [
+     91.94288746849634,
+     -0.0941381836310029,
+     7.402098301979508
+    ]
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9856.2 s",
+    "status": "converged",
+    "iterations": 2,
+    "residual": [
+     -3.6054862871393034e-05,
+     -1.2585934802477848e-06,
+     1.7664913436098677e-07,
+     8.533140055736337e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9866.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6058531012073125e-05,
+     -1.2586573252947967e-06,
+     1.7666788721892675e-07,
+     8.532928903967833e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9876.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.606220324914311e-05,
+     -1.2587201820835582e-06,
+     1.766852604624022e-07,
+     8.532724578903585e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9886.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6065877701330074e-05,
+     -1.2587820259940156e-06,
+     1.7670128770932177e-07,
+     8.532526917765297e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9896.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6069552472595134e-05,
+     -1.2588428335160465e-06,
+     1.7671600260831287e-07,
+     8.532335795427218e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9906.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.60732256394769e-05,
+     -1.2589025813639091e-06,
+     1.7672943993962254e-07,
+     8.5321511228691e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9916.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6076895263525977e-05,
+     -1.258961248084605e-06,
+     1.767416349880862e-07,
+     8.531972848972997e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9926.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.60805593880853e-05,
+     -1.2590188115590022e-06,
+     1.7675262421815112e-07,
+     8.53180096100171e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9936.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.608421604495149e-05,
+     -1.2590752508909662e-06,
+     1.7676244445118528e-07,
+     8.531635486642694e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9946.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.608786323205937e-05,
+     -1.25913054451706e-06,
+     1.7677113295409057e-07,
+     8.531476492875886e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9956.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.609149895111852e-05,
+     -1.259184673653493e-06,
+     1.7677872831577575e-07,
+     8.531324088587567e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9966.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.609512118663005e-05,
+     -1.2592376194045753e-06,
+     1.7678526861015277e-07,
+     8.531178422461672e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9976.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.609872790188984e-05,
+     -1.2592893626537406e-06,
+     1.7679079424115733e-07,
+     8.531039687620713e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9986.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.61023170605268e-05,
+     -1.259339885839319e-06,
+     1.7679534433351138e-07,
+     8.530908118377229e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 9996.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.610588659974656e-05,
+     -1.2593891707893098e-06,
+     1.767989603716671e-07,
+     8.530783993187291e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10006.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6109434471409685e-05,
+     -1.2594372006096365e-06,
+     1.76801683141273e-07,
+     8.530667633569409e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10016.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.611295860350694e-05,
+     -1.2594839601299884e-06,
+     1.768035544148928e-07,
+     8.53055940590904e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10026.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.611645691914411e-05,
+     -1.2595294327341368e-06,
+     1.7680461664401573e-07,
+     8.530459721833606e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10036.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.611992734364744e-05,
+     -1.2595736036415165e-06,
+     1.7680491273426989e-07,
+     8.530369037211463e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10046.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.61233677911299e-05,
+     -1.259616458402878e-06,
+     1.7680448609478557e-07,
+     8.530287852867617e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10056.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.612677618203275e-05,
+     -1.2596579828488628e-06,
+     1.7680338067303732e-07,
+     8.530216718158028e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10066.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.613015043246737e-05,
+     -1.2596981638659923e-06,
+     1.768016407897552e-07,
+     8.530156224888636e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10076.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.613348845976638e-05,
+     -1.2597369868957461e-06,
+     1.7679931192489686e-07,
+     8.530107013860008e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10086.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.613678818159549e-05,
+     -1.2597744417132694e-06,
+     1.7679643889886648e-07,
+     8.530069770588566e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10096.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.614004752305888e-05,
+     -1.2598105140393494e-06,
+     1.7679306818692063e-07,
+     8.530045227976213e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10106.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.614326440892768e-05,
+     -1.2598451943725279e-06,
+     1.7678924590313474e-07,
+     8.53003416484495e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10116.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.614643678184759e-05,
+     -1.2598784707665206e-06,
+     1.7678501908040772e-07,
+     8.53003740704049e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10126.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.614956257558255e-05,
+     -1.2599103329979325e-06,
+     1.7678043504314578e-07,
+     8.53005582656491e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10136.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6152639746545034e-05,
+     -1.2599407706221996e-06,
+     1.7677554198463546e-07,
+     8.530090342213053e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10146.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.615566625436717e-05,
+     -1.2599697739716228e-06,
+     1.7677038806296254e-07,
+     8.53014191759178e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10156.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.615864007444625e-05,
+     -1.259997334435258e-06,
+     1.7676502181445633e-07,
+     8.530211564723622e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   },
+   {
+    "name": "TLI IGM steering solve at GET 10166.2 s",
+    "status": "converged",
+    "iterations": 0,
+    "residual": [
+     -3.6161559190617254e-05,
+     -1.2600234429583637e-06,
+     1.7675949282025584e-07,
+     8.53030033916698e-06
+    ],
+    "predicted_cutoff_get_s": 10197.992541503907,
+    "predicted_stop": "cutoff"
+   }
+  ],
+  "translunar_coast": [
+   {
+    "name": "MCC-1 targeting at GET 42603.0 s",
+    "status": "converged",
+    "iterations": 2,
+    "dv_lvlh_mps": [
+     -2.1352507536356184,
+     1.6244068677896206,
+     -0.02280723866590916
+    ],
+    "residual": [
+     -2.4836335172876716,
+     0.010405273409560323,
+     0.11963898665249219
+    ]
+   },
+   {
+    "name": "MCC-2 targeting at GET 96298.6 s",
+    "status": "converged",
+    "iterations": 2,
+    "dv_lvlh_mps": [
+     -3.2555101421283528,
+     2.2155532724433615,
+     -0.019656314910089297
+    ],
+    "residual": [
+     -0.9380863020196557,
+     0.004572753910906613,
+     0.03041136167176922
+    ]
+   },
+   {
+    "name": "MCC-3 targeting at GET 193790.4 s",
+    "status": "converged",
+    "iterations": 1,
+    "dv_lvlh_mps": [
+     8.451008663124802e-05,
+     0.0003561800881617533,
+     2.9765109349692656e-06
+    ],
+    "residual": [
+     21.412543488200754,
+     0.03097167966188863,
+     1.3193411616848951
+    ]
+   },
+   {
+    "name": "MCC-4 targeting at GET 254990.4 s",
+    "status": "converged",
+    "iterations": 0,
+    "dv_lvlh_mps": [
+     8.451008663124802e-05,
+     0.0003561800881617533,
+     2.9765109349692656e-06
+    ],
+    "residual": [
+     6.073677784763277,
+     0.00838867184938863,
+     0.0640104998368677
+    ]
+   }
+  ],
+  "lunar_orbit_insertion": [
+   {
+    "name": "LOI-1 targeting",
+    "status": "converged",
+    "iterations": 2,
+    "ignition_offset_s": 0.0,
+    "dv_lvlh_mps": [
+     -0.48179171598966253,
+     -876.3633092623104,
+     -0.00031980191218550116
+    ],
+    "residual": [
+     -0.34709035931155086,
+     15.107830245688092,
+     8.96376619032798e-07
+    ]
+   },
+   {
+    "name": "LOI-2 targeting",
+    "status": "converged",
+    "iterations": 3,
+    "ignition_offset_s": 0.0,
+    "dv_lvlh_mps": [
+     -4.33355675746458,
+     -41.67919877326616,
+     0.0
+    ],
+    "residual": [
+     -38.454668971244246,
+     -29.676795469626086
+    ]
+   }
+  ],
+  "lunar_orbit_predescent": [
+   {
+    "name": "DOI targeting",
+    "status": "converged",
+    "iterations": 2,
+    "ignition_get_s": 366003.33259892534,
+    "dv_lvlh_mps": [
+     0.0,
+     -19.853182216515183,
+     0.03562996983017451
+    ],
+    "residual": [
+     -0.8380132510792464,
+     -3.491457041935064,
+     -0.10345238394213076
+    ]
+   }
+  ],
+  "powered_descent": [
+   {
+    "name": "Apollo descent targets (designed on the nominal PDI state at the actual site)",
+    "status": "converged",
+    "braking_T0_s": -602.5314331054688
+   },
+   {
+    "name": "powered descent to touchdown",
+    "status": "converged",
+    "termination": "touchdown"
+   }
+  ],
+  "lunar_surface": [
+   {
+    "name": "liftoff_plan_csi_for_delta_h",
+    "status": "converged",
+    "csi_mps": 13.234134395271843
+   },
+   {
+    "name": "liftoff_plan_phase_scan",
+    "status": "converged",
+    "shift_s": 375.68332066356254
+   },
+   {
+    "name": "liftoff_plan_shoot",
+    "status": "converged",
+    "iterations": 1,
+    "residual": [
+     0.10326184728182852,
+     -0.3102005806285888
+    ],
+    "units": [
+     "m",
+     "s"
+    ]
+   }
+  ],
+  "lm_ascent": [
+   {
+    "name": "lm_ascent_cutoff",
+    "status": "converged",
+    "note": "cutoff event reached (horizontal velocity target)"
+   }
+  ],
+  "rendezvous": [
+   {
+    "name": "csi_targeting",
+    "status": "converged",
+    "iterations": 3,
+    "residual_s": 0.3349857112625614
+   },
+   {
+    "name": "tpi_elevation_search",
+    "status": "converged"
+   },
+   {
+    "name": "tpi_lambert",
+    "status": "converged"
+   },
+   {
+    "name": "mcc1_lambert",
+    "status": "converged"
+   },
+   {
+    "name": "mcc2_lambert",
+    "status": "converged"
+   },
+   {
+    "name": "terminal_braking_to_contact",
+    "status": "converged"
+   }
+  ],
+  "lunar_orbit_postdocking": [
+   {
+    "name": "tei_plan_dv_at_geometric_ignition",
+    "status": "converged",
+    "iterations": 2,
+    "residual": [
+     -0.0007295307249757244,
+     -0.0008026533903944255
+    ],
+    "units": [
+     "deg",
+     "deg"
+    ],
+    "coarse_status": "converged",
+    "coarse_iterations": 3,
+    "ignition_get_s": 487869.639002372
+   }
+  ],
+  "tei": [
+   {
+    "name": "tei_dv_at_fixed_ignition",
+    "status": "converged",
+    "iterations": 2,
+    "residual": [
+     -0.0007301543500126684,
+     -0.0008033627544534738
+    ],
+    "units": [
+     "deg",
+     "deg"
+    ],
+    "coarse_status": "converged",
+    "coarse_iterations": 3
+   }
+  ],
+  "transearth_coast": [
+   {
+    "name": "MCC-5 targeting at GET 541797.4 s",
+    "status": "converged",
+    "iterations": 4,
+    "dv_lvlh_mps": [
+     -14.588155006818669,
+     -3.5308936182161923,
+     51.83872005114043
+    ],
+    "residual": [
+     4.428513005610979e-07,
+     2.23522691597533e-06,
+     7.372257520010805e-07
+    ]
+   },
+   {
+    "name": "MCC-6 targeting at GET 648185.7 s",
+    "status": "converged",
+    "iterations": 1,
+    "dv_lvlh_mps": [
+     0.0011128005348654858,
+     -0.0020298482675690024,
+     -0.0016009629844098829
+    ],
+    "residual": [
+     -4.1132894204737314e-05,
+     -5.31016942548479e-05,
+     -5.6288245093849554e-05
+    ]
+   },
+   {
+    "name": "MCC-7 targeting at GET 691385.7 s",
+    "status": "converged",
+    "iterations": 0,
+    "dv_lvlh_mps": [
+     0.0011128005348654858,
+     -0.0020298482675690024,
+     -0.0016009629844098829
+    ],
+    "residual": [
+     -1.2719766062277427e-05,
+     -1.5035237426949677e-05,
+     -1.655053358451397e-05
+    ]
+   }
+  ],
+  "entry": [
+   {
+    "name": "entry_huntest",
+    "status": "converged",
+    "cycles": 15,
+    "cycles_without_convergence": 0,
+    "final_lewd": 0.15
+   }
+  ]
+ },
+ "git_commit": "d4e3fd54d167bce82646c3afccbd4916e7e38001"
+}

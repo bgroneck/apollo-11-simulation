@@ -365,3 +365,19 @@ T9. **Not modelled:** S-IVB slingshot and LOX dump, transposition and
     lunar gravity anomalies (mascons).
 T10. **Lunar altitudes** are above R_MOON = 1,737.4 km; NASA tables use the
     landing-site radius, which differs by about 2 km.
+
+## Mission 3 (full chain, powered-descent adapter; `mission/full_run.py`, `mission/phases/descent_adapter.py`)
+
+P1. **One nominal chain, no dispersions** (Brad's instruction; M12). All phase options at their defaults;
+    nothing was tuned in Phase 3.
+P2. **Descent dynamics** are the `descent/` package's: spherical Moon in the rotating site frame L with
+    the IAU spin vector at PDI held constant for the ~11.5 min descent; no Earth or Sun perturbation.
+    Measured difference from the mission's lunar n-body model: 3.4 cm after a 60 s coast.
+P3. **Descent targets** are designed on the scenario file's nominal PDI block re-based to the actual site
+    geometry and LM mass, then held fixed (flight practice of precomputed targets).
+P4. **Descent propellant** is the LM_DS module's propellant; the ascent stage is carried as part of the
+    descent problem's dry mass. Engine limits and Isp are the descent scenario's (UNVERIFIED there).
+P5. **No crew or executive modelling**: no 1201/1202 alarms, no manual P66 or landing-point
+    redesignation, no landing radar. Historical events are shown alongside, labelled historical.
+P6. **Historical propellant per burn** = difference of SP-4029 printed weights before and after the
+    maneuver, which includes any RCS and consumables used in between.

@@ -249,6 +249,26 @@ Derivations: `docs/derivation_2A_ascent.md`, `docs/derivation_2A_translunar.md`.
 | LOI-1 perilune drop | 11.1 km added to the arrival perilune target | measured in this project's chain (calibration) | `spacecraft.LOI1_PERILUNE_DROP_M` |
 | Entry-interface targets | γ −6.48°, 3.1933° S, 171.9603° E | 70FM30 §3 (BET) | `coast.entry_targets` |
 | PDI conditions | 15,240 m, 480 km uprange | descent scenario (UNVERIFIED there) | `predescent.py` |
+
+## Mission 3 (full chain and report)
+
+### Sources read
+
+| Id | Document | Used for |
+|---|---|---|
+| AS506EVAL | Saturn V flight evaluation report AS-506 (see "Mission 2A"), re-read 2026-12-17 through web-fetch text extraction | Table 4-5 parking-orbit insertion: inclination 32.521°, descending node 123.088°; Table 4-2 S-IVB second-burn cutoff: inclination 31.386°, descending node 121.850°. Used only by `scripts/investigate_tli_plane.py` and report finding F1. The node convention (measured eastward from the launch-site meridian at GET 0) is this project's reading; the simulated insertion plane reproduces 123.06° under it |
+
+### Values and models
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| Moon spin vector in frame L during descent | IAU rotation at PDI, held constant | `frames.moon_angular_velocity_mcmf` (IAU WGCCRE 2009, UNVERIFIED there) | `descent_adapter.build_scenarios` |
+| Descent engine, throttle band, guidance rate, RK4 step | 45,040 N, 311 s, 10 %, 65-92.5 %, 2 s, 0.1 s | `descent/scenarios/lm_pdi_nominal.json` (UNVERIFIED there) | `descent_adapter.py` |
+| Nominal PDI block for target design | 480 km uprange, 15,240 m, 1,690 m/s | same scenario file (UNVERIFIED there) | `descent_adapter.py` |
+| Apollo 11 lunar orbit inclination to the lunar equator | about 1.25° (retrograde) | [UNVERIFIED: from model knowledge] | report finding F1 (comparison only) |
+| Historical propellant per burn | SP-4029 weight before minus after | SP4029 | `full_run.HIST_MASS_KEYS`, report Table 4 |
+| Touchdown fuel remaining | 770 lb | ALSJ_LANDING (already in the reference file) | report finding F3 |
+
 ## Lander minigame (`interactive/lander_game.html`)
 
 Physics and guidance values are those of `lm_pdi_nominal.json` and the
