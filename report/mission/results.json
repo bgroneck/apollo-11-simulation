@@ -1,0 +1,1247 @@
+{
+ "event_timing": [
+  {
+   "label": "Earth orbit insertion",
+   "historical_get_s": 709.33,
+   "simulated_get_s": 716.9344360351563,
+   "difference_s": 7.6044360351562545
+  },
+  {
+   "label": "TLI cutoff",
+   "historical_get_s": 10203.03,
+   "simulated_get_s": 10197.992541503907,
+   "difference_s": -5.037458496093677
+  },
+  {
+   "label": "LOI-1 ignition",
+   "historical_get_s": 272990.37,
+   "simulated_get_s": 272990.37,
+   "difference_s": 0.0
+  },
+  {
+   "label": "DOI ignition",
+   "historical_get_s": 365774.0,
+   "simulated_get_s": 366003.33259892534,
+   "difference_s": 229.33259892533533
+  },
+  {
+   "label": "PDI",
+   "historical_get_s": 369185.01,
+   "simulated_get_s": 369339.5883606441,
+   "difference_s": 154.57836064411094
+  },
+  {
+   "label": "P64 (high gate)",
+   "historical_get_s": 369695.0,
+   "simulated_get_s": 369889.5883606441,
+   "difference_s": 194.58836064412026
+  },
+  {
+   "label": "P66 (low gate)",
+   "historical_get_s": 369802.0,
+   "simulated_get_s": 369993.5883606441,
+   "difference_s": 191.58836064412026
+  },
+  {
+   "label": "Touchdown",
+   "historical_get_s": 369939.9,
+   "simulated_get_s": 370027.5369995646,
+   "difference_s": 87.63699956459459
+  },
+  {
+   "label": "LM liftoff",
+   "historical_get_s": 447720.79,
+   "simulated_get_s": 448095.34125222627,
+   "difference_s": 374.55125222628703
+  },
+  {
+   "label": "LM orbit insertion",
+   "historical_get_s": 448155.67,
+   "simulated_get_s": 448533.7752366013,
+   "difference_s": 378.1052366013173
+  },
+  {
+   "label": "CSI",
+   "historical_get_s": 451175.0,
+   "simulated_get_s": 451573.8924748136,
+   "difference_s": 398.89247481361963
+  },
+  {
+   "label": "CDH",
+   "historical_get_s": 454669.6,
+   "simulated_get_s": 455071.58643439284,
+   "difference_s": 401.9864343928639
+  },
+  {
+   "label": "TPI",
+   "historical_get_s": 457431.8,
+   "simulated_get_s": 457806.4645429383,
+   "difference_s": 374.66454293829156
+  },
+  {
+   "label": "Docking",
+   "historical_get_s": 460980.0,
+   "simulated_get_s": 461193.90286118677,
+   "difference_s": 213.90286118676886
+  },
+  {
+   "label": "TEI ignition",
+   "historical_get_s": 487422.28,
+   "simulated_get_s": 487869.639002372,
+   "difference_s": 447.3590023719589
+  },
+  {
+   "label": "Transearth MCC",
+   "historical_get_s": 541797.4,
+   "simulated_get_s": 541797.4,
+   "difference_s": 0.0
+  },
+  {
+   "label": "Entry interface",
+   "historical_get_s": 702185.7,
+   "simulated_get_s": 702161.3895751953,
+   "difference_s": -24.3104248046875
+  },
+  {
+   "label": "Splashdown",
+   "historical_get_s": 703115.0,
+   "simulated_get_s": 703107.181660376,
+   "difference_s": -7.818339623976499
+  }
+ ],
+ "comparisons": [
+  {
+   "phase": "launch_ascent",
+   "quantity": "Insertion GET",
+   "simulated": "716.9",
+   "historical": "709.3",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "launch_ascent",
+   "quantity": "Insertion perigee / apogee",
+   "simulated": "183.3",
+   "historical": "183.2",
+   "unit": "km",
+   "note": "apogee 185.9 vs 185.9 km"
+  },
+  {
+   "phase": "launch_ascent",
+   "quantity": "Mass at insertion",
+   "simulated": "134,056",
+   "historical": "135,669",
+   "unit": "kg",
+   "note": "AS506EVAL"
+  },
+  {
+   "phase": "launch_ascent",
+   "quantity": "Insertion inclination",
+   "simulated": "32.521",
+   "historical": "32.521",
+   "unit": "deg",
+   "note": "targeted"
+  },
+  {
+   "phase": "tli",
+   "quantity": "TLI \u0394v",
+   "simulated": "3,194.7",
+   "historical": "3,050.5",
+   "unit": "m/s",
+   "note": "see finding F1"
+  },
+  {
+   "phase": "tli",
+   "quantity": "TLI duration",
+   "simulated": "341.8",
+   "historical": "346.8",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "tli",
+   "quantity": "C3 at cutoff",
+   "simulated": "-1.4738",
+   "historical": "-1.4875",
+   "unit": "km\u00b2/s\u00b2",
+   "note": ""
+  },
+  {
+   "phase": "tli",
+   "quantity": "Inclination after TLI",
+   "simulated": "30.257",
+   "historical": "31.386",
+   "unit": "deg",
+   "note": "finding F1"
+  },
+  {
+   "phase": "tli",
+   "quantity": "Design out-of-plane \u0394v",
+   "simulated": "-441.3",
+   "historical": "n/a",
+   "unit": "m/s",
+   "note": "finding F1"
+  },
+  {
+   "phase": "translunar_coast",
+   "quantity": "MCC-2 \u0394v (as flown)",
+   "simulated": "3.94",
+   "historical": "6.37",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "lunar_orbit_insertion",
+   "quantity": "LOI-1 \u0394v",
+   "simulated": "876.4",
+   "historical": "889.3",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "lunar_orbit_insertion",
+   "quantity": "Orbit after LOI-1, perilune / apolune",
+   "simulated": "111.1",
+   "historical": "111.1",
+   "unit": "km",
+   "note": "apolune 314.3 vs 314.3 km; targeted"
+  },
+  {
+   "phase": "lunar_orbit_insertion",
+   "quantity": "LOI-2 \u0394v",
+   "simulated": "41.9",
+   "historical": "48.4",
+   "unit": "m/s",
+   "note": "no mascons in the model"
+  },
+  {
+   "phase": "lunar_orbit_insertion",
+   "quantity": "Inclination to the lunar equator",
+   "simulated": "175.50",
+   "historical": "n/a",
+   "unit": "deg",
+   "note": "retrograde; about 178.75 usually quoted [UNVERIFIED]"
+  },
+  {
+   "phase": "lunar_orbit_predescent",
+   "quantity": "DOI \u0394v",
+   "simulated": "19.9",
+   "historical": "23.3",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "lunar_orbit_predescent",
+   "quantity": "LM mass at undocking",
+   "simulated": "15,095",
+   "historical": "15,279",
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "phase": "lunar_orbit_predescent",
+   "quantity": "PDI altitude",
+   "simulated": "15.2",
+   "historical": "11.9",
+   "unit": "km",
+   "note": "taken from the descent scenario; hist. altitude reference differs"
+  },
+  {
+   "phase": "lunar_orbit_predescent",
+   "quantity": "PDI inertial speed",
+   "simulated": "1,696.8",
+   "historical": "1,696.2",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "powered_descent",
+   "quantity": "PDI GET",
+   "simulated": "369,339.6",
+   "historical": "369,185.0",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "powered_descent",
+   "quantity": "Descent duration",
+   "simulated": "687.9",
+   "historical": "756.4",
+   "unit": "s",
+   "note": "Armstrong flew P66 manually for longer"
+  },
+  {
+   "phase": "powered_descent",
+   "quantity": "Propellant at touchdown",
+   "simulated": "825.9",
+   "historical": "349.3",
+   "unit": "kg",
+   "note": "historical: ALSJ post-flight 770 lb"
+  },
+  {
+   "phase": "powered_descent",
+   "quantity": "Touchdown vertical speed",
+   "simulated": "1.00",
+   "historical": "n/a",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "powered_descent",
+   "quantity": "Distance from target site at touchdown",
+   "simulated": "5.6",
+   "historical": "n/a",
+   "unit": "m",
+   "note": ""
+  },
+  {
+   "phase": "lunar_surface",
+   "quantity": "Liftoff GET",
+   "simulated": "448,095.3",
+   "historical": "447,720.8",
+   "unit": "s",
+   "note": "planned for the rendezvous"
+  },
+  {
+   "phase": "lm_ascent",
+   "quantity": "Ascent duration",
+   "simulated": "438.4",
+   "historical": "434.9",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "lm_ascent",
+   "quantity": "Ascent \u0394v",
+   "simulated": "1,856.7",
+   "historical": "1,850.2",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "lm_ascent",
+   "quantity": "Insertion perilune / apolune",
+   "simulated": "16.8",
+   "historical": "17.4",
+   "unit": "km",
+   "note": "apolune 89.4 vs 88.9 km"
+  },
+  {
+   "phase": "rendezvous",
+   "quantity": "Total rendezvous \u0394v",
+   "simulated": "34.1",
+   "historical": "39.8",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "rendezvous",
+   "quantity": "Insertion to docking",
+   "simulated": "12,660.1",
+   "historical": "12,824.3",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "lunar_orbit_postdocking",
+   "quantity": "CSM mass at TEI",
+   "simulated": "17,405.5",
+   "historical": "16,767.4",
+   "unit": "kg",
+   "note": "SM RCS and consumables not modelled"
+  },
+  {
+   "phase": "tei",
+   "quantity": "TEI \u0394v",
+   "simulated": "994.9",
+   "historical": "999.4",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "tei",
+   "quantity": "CSM plane vs historical departure plane",
+   "simulated": "2.08",
+   "historical": "0.00",
+   "unit": "deg",
+   "note": "finding F2"
+  },
+  {
+   "phase": "tei",
+   "quantity": "Predicted EI latitude after TEI (before MCC)",
+   "simulated": "-7.06",
+   "historical": "-3.19",
+   "unit": "deg",
+   "note": "finding F2"
+  },
+  {
+   "phase": "transearth_coast",
+   "quantity": "MCC-5 \u0394v",
+   "simulated": "53.97",
+   "historical": "1.46",
+   "unit": "m/s",
+   "note": "finding F2"
+  },
+  {
+   "phase": "transearth_coast",
+   "quantity": "EI GET",
+   "simulated": "702,161.4",
+   "historical": "702,185.7",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "transearth_coast",
+   "quantity": "EI flight-path angle",
+   "simulated": "-6.480",
+   "historical": "-6.480",
+   "unit": "deg",
+   "note": "targeted"
+  },
+  {
+   "phase": "transearth_coast",
+   "quantity": "EI inertial speed",
+   "simulated": "11,033.3",
+   "historical": "11,032.0",
+   "unit": "m/s",
+   "note": ""
+  },
+  {
+   "phase": "entry",
+   "quantity": "Peak load",
+   "simulated": "6.59",
+   "historical": "6.73",
+   "unit": "g",
+   "note": ""
+  },
+  {
+   "phase": "entry",
+   "quantity": "EI to splashdown",
+   "simulated": "945.8",
+   "historical": "929.3",
+   "unit": "s",
+   "note": ""
+  },
+  {
+   "phase": "entry",
+   "quantity": "Splashdown miss from target",
+   "simulated": "0.27",
+   "historical": "1.70",
+   "unit": "n mi",
+   "note": ""
+  },
+  {
+   "phase": "entry",
+   "quantity": "Distance to actual splashdown",
+   "simulated": "1.42",
+   "historical": "n/a",
+   "unit": "n mi",
+   "note": ""
+  }
+ ],
+ "burns": [
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IC hold-down (on pad, restrained)",
+   "vehicle": "SATURN",
+   "engine": "S-IC 5 x F-1",
+   "reference_key": null,
+   "get_ignition_s": -6.4,
+   "duration_s": 6.4,
+   "dv_mps": 0.0,
+   "propellant_kg": 39374.0,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IC",
+   "vehicle": "SATURN",
+   "engine": "S-IC 5 x F-1",
+   "reference_key": null,
+   "get_ignition_s": 0.0,
+   "duration_s": 161.63,
+   "dv_mps": 3628.157960045435,
+   "propellant_kg": 2074429.084949769,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-II",
+   "vehicle": "SATURN",
+   "engine": "S-II 5/4 x J-2",
+   "reference_key": null,
+   "get_ignition_s": 163.04,
+   "duration_s": 385.18000000000006,
+   "dv_mps": 4653.148327029588,
+   "propellant_kg": 439847.04182340746,
+   "hist_get_ignition_s": null,
+   "hist_duration_s": null,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "launch_ascent",
+   "name": "S-IVB first burn",
+   "vehicle": "SATURN",
+   "engine": "S-IVB J-2",
+   "reference_key": "s_ivb_first_burn",
+   "get_ignition_s": 552.2,
+   "duration_s": 154.73443603515625,
+   "dv_mps": 901.0585017622226,
+   "propellant_kg": 32695.608736193448,
+   "hist_get_ignition_s": 552.2,
+   "hist_duration_s": 147.13,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "tli",
+   "name": "TLI (S-IVB second burn)",
+   "vehicle": "SATURN",
+   "engine": "S-IVB J-2",
+   "reference_key": "tli",
+   "get_ignition_s": 9856.2,
+   "duration_s": 341.79254150390625,
+   "dv_mps": 3194.6850316752134,
+   "propellant_kg": 72221.25528295699,
+   "hist_get_ignition_s": 9856.2,
+   "hist_duration_s": 346.83,
+   "hist_dv_mps": 3050.4688800000004,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "translunar_coast",
+   "name": "Evasive maneuver",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "evasive_maneuver",
+   "get_ignition_s": 16801.72,
+   "duration_s": 2.796484374997817,
+   "dv_mps": 6.004708932430611,
+   "propellant_kg": 85.23362666960747,
+   "hist_get_ignition_s": 16801.72,
+   "hist_duration_s": 2.93,
+   "hist_dv_mps": 6.00456,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "translunar_coast",
+   "name": "MCC-2",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "mcc1",
+   "get_ignition_s": 96298.64,
+   "duration_s": 1.8310546875,
+   "dv_mps": 3.93803595853905,
+   "propellant_kg": 55.80844042656099,
+   "hist_get_ignition_s": 96298.64,
+   "hist_duration_s": 3.13,
+   "hist_dv_mps": 6.3703199999999995,
+   "hist_propellant_kg": 97.06876717999694
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "name": "LOI-1",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "loi1",
+   "get_ignition_s": 272990.37,
+   "duration_s": 354.56396484375,
+   "dv_mps": 876.3637162490352,
+   "propellant_kg": 10806.701757447423,
+   "hist_get_ignition_s": 272990.37,
+   "hist_duration_s": 357.53,
+   "hist_dv_mps": 889.254,
+   "hist_propellant_kg": 10897.10309688
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "name": "LOI-2",
+   "vehicle": "CSM_LM",
+   "engine": "SPS",
+   "reference_key": "loi2",
+   "get_ignition_s": 288696.75,
+   "duration_s": 14.56396484375,
+   "dv_mps": 41.90396809776984,
+   "propellant_kg": 443.89289402749637,
+   "hist_get_ignition_s": 288696.75,
+   "hist_duration_s": 16.88,
+   "hist_dv_mps": 48.402240000000006,
+   "hist_propellant_kg": 505.3019001799985
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "name": "CSM separation",
+   "vehicle": "CSM",
+   "engine": "SM RCS (4 thrusters)",
+   "reference_key": "csm_lm_separation",
+   "get_ignition_s": 362392.9,
+   "duration_s": 8.05029296875,
+   "dv_mps": 0.8229617970274776,
+   "propellant_kg": 5.038636338598735,
+   "hist_get_ignition_s": 362392.9,
+   "hist_duration_s": 9.0,
+   "hist_dv_mps": 0.8229600000000001,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "name": "DOI",
+   "vehicle": "LM",
+   "engine": "LM DPS",
+   "reference_key": "doi",
+   "get_ignition_s": 366003.33259892534,
+   "duration_s": 28.579980468784925,
+   "dv_mps": 19.853276664879246,
+   "propellant_kg": 97.94027591820304,
+   "hist_get_ignition_s": 365774.0,
+   "hist_duration_s": 30.0,
+   "hist_dv_mps": 23.286720000000003,
+   "hist_propellant_kg": 121.56275515999914
+  },
+  {
+   "phase_id": "powered_descent",
+   "name": "Powered descent (DPS)",
+   "vehicle": "LM",
+   "engine": "LM DPS",
+   "reference_key": "powered_descent",
+   "get_ignition_s": 369339.5883606441,
+   "duration_s": 687.9486389204976,
+   "dv_mps": 1992.2036842822934,
+   "propellant_kg": 7193.077179958812,
+   "hist_get_ignition_s": 369185.01,
+   "hist_duration_s": 756.39,
+   "hist_dv_mps": null,
+   "hist_propellant_kg": 7823.742634708
+  },
+  {
+   "phase_id": "lm_ascent",
+   "name": "LM ascent (APS)",
+   "vehicle": "LM_AS",
+   "engine": "APS",
+   "reference_key": "lm_ascent",
+   "get_ignition_s": 448095.34125222627,
+   "duration_s": 438.4339843750349,
+   "dv_mps": 1856.7233424197195,
+   "propellant_kg": 2204.7049192283803,
+   "hist_get_ignition_s": 447720.79,
+   "hist_duration_s": 434.88,
+   "hist_dv_mps": 1850.16648,
+   "hist_propellant_kg": 2199.01580976
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "CSI",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "csi",
+   "get_ignition_s": 451573.8924748136,
+   "duration_s": 39.76552357536275,
+   "dv_mps": 13.234174032283786,
+   "propellant_kg": 12.458512928367327,
+   "hist_get_ignition_s": 451175.0,
+   "hist_duration_s": 47.0,
+   "hist_dv_mps": 15.6972,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "CDH",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "cdh",
+   "get_ignition_s": 455071.58643439284,
+   "duration_s": 11.703059717314318,
+   "dv_mps": 3.9065977296011587,
+   "propellant_kg": 3.666561073018329,
+   "hist_get_ignition_s": 454669.6,
+   "hist_duration_s": 17.8,
+   "hist_dv_mps": 6.06552,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "TPI",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "tpi",
+   "get_ignition_s": 457806.4645429383,
+   "duration_s": 22.35709244577447,
+   "dv_mps": 7.477970867621099,
+   "propellant_kg": 7.004462665970095,
+   "hist_get_ignition_s": 457431.8,
+   "hist_duration_s": 22.7,
+   "hist_dv_mps": 7.7114400000000005,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "LM MCC1",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "lm_mcc1",
+   "get_ignition_s": 458706.462359598,
+   "duration_s": 0.004366680572275072,
+   "dv_mps": 0.0014624838698516474,
+   "propellant_kg": 0.001368078211271495,
+   "hist_get_ignition_s": 458310.8,
+   "hist_duration_s": null,
+   "hist_dv_mps": 0.3048,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "LM MCC2",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "lm_mcc2",
+   "get_ignition_s": 459606.3760782054,
+   "duration_s": 0.1769294657278806,
+   "dv_mps": 0.059257655283692603,
+   "propellant_kg": 0.05543188767524043,
+   "hist_get_ignition_s": 459210.8,
+   "hist_duration_s": null,
+   "hist_dv_mps": 0.45720000000000005,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "rendezvous",
+   "name": "TPF braking",
+   "vehicle": "LM_AS",
+   "engine": "LM RCS",
+   "reference_key": "tpf",
+   "get_ignition_s": 460203.29739243677,
+   "duration_s": 990.60546875,
+   "dv_mps": 9.410721680360268,
+   "propellant_kg": 8.788510085374583,
+   "hist_get_ignition_s": 459969.8,
+   "hist_duration_s": 28.4,
+   "hist_dv_mps": 9.57072,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "lunar_orbit_postdocking",
+   "name": "CSM separation",
+   "vehicle": "CSM",
+   "engine": "SM RCS",
+   "reference_key": "csm_final_separation",
+   "get_ignition_s": 470014.90286118677,
+   "duration_s": 7.4477479078341275,
+   "dv_mps": 0.6705600000282508,
+   "propellant_kg": 4.104468669404014,
+   "hist_get_ignition_s": 469801.0,
+   "hist_duration_s": 7.2,
+   "hist_dv_mps": 0.67056,
+   "hist_propellant_kg": null
+  },
+  {
+   "phase_id": "tei",
+   "name": "TEI",
+   "vehicle": "CSM",
+   "engine": "SPS",
+   "reference_key": "tei",
+   "get_ignition_s": 487869.639002372,
+   "duration_s": 162.48277556081302,
+   "dv_mps": 994.8979273473991,
+   "propellant_kg": 4771.5510459483685,
+   "hist_get_ignition_s": 487422.28,
+   "hist_duration_s": 151.41,
+   "hist_dv_mps": 999.4392,
+   "hist_propellant_kg": 4614.395180009997
+  },
+  {
+   "phase_id": "transearth_coast",
+   "name": "MCC-5",
+   "vehicle": "CSM",
+   "engine": "SPS",
+   "reference_key": "mcc5",
+   "get_ignition_s": 541797.4,
+   "duration_s": 7.17724609375,
+   "dv_mps": 53.968091016453776,
+   "propellant_kg": 218.7542042214136,
+   "hist_get_ignition_s": 541797.4,
+   "hist_duration_s": 10.0,
+   "hist_dv_mps": 1.4630400000000001,
+   "hist_propellant_kg": null
+  }
+ ],
+ "handoffs": [
+  {
+   "from": "launch_ascent",
+   "to": "earth_parking_orbit",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "earth_parking_orbit",
+   "to": "tli",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "tli",
+   "to": "translunar_coast",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "SATURN"
+   ]
+  },
+  {
+   "from": "translunar_coast",
+   "to": "lunar_orbit_insertion",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM"
+   ]
+  },
+  {
+   "from": "lunar_orbit_insertion",
+   "to": "lunar_orbit_predescent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM"
+   ]
+  },
+  {
+   "from": "lunar_orbit_predescent",
+   "to": "powered_descent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "powered_descent",
+   "to": "lunar_surface",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "lunar_surface",
+   "to": "lm_ascent",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM"
+   ]
+  },
+  {
+   "from": "lm_ascent",
+   "to": "rendezvous",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM",
+    "LM_AS"
+   ]
+  },
+  {
+   "from": "rendezvous",
+   "to": "lunar_orbit_postdocking",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM_LM_AS"
+   ]
+  },
+  {
+   "from": "lunar_orbit_postdocking",
+   "to": "tei",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM"
+   ]
+  },
+  {
+   "from": "tei",
+   "to": "transearth_coast",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CSM"
+   ]
+  },
+  {
+   "from": "transearth_coast",
+   "to": "entry",
+   "ok": true,
+   "time_s": 0.0,
+   "position_m": 0.0,
+   "velocity_mps": 0.0,
+   "mass_kg": 0.0,
+   "vehicles": [
+    "CM"
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "phase_id": "launch_ascent",
+   "title": "Saturn V ascent from the pad to Earth parking orbit insertion",
+   "get_start_s": 0.0,
+   "get_end_s": 716.9344360351563,
+   "hist_first_event_get_s": 0.0,
+   "hist_last_event_get_s": 699.33,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 134055.83269268653
+   },
+   "target_errors": {
+    "target_error_eoi_position_m": 30249.25223626697,
+    "target_error_eoi_speed_mps": -0.02060498502032715,
+    "target_error_eoi_radius_m": -12.498600546270609,
+    "target_error_eoi_plane_deg": 0.0009452743381003207
+   },
+   "solver_entries": 52,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "earth_parking_orbit",
+   "title": "Coast in parking orbit to TLI ignition",
+   "get_start_s": 716.9344360351563,
+   "get_end_s": 9856.2,
+   "hist_first_event_get_s": 709.33,
+   "hist_last_event_get_s": 709.33,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 134055.83269268653
+   },
+   "target_errors": {},
+   "solver_entries": 0,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "tli",
+   "title": "S-IVB second burn, translunar injection",
+   "get_start_s": 9856.2,
+   "get_end_s": 10197.992541503907,
+   "hist_first_event_get_s": 9856.2,
+   "hist_last_event_get_s": 10203.03,
+   "vehicles_end": [
+    "SATURN"
+   ],
+   "primary_end": "SATURN",
+   "mass_end_kg": {
+    "SATURN": 61834.577409729565
+   },
+   "target_errors": {
+    "target_error_eccentricity": -3.6170453476480624e-05,
+    "target_error_plane_rad": 1.2724312292443366e-06,
+    "target_error_perigee_arg_rad": 8.530722583923954e-06,
+    "target_error_energy_J_per_kg": 1.6779414638876915
+   },
+   "solver_entries": 33,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "translunar_coast",
+   "title": "Transposition and docking, S-IVB separation, midcourse corrections, coast to LOI ignition",
+   "get_start_s": 10197.992541503907,
+   "get_end_s": 272990.37,
+   "hist_first_event_get_s": 10213.03,
+   "hist_last_event_get_s": 96298.64,
+   "vehicles_end": [
+    "CSM_LM"
+   ],
+   "primary_end": "CSM_LM",
+   "mass_end_kg": {
+    "CSM_LM": 43759.89546335383
+   },
+   "target_errors": {
+    "target_error_perilune_alt_m": -0.9381385897286236,
+    "target_error_perilune_get_s": 0.004531249986030161,
+    "target_error_site_crossrange_m": 0.030417974430179545
+   },
+   "solver_entries": 4,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_insertion",
+   "title": "LOI-1 and LOI-2 (circularization) SPS burns",
+   "get_start_s": 272990.37,
+   "get_end_s": 288711.31396484375,
+   "hist_first_event_get_s": 272990.37,
+   "hist_last_event_get_s": 288713.63,
+   "vehicles_end": [
+    "CSM_LM"
+   ],
+   "primary_end": "CSM_LM",
+   "mass_end_kg": {
+    "CSM_LM": 32509.300811878915
+   },
+   "target_errors": {
+    "target_error_loi1_perilune_m": -0.34709035931155086,
+    "target_error_loi1_apolune_m": 15.107830245688092,
+    "target_error_loi2_perilune_m": -38.454668971244246,
+    "target_error_loi2_apolune_m": -29.676795469626086,
+    "target_error_site_crossrange_m": -10.92756035477783
+   },
+   "solver_entries": 2,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_predescent",
+   "title": "Lunar orbit coast, undocking, separation, DOI, coast to PDI",
+   "get_start_s": 288711.31396484375,
+   "get_end_s": 369339.5883606441,
+   "hist_first_event_get_s": 360720.0,
+   "hist_last_event_get_s": 368453.0,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM": 14996.706612941798
+   },
+   "target_errors": {
+    "target_error_pdi_alt_m": -0.8380132510792464,
+    "target_error_pdi_arc_m": -3.491457041935064,
+    "target_error_site_crossrange_m": -0.10345238394213076
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "powered_descent",
+   "title": "PDI to touchdown, existing descent/ package and P63/P64 guidance",
+   "get_start_s": 369339.5883606441,
+   "get_end_s": 370027.5369995646,
+   "hist_first_event_get_s": 369185.01,
+   "hist_last_event_get_s": 369941.4,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM": 7803.629432982986
+   },
+   "target_errors": {
+    "target_error_landing_position_m": 5.607001361742361
+   },
+   "solver_entries": 2,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_surface",
+   "title": "LM on the surface, CSM in orbit, to LM liftoff",
+   "get_start_s": 370027.5369995646,
+   "get_end_s": 448095.34125222627,
+   "hist_first_event_get_s": 376800.0,
+   "hist_last_event_get_s": 401953.0,
+   "vehicles_end": [
+    "CSM",
+    "LM"
+   ],
+   "primary_end": "LM",
+   "mass_end_kg": {
+    "LM": 7803.629432982986,
+    "CSM": 17409.615286680317
+   },
+   "target_errors": {},
+   "solver_entries": 3,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lm_ascent",
+   "title": "LM ascent stage powered ascent to orbit insertion",
+   "get_start_s": 448095.34125222627,
+   "get_end_s": 448533.7752366013,
+   "hist_first_event_get_s": 447720.79,
+   "hist_last_event_get_s": 448155.67,
+   "vehicles_end": [
+    "CSM",
+    "LM_AS"
+   ],
+   "primary_end": "LM_AS",
+   "mass_end_kg": {
+    "CSM": 17409.615286680317,
+    "LM_AS": 2683.47861531362
+   },
+   "target_errors": {
+    "target_error_altitude_m": -0.0025246203877031803,
+    "target_error_radial_rate_mps": -0.07123620405426578,
+    "target_error_horizontal_velocity_mps": 0.0003428019135753857,
+    "target_error_out_of_plane_position_m": 0.022500693235348614,
+    "target_error_out_of_plane_velocity_mps": 0.02418378831243222
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "rendezvous",
+   "title": "CSI, CDH, TPI, midcourse corrections, braking, docking",
+   "get_start_s": 448533.7752366013,
+   "get_end_s": 461193.90286118677,
+   "hist_first_event_get_s": 451175.0,
+   "hist_last_event_get_s": 460980.0,
+   "vehicles_end": [
+    "CSM_LM_AS"
+   ],
+   "primary_end": "CSM_LM_AS",
+   "mass_end_kg": {
+    "CSM_LM_AS": 20061.11905527532
+   },
+   "target_errors": {
+    "target_error_delta_h_m": -7.916367616504431,
+    "target_error_tpi_time_s": -3.4406936630257405
+   },
+   "solver_entries": 6,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "lunar_orbit_postdocking",
+   "title": "Crew transfer, LM jettison, separation, coast to TEI ignition",
+   "get_start_s": 461193.90286118677,
+   "get_end_s": 487869.639002372,
+   "hist_first_event_get_s": 468571.2,
+   "hist_last_event_get_s": 469801.0,
+   "vehicles_end": [
+    "CSM"
+   ],
+   "primary_end": "CSM",
+   "mass_end_kg": {
+    "CSM": 17405.51081801091
+   },
+   "target_errors": {},
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "tei",
+   "title": "Transearth injection SPS burn",
+   "get_start_s": 487869.639002372,
+   "get_end_s": 488032.1217779328,
+   "hist_first_event_get_s": 487422.28,
+   "hist_last_event_get_s": 487573.69,
+   "vehicles_end": [
+    "CSM"
+   ],
+   "primary_end": "CSM",
+   "mass_end_kg": {
+    "CSM": 12633.959772062542
+   },
+   "target_errors": {
+    "target_error_ei_get_s": 1000.6203737332253,
+    "target_error_ei_fpa_deg": -0.0007301543500126684,
+    "target_error_ei_lat_deg": -3.866090397632748,
+    "target_error_ei_lon_deg": -0.0008033627544534738
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "transearth_coast",
+   "title": "Transearth coast, midcourse corrections, CM/SM separation, coast to entry interface",
+   "get_start_s": 488032.1217779328,
+   "get_end_s": 702161.3895751953,
+   "hist_first_event_get_s": 541797.4,
+   "hist_last_event_get_s": 701352.7,
+   "vehicles_end": [
+    "CM"
+   ],
+   "primary_end": "CM",
+   "mass_end_kg": {
+    "CM": 5491.824260538
+   },
+   "target_errors": {
+    "target_error_ei_fpa_deg": 4.933641749466916e-05,
+    "target_error_ei_lat_deg": 0.00015982383430314552,
+    "target_error_ei_lon_deg": 7.686225149898158e-05
+   },
+   "solver_entries": 3,
+   "solver_failures": 0
+  },
+  {
+   "phase_id": "entry",
+   "title": "Entry guidance from entry interface to drogue deploy and splashdown",
+   "get_start_s": 702161.3895751953,
+   "get_end_s": 703107.181660376,
+   "hist_first_event_get_s": 702185.7,
+   "hist_last_event_get_s": 703115.0,
+   "vehicles_end": [
+    "CM"
+   ],
+   "primary_end": "CM",
+   "mass_end_kg": {
+    "CM": 4937.307588213
+   },
+   "target_errors": {
+    "target_error_splashdown_miss_m": 494.6152116626018,
+    "target_error_splashdown_miss_nmi": 0.2670708486299146
+   },
+   "solver_entries": 1,
+   "solver_failures": 0
+  }
+ ],
+ "data_file": "results/mission.json.gz",
+ "git_commit": "d4e3fd54d167bce82646c3afccbd4916e7e38001"
+}

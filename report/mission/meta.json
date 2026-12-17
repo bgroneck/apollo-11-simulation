@@ -1,0 +1,62 @@
+{
+  "slug": "apollo-11-full-mission-simulation",
+  "title": "Apollo 11 mission simulation, launch to Pacific splashdown",
+  "summary": "Reconstructed Apollo 11 profile flown end to end in one chained 3-DOF simulation; every hand-off is continuous and every targeting solve converged.",
+  "status": "complete",
+  "date_started": "2026-12-17",
+  "date_updated": "2026-12-17",
+  "role": "Simulation study: chained reconstruction of every mission phase and comparison with flight data",
+  "tags": [
+    "Apollo",
+    "mission simulation",
+    "guidance",
+    "trajectory",
+    "entry",
+    "rendezvous",
+    "lunar landing"
+  ],
+  "results": [
+    {
+      "metric": "Splashdown miss from the targeted point",
+      "value": 0.27,
+      "unit": "n mi",
+      "conditions": "nominal chained run, no dispersions; historical miss 1.7 n mi"
+    },
+    {
+      "metric": "LM propellant at touchdown",
+      "value": 826.0,
+      "unit": "kg",
+      "conditions": "reconstructed P63/P64 automatic guidance; Apollo 11 landed with about 349 kg after a manual P66"
+    },
+    {
+      "metric": "Hand-off continuity errors",
+      "value": 0.0,
+      "unit": "m (max over 13 boundaries)",
+      "conditions": "ECI hand-off states, contract tolerance 1 mm"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "links": [
+    {
+      "label": "Report",
+      "href": "index.md"
+    },
+    {
+      "label": "Mission data file",
+      "href": "../../results/mission.json.gz"
+    },
+    {
+      "label": "Chain and descent adapter derivation",
+      "href": "../../docs/derivation_3_mission_chain.md"
+    },
+    {
+      "label": "Mission contract",
+      "href": "../../docs/MISSION_CONTRACT.md"
+    }
+  ],
+  "provenance": {
+    "git_hash": "d4e3fd54d167bce82646c3afccbd4916e7e38001",
+    "generated_at": "2026-12-17T22:35:13+00:00",
+    "scenario_hash": "mission data file 1.1"
+  }
+}
