@@ -3,7 +3,7 @@ results/mc_trajectories.json.gz.
 
 Usage:
     python3 scripts/run_monte_carlo.py [--trials=100] [--base-seed=20261217]
-        [--workers=4] [--methods=baseline,apollo_band,apollo_noband,convex]
+        [--workers=4] [--methods=baseline,apollo_band,apollo_noband,convex,convex_reserve]
         [--scenario=lm_pdi_nominal]
 
 Trial i of every method flies the same dispersed truth, drawn from
@@ -31,7 +31,7 @@ from descent.dispersions import DEFAULT_SIGMAS  # noqa: E402
 from scripts.run_nominal import git_hash  # noqa: E402
 
 # Expected cost ordering, so the slow convex items start first (better load balance).
-_COST = {"convex": 0, "apollo_band": 1, "apollo_noband": 1, "baseline": 2}
+_COST = {"convex": 0, "convex_reserve": 0, "apollo_band": 1, "apollo_noband": 1, "baseline": 2}
 
 
 def parse_args(argv):

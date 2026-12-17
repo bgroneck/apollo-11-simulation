@@ -7,6 +7,10 @@ Methods (all built from the NOMINAL scenario, then flown on the truth scenario):
     apollo_noband  same law, plain throttle clip (like-for-like with convex,
                    which does not avoid the band)
     convex         lossless-convexification minimum-fuel law, re-solved every 2 s
+    convex_reserve sensitivity variant: the same convex law planning with only
+                   CONVEX_RESERVE_FRACTION of max thrust (a thrust reserve, like
+                   the margin the Apollo-style design leaves); the engine and the
+                   simulator are unchanged
 
 Apollo targets are designed once on the nominal scenario and held fixed for
 dispersed trials (docs/ASSUMPTIONS.md A5). Each law uses nominal Isp and
@@ -18,6 +22,7 @@ Units SI, frame L (docs/CONVENTIONS.md).
 
 import time
 import warnings
+from dataclasses import replace
 from functools import lru_cache
 
 import numpy as np
@@ -31,13 +36,20 @@ from descent.metrics import compute_metrics, glide_slope_margin_m
 from descent.scenarios import load_scenario
 from descent.sim import run_scenario
 
-METHODS = ("baseline", "apollo_band", "apollo_noband", "convex")
+METHODS = ("baseline", "apollo_band", "apollo_noband", "convex", "convex_reserve")
 LABELS = {
     "baseline": "Baseline (velocity field)",
     "apollo_band": "Apollo-style, band avoided",
     "apollo_noband": "Apollo-style, band not avoided",
     "convex": "Convex min-fuel",
+    "convex_reserve": "Convex min-fuel, 5 % thrust reserve",
 }
+
+# Planning thrust ceiling of the convex_reserve variant, as a fraction of max
+# thrust. Chosen before running it: 2.5 sigma of the 2 % thrust-magnitude
+# dispersion, so that a weak engine can still fly the plan in about 99 % of
+# draws. Not tuned on results. The minimum thrust bound is unchanged.
+CONVEX_RESERVE_FRACTION = 0.95
 
 # Altitude gates (m) at which the speeds are reported, and the window (s)
 # before touchdown over which the thrust margin is reported. Chosen before any
@@ -66,6 +78,10 @@ def make_guidance(method, scenario_name):
         return apollo_from_scenario(nominal, targets=targets, avoid_band=False)
     if method == "convex":
         return convex_from_scenario(nominal)
+    if method == "convex_reserve":
+        guidance = convex_from_scenario(nominal)
+        spec = replace(guidance.spec, max_thrust_N=CONVEX_RESERVE_FRACTION * guidance.spec.max_thrust_N)
+        return type(guidance)(spec, guidance.env, guidance.tuning)
     raise ValueError(f"unknown method {method!r}")
 
 
