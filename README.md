@@ -63,14 +63,14 @@ Historical reference data with sources: `mission/data/apollo11_reference.json`
 (trajectory rows, maneuvers, masses, sites) and
 `mission/data/apollo11_events.json` (event timeline).
 
-### Mission 2A: launch to PDI, and the transearth coast
+## Mission 2A: launch to PDI, and the transearth coast
 
 Phases `launch_ascent`, `earth_parking_orbit`, `tli`, `translunar_coast`,
 `lunar_orbit_insertion`, `lunar_orbit_predescent` (pad to powered-descent
 initiation) and `transearth_coast` (TEI cutoff to entry interface), in
 `mission/phases/`. Derivations with sources per equation and results
 against history: `docs/derivation_2A_ascent.md`,
-`docs/derivation_2A_translunar.md`; assumptions A1-A10 in
+`docs/derivation_2A_translunar.md`; assumptions T1-T10 in
 `docs/ASSUMPTIONS.md`; sources in `docs/SOURCES.md` ("Mission 2A").
 
 ```bash
@@ -85,6 +85,24 @@ guidance; propulsion calibrated to historical cutoff times; perfect
 navigation; point-mass Moon (no mascons); several times and directions
 UNVERIFIED (listed in `docs/SOURCES.md`). The transearth coast is
 exercised from a constructed TEI state until phases 2B and 3 chain it.
+
+## Mission 2C: entry and splashdown
+
+`mission/phases/entry.py` flies the command module from entry interface to
+splashdown with the Apollo 11 CM computer's entry guidance (Colossus 2A),
+reconstructed from the flight program listing in `mission/entry_guidance.py`,
+a trimmed-CM aerodynamic model (`mission/aero.py`), the 1976 standard
+atmosphere (`mission/atmosphere.py`), and drogue and main parachutes.
+Derivation, sources per equation and results against Apollo 11:
+`docs/derivation_2C_entry.md`.
+
+```bash
+python3 -m mission.phases.entry                  # nominal entry from the historical EI state, about 7 s
+python3 -m pytest -q tests/test_mission_2c_entry.py   # about 25 s
+```
+
+Limitations: 3-DOF, perfect navigation, constant drag coefficient,
+unverified atmosphere and parachute data (docs/ASSUMPTIONS.md E1-E10).
 
 ## Layout
 
@@ -119,3 +137,14 @@ exercised from a constructed TEI state until phases 2B and 3 chain it.
   not avoid it.
 - Monte Carlo: 100 trials per method, dispersion sigmas are modelling choices.
   See `report/index.md` sections 6 and 7 and `docs/ASSUMPTIONS.md`.
+
+## Mission 2B: lunar surface stay, LM ascent, rendezvous, post-docking, TEI
+
+Phases in `mission/phases/` (`surface.py`, `lm_ascent.py`, `rendezvous.py`,
+`postdocking.py`, `tei.py`); derivation and results vs. history in
+`docs/derivation_2B_lm_ascent_rendezvous_tei.md`; assumptions MB1-MB14.
+
+```bash
+python3 -m pytest -q tests/test_mission_2b_tools.py   # unit tests (under 1 s)
+python3 -m pytest -q tests/test_mission_2b_chain.py   # the five phases chained from the reference touchdown state (about 60 s)
+```

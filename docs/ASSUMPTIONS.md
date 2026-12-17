@@ -246,39 +246,122 @@ M12. **No Monte Carlo or dispersion runs** for the full mission (Brad,
     2026-12-17). The descent Monte Carlo from the earlier study stays as it
     is.
 
+## Mission 2C: entry and splashdown (`mission/phases/entry.py`)
+
+E1. **3-DOF trimmed CM.** Point mass with drag and lift; the only control is
+    the bank angle. No attitude dynamics, trim-angle variation or RCS
+    propellant use.
+E2. **Constant aerodynamic coefficients.** C_D 1.29 [UNVERIFIED] and L/D 0.282
+    (Apollo 11 hypersonic, 70-FM-30) at all Mach numbers. This is the main
+    simplification affecting the subsonic part of the trajectory.
+E3. **Atmosphere.** U.S. Standard Atmosphere 1976, no winds, rotating with
+    the Earth. The 1970 reconstruction used a 30° N January atmosphere.
+E4. **Perfect navigation.** The guidance receives the true state and the
+    true sensed acceleration every 2 s; no IMU errors, no AVERAGE G, no D
+    smoothing.
+E5. **Parachutes.** Instant full inflation at the deploy altitudes, no
+    reefing, drag only; drogues released at main deploy. Opening loads in the
+    results are artifacts and are not reported as results.
+E6. **Roll loop.** Rate (20 deg/s) and acceleration (9.1 deg/s²) limited
+    tracking of the bank command every 0.1 s, shortest path unless the
+    guidance asks to roll over the top. No deadbands or jet logic.
+E7. **Mass.** Constant during the guided stage; at drogue deploy, main deploy
+    and splashdown the CM mass steps down by the SP-4029 weight differences.
+    Bookkeeping, not modelled physics.
+E8. **Guidance pad loads.** LAD 0.30 and LOD 0.18 are the flight program's
+    nominal values; Apollo 11's loaded values were not found.
+E9. **Other vehicles at EI.** Any vehicle other than the CM in the start
+    state (e.g. the SM) is dropped at EI with an event; its own entry and
+    breakup are not simulated.
+E10. **Target.** 13.32° N, 169.17° W on the WGS-84 ellipsoid (70-FM-30),
+    rotated with the Earth by the guidance's own time-to-go estimate, as in
+    the flight program.
+
+## Mission 2B (lunar surface, LM ascent, rendezvous, post-docking, TEI)
+
+Derivation and equations: `docs/derivation_2B_lm_ascent_rendezvous_tei.md`.
+
+MB1. **LM fixed on the surface** at its touchdown point in MCMF (no surface
+    dynamics). The descent stage is left there at liftoff and no longer tracked.
+MB2. **Perfect navigation** for every guidance and targeting computation:
+    the true state and the simulation's own gravity models are used (no
+    rendezvous radar, sextant or ground-tracking errors).
+MB3. **Ascent guidance is a reconstruction** from the TN D-6846 description
+    (vertical rise to 40 ft/s, then linear-acceleration guidance with
+    t_go from velocity to be gained), not the LUMINARY code. Steering is
+    frozen for the last 4 s. Guidance cycle 2 s, RK4 step 0.2 s.
+MB4. **Liftoff time** is chosen so that Δh at CDH is 15 n mi and TPI falls
+    9,276.1 s after insertion (the Apollo 11 interval). The historical
+    choice also involved lighting at TPI, which is not modelled.
+MB5. **Engine values** (APS and SPS effective Isp, LM RCS and SM RCS
+    thrust) are derived from SP-4029 Δv, weights and durations, so they
+    include attitude-control propellant and any inconsistency in the
+    printed numbers. RCS Isp 290 s is unverified.
+MB6. **Rendezvous burns** are planned impulsively with two-body conics and
+    flown as constant-thrust, fixed-attitude RCS burns centred on the
+    impulsive time; every maneuver is re-planned from the simulated state.
+MB7. **Terminal braking** uses this project's range-rate schedule from
+    1 n mi and a continuous duty cycle in place of RCS pulses.
+MB8. **Docking** is a momentum-conserving join of two point masses when
+    their centres are 1 m apart; the LM is the active vehicle to the end
+    (historically the CSM performed the final docking).
+MB9. **The CSM is passive** in every 2B phase except its own separation burn
+    and TEI; no CSM rendezvous backup or plane-change burns.
+MB10. **Crew and sample transfer** is not modelled as a mass move: the
+    ascent stage keeps ≈ 250 lb that historically moved to the CSM, and the
+    CSM mass at TEI is correspondingly low. `module_masses()` counts that
+    mass as ascent-stage "propellant", so the ascent stage's remaining
+    propellant after docking (187 kg in the reference run) includes it.
+MB11. **Separation burn direction** (radially upward) is a design choice;
+    SP-4029 gives only its size.
+MB12. **TEI** is a fixed-attitude, in-plane SPS burn; the ignition GET is
+    chosen by geometry against the reconstructed historical departure
+    (`reference.tei_cutoff_state`), and Δv meets the EI flight-path angle
+    and longitude. The EI latitude and time follow from the CSM orbit
+    plane. With the constructed reference CSM orbit the plane is 5.1° from
+    the historical departure plane, so EI is 7.3° farther south and 45 min
+    later than history. SPS thrust 20,500 lbf with the derived Isp gives a
+    burn 4 % longer than SP-4029 prints.
+MB13. **Coast to EI for TEI targeting** uses three legs (20 s Moon-centred,
+    60 s and 5 s Earth-centred); EI is the radial height above WGS-84 equal
+    to 400,000.72 ft (differs from the geodetic height by metres).
+MB14. **The reference CSM orbit is constructed** (`touchdown_state`, M11);
+    the absolute GETs of the 2B results and the TEI geometry change when
+    Phase 3 chains the 2A orbit.
+
 ## Mission 2A (`mission/phases/`: launch through PDI, transearth coast)
 
 Details and equations: `docs/derivation_2A_ascent.md`, `docs/derivation_2A_translunar.md`.
 
-A1. **Saturn V propulsion is calibrated, not predicted.** S-IC and S-II mass
+T1. **Saturn V propulsion is calibrated, not predicted.** S-IC and S-II mass
     flows are set so the SP-4029 loaded propellant minus the AS-506
     hold-down and residual masses is used up at the historical cutoff
     times; the S-IVB mass flow from the AS-506 insertion mass and first-burn
     duration. F-1 thrust varies with ambient pressure; J-2 thrust is constant.
-A2. **Simplified ascent guidance.** S-IC: vertical rise, one pitch kick
+T2. **Simplified ascent guidance.** S-IC: vertical rise, one pitch kick
     (angle solved to match the SP-4029 OECO flight-path angle), then a
     zero-angle-of-attack gravity turn. S-II/S-IVB: the IGM's linear-tangent
     steering form, coefficients re-solved numerically every 10 s on a
     J2-only predictor; not the IGM's closed-form equations.
-A3. **Drag** uses a generic Cd(Mach) table and US 1976 atmosphere; no wind.
-A4. **Spacecraft burns** hold an LVLH attitude and cut off on sensed Δv
+T3. **Drag** uses a generic Cd(Mach) table and US 1976 atmosphere; no wind.
+T4. **Spacecraft burns** hold an LVLH attitude and cut off on sensed Δv
     (External ΔV style), instead of Apollo's cross-product steering.
-A5. **Targeting through the truth model.** Every maneuver is solved by
+T5. **Targeting through the truth model.** Every maneuver is solved by
     Newton shooting through the same n-body and finite-burn models the
     simulation flies: perfect navigation, no state-vector errors.
-A6. **Lunar-arrival design targets** (perilune altitude and GET, landing
+T6. **Lunar-arrival design targets** (perilune altitude and GET, landing
     site in the orbit plane at touchdown) are this project's design built
     from SP-4029 values; the arrival perilune is raised by a calibrated
     11.1 km so LOI-1 can reach the SP-4029 60 n mi perilune.
-A7. **MCC execution follows the flight as flown** by default (translunar
+T7. **MCC execution follows the flight as flown** by default (translunar
     MCC-2, transearth MCC-5); the other slots are computed and reported as
     cancelled. `mode="threshold"` is available.
-A8. **PDI is placed at the descent scenario's start conditions**
+T8. **PDI is placed at the descent scenario's start conditions**
     (15,240 m altitude, 480 km uprange) so the existing descent simulation
     can be used unchanged by phase 3; PDI time is a result.
-A9. **Not modelled:** S-IVB slingshot and LOX dump, transposition and
+T9. **Not modelled:** S-IVB slingshot and LOX dump, transposition and
     extraction relative motion, separation velocities, RCS attitude
     control, consumables and RCS propellant use (lumped with SPS propellant),
     lunar gravity anomalies (mascons).
-A10. **Lunar altitudes** are above R_MOON = 1,737.4 km; NASA tables use the
+T10. **Lunar altitudes** are above R_MOON = 1,737.4 km; NASA tables use the
     landing-site radius, which differs by about 2 km.
