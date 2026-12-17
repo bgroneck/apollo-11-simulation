@@ -1,0 +1,3 @@
+# Phase 1 (shared core) needs only numpy; pytest runs the tests.
+numpy>=1.24
+pytest>=7

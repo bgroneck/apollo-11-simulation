@@ -1,0 +1,31 @@
+{
+  "name": "lm_pdi_nominal",
+  "_note": "Placeholder LM-like descent from powered-descent initiation to touchdown. Every numeric value here is UNVERIFIED (from model knowledge) or a modelling choice; see docs/SOURCES.md. Frame L: x downrange, y crossrange, z up, origin at the landing site.",
+  "gravity_mps2": 1.62,
+  "vehicle": {
+    "max_thrust_N": 45040.0,
+    "min_throttle": 0.10,
+    "forbidden_throttle_band": [0.65, 0.925],
+    "isp_s": 311.0,
+    "usable_propellant_kg": 8200.0,
+    "thrust_scale": 1.0
+  },
+  "initial": {
+    "position_m": [-480000.0, 0.0, 15240.0],
+    "velocity_mps": [1690.0, 0.0, 0.0],
+    "mass_kg": 15100.0
+  },
+  "target": {
+    "position_m": [0.0, 0.0, 0.0],
+    "velocity_mps": [0.0, 0.0, 0.0]
+  },
+  "constraints": {
+    "glide_slope_deg": 1.0
+  },
+  "timing": {
+    "guidance_period_s": 2.0,
+    "integration_step_s": 0.1,
+    "t_max_s": 1500.0
+  },
+  "ground_z_m": 0.0
+}
