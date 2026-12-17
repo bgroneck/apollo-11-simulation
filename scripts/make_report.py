@@ -163,7 +163,7 @@ def paired_table(paired):
             "touchdown_vertical_speed_mps", "touchdown_horizontal_speed_mps",
             "horizontal_speed_at_30m_mps", "throttle_margin_last60_mean"]
     pairs = list(paired)
-    head = " | ".join(f"{p.split('-')[0]} minus {p.split('-')[1]}" for p in pairs)
+    head = " | ".join(f"{LABELS[p.split('-')[0]]} minus {LABELS[p.split('-')[1]]}" for p in pairs)
     lines = [f"| Metric | Unit | {head} |", "|---|---|" + "---|" * len(pairs)]
     for k in keys:
         label, unit, nd = MC_METRICS[k]
@@ -243,6 +243,28 @@ def overshoot(traj, mc):
     return out
 
 
+def exceedance_breakdown(mc, method, td_vertical_max=3.0, td_horizontal_max=1.5):
+    """Split landings outside the touchdown limits by whether the trial had fallback updates.
+
+    Returns dict: with_fallback, without_fallback (counts), without_fallback_tdh_range (m/s, min, max),
+    without_fallback_tdv_max (m/s), above_max_only_worst_N (largest violation in trials whose only
+    bound violations were above max).
+    """
+    runs = [r for r in mc["runs"] if r["method"] == method and r["error"] is None]
+    out = [r for r in runs if r["metrics"]["touchdown_vertical_speed_mps"] > td_vertical_max
+           or r["metrics"]["touchdown_horizontal_speed_mps"] > td_horizontal_max]
+    fb = [r for r in out if r["solver_stats"] and r["solver_stats"]["fallback_updates"] > 0]
+    nofb = [r for r in out if r not in fb]
+    tdh = [r["metrics"]["touchdown_horizontal_speed_mps"] for r in nofb]
+    above_only = [r["metrics"]["thrust_worst_violation_N"] for r in runs
+                  if r["metrics"]["thrust_above_max_count"] > 0 and r["metrics"]["thrust_below_min_count"] == 0]
+    return {"with_fallback": len(fb), "without_fallback": len(nofb),
+            "without_fallback_tdh_range": (min(tdh), max(tdh)) if tdh else (float("nan"), float("nan")),
+            "without_fallback_tdv_max": max((r["metrics"]["touchdown_vertical_speed_mps"] for r in nofb),
+                                            default=float("nan")),
+            "above_max_only_worst_N": max(above_only, default=0.0)}
+
+
 def fallback_thrust_sign(mc, method="convex"):
     """(trials with fallback updates, of which engine weaker than modelled)."""
     runs = [r for r in mc["runs"] if r["method"] == method and r["solver_stats"]]
@@ -273,6 +295,12 @@ def build_markdown(nominal, mc, summary, paired, outcomes, analysis, corr, figs,
     oc = outcomes
     lim_v, lim_h = oc["convex"]["td_vertical_max_mps"], oc["convex"]["td_horizontal_max_mps"]
 
+    ex = exceedance_breakdown(mc, "convex")
+    below_runs = [r for r in mc["runs"] if r["method"] == "convex" and r["metrics"]["thrust_below_min_count"] > 0]
+    below = [r["trial"] for r in below_runs]
+    below_fb = sum(r["solver_stats"]["fallback_updates"] > 0 for r in below_runs)
+    over_r = ("" if over is None or "convex_reserve" not in over else
+              f"{over['convex_reserve'][0]} trials flying more than 100 m past the site (plain: {over['convex'][0]}),")
     if over is None:
         over_text = ""
     else:
@@ -445,25 +473,36 @@ horizontal and {fmt(s['convex']['touchdown_vertical_speed_mps']['max'], 1)} m/s 
 law has throttle margin through most of its approach (mean throttle margin in the last 60 s
 {fmt(s['apollo_band']['throttle_margin_last60_mean']['mean'], 2)} against
 {fmt(s['convex']['throttle_margin_last60_mean']['mean'], 2)}) and absorbs the same thrust errors.
-The remaining convex trials outside the limits are mostly horizontal touchdown speeds of 1.5 to 4.5 m/s
-left by the 2.5 s terminal mode, which starts at tens of m/s horizontal and cannot remove it in one hold
-(`docs/convex_guidance.md` section 8).
+Of the {len(oc['convex']['outside_touchdown_limits'])} convex landings outside the limits,
+{ex['with_fallback']} came from trials with fallback updates. The other {ex['without_fallback']} had
+horizontal touchdown speeds of {ex['without_fallback_tdh_range'][0]:.1f} to {ex['without_fallback_tdh_range'][1]:.1f} m/s
+(vertical at most {ex['without_fallback_tdv_max']:.1f} m/s). They are consistent with the limitation of the
+2.5 s terminal mode found in Phase 2B, which cannot remove the remaining horizontal velocity in one hold
+(`docs/convex_guidance.md` section 8); that attribution was checked on the nominal run only.
 
 The convex law also issued commands slightly outside the thrust bounds
 ({int(sum(r['metrics']['thrust_above_max_count'] for r in mc['runs'] if r['method'] == 'convex'))} above max,
 {int(sum(r['metrics']['thrust_below_min_count'] for r in mc['runs'] if r['method'] == 'convex'))} below min,
-over {mc['n_trials']} runs of about 250 updates). Above-max commands exceed the bound by at most a few newtons
-(the plan's thrust bound is enforced on its own mass prediction, and a weak engine leaves the vehicle heavier
-than predicted); the below-min commands occur in fallback or terminal updates. The simulator clips every
+over {mc['n_trials']} runs of about 250 updates each). In trials with only above-max commands the excess is
+at most {ex['above_max_only_worst_N']:.1f} N ({100 * ex['above_max_only_worst_N'] / nominal['max_thrust_N']:.3f} % of
+max thrust; the plan's thrust bound is enforced on its own mass prediction, and a weak engine leaves the vehicle heavier
+than predicted); the below-min commands occurred in {len(below)} trials ({', '.join(map(str, below))}), {below_fb} of them with
+fallback updates (worst {fmt(s['convex']['thrust_worst_violation_N']['max'], 0)} N
+below the minimum). The simulator clips every
 command, so these do not violate the engine model, but they show the plan no longer matches the vehicle.
 
-**Thrust reserve sensitivity.** Planning with a 5 % reserve changes mean propellant by
-{pd('convex_reserve-convex', 'propellant_used_kg', 0) if 'convex_reserve-convex' in p else 'n/a'} kg relative
-to the plain convex law, keeps a mean saving of {pd('convex_reserve-apollo_noband', 'propellant_used_kg', 0) if 'convex_reserve-apollo_noband' in p else 'n/a'}
-kg against the Apollo-style law (band not avoided), and has
-{oc.get('convex_reserve', {}).get('trials_with_fallback', 'n/a')} trials with fallback updates and
-{len(oc['convex_reserve']['outside_touchdown_limits']) if 'convex_reserve' in oc else 'n/a'} landings outside
-the touchdown limits. This is one fixed reserve value on one scenario, not an optimised design.
+**Thrust reserve sensitivity: a planning reserve alone does not help.** Planning with a 95 % thrust ceiling
+costs {pd('convex_reserve-convex', 'propellant_used_kg', 0)} kg relative to the plain convex law and keeps a
+mean saving of {pd('convex_reserve-apollo_noband', 'propellant_used_kg', 0)} kg against the Apollo-style law
+(band not avoided), but it did not make the law more robust: {oc['convex_reserve']['trials_with_fallback']}
+trials with fallback updates (plain convex: {oc['convex']['trials_with_fallback']}),
+{len(oc['convex_reserve']['outside_touchdown_limits'])} landings outside the limits (plain:
+{len(oc['convex']['outside_touchdown_limits'])}), {over_r} and a propellant-thrust-error correlation of
+r = {corr['convex_reserve']:.2f}. The reason is structural: the law commands the planned thrust, and the
+plan now saturates at 95 % instead of 100 %, so the reserve is never used. A weak engine leaves the vehicle
+just as far behind its plan. Using a reserve needs feedback that can command more than the plan when the
+vehicle falls behind (or an estimate of the actual thrust); that was not implemented. This is one fixed
+reserve value on one scenario.
 
 **Compute cost.** Apollo-style guidance takes well under a millisecond per update in Python. The convex law
 takes {fmt(s['convex']['guidance_compute_mean_s']['mean'] * 1e3, 0)} ms per update on average (several SOCP
@@ -486,9 +525,12 @@ so absolute times are indicative only. The whole Monte Carlo took {mc['wall_time
    against the Apollo-style law with the band avoided, but with a heavy tail tied to thrust shortfalls, and
    {len(oc['convex']['outside_touchdown_limits'])} landings outside the touchdown limits against
    {len(oc['apollo_band']['outside_touchdown_limits'])}.
-3. A fixed 5 % planning thrust reserve is a cheap way to buy back robustness on this problem (Table 4,
-   Table 5); it does not restore the Apollo-style approach geometry or visibility.
-4. The Apollo-style law's throttle-band avoidance cost nothing in propellant here (Table 5, last-but-two column).
+3. The convex law's failures under dispersion trace to thrust shortfalls the guidance does not know about:
+   its plan has no thrust margin, so a few percent less thrust makes it overshoot the site, fall back to stale
+   plans, or land fast. A 5 % planning reserve did not fix this, because the law never commands more than
+   its plan (Table 4, Table 5).
+4. Avoiding the 65-92.5 % throttle band cost the Apollo-style law nothing in propellant here (Table 5,
+   column "Apollo-style, band avoided minus Apollo-style, band not avoided").
 
 ## 6. Limitations
 
@@ -498,8 +540,9 @@ so absolute times are indicative only. The whole Monte Carlo took {mc['wall_time
 - One scenario (one PDI state, one site on the equator, one approach azimuth). Nothing here generalises to
   other vehicles, sites or constraint sets.
 - 3-DOF point mass: no attitude dynamics, no thrust-pointing or rate limits, no crew-visibility constraint,
-  no terrain, no navigation errors, no landing-site redesignation. These would all cost the convex
-  trajectory more than the Apollo-style one, because the convex trajectory has no margin built in.
+  no terrain, no navigation errors, no landing-site redesignation. Adding them is expected to cost the
+  convex trajectory more than the Apollo-style one, because the convex trajectory has no margin built in;
+  this was not tested.
 - The convex law only plans with the glide-slope cone; the Apollo-style law has no explicit cone and touches
   it only through its terminal miss. The convex law's terminal mode is crude (2.5 s deadbeat).
 - Both laws know the true state and the true gravity model; neither knows the true thrust or Isp.
@@ -605,7 +648,8 @@ def main():
     meta = build_meta(nominal, mc, summary, paired, provenance, outcomes)
     (REPORT / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     stats = {"summary": summary, "paired": paired, "outcomes": outcomes, "nominal_analysis": analysis,
-             "thrust_error_correlation": corr, "overshoot_trials_and_max_m": over, "bootstrap_seed": BOOTSTRAP_SEED, "n_resamples": N_RESAMPLES,
+             "thrust_error_correlation": corr, "overshoot_trials_and_max_m": over,
+             "convex_exceedance_breakdown": exceedance_breakdown(mc, "convex"), "bootstrap_seed": BOOTSTRAP_SEED, "n_resamples": N_RESAMPLES,
              "provenance": provenance}
     (REPORT / "stats.json").write_text(json.dumps(stats, indent=1, default=float) + "\n")
     page = build_html(interactive_cases(nominal, mc, traj), nominal["forbidden_throttle_band"],

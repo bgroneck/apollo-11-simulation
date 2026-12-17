@@ -92,8 +92,8 @@ def throttle(nominal, path):
         ax.set_title(LABELS[m], fontsize=9, loc="left")
     axes[-1].set_xlabel("Time since PDI (s)")
     handles, labels = axes[0].get_legend_handles_labels()
-    for h in handles[:1]:
-        h.set_color("black")
+    # Neutral proxy for the throttle line, whose colour differs per panel.
+    handles[0] = matplotlib.lines.Line2D([], [], color="black")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.legend(handles, labels, loc="upper center", ncol=4)
     fig.savefig(path, dpi=150)
