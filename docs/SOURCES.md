@@ -54,3 +54,14 @@ section/equation number when it is).
 | Successive approximation of gravity and ground, hold-aware first interval, terminal mode | convex_guidance.md sections 4 to 6 | Design choices of this project (not from the papers) | `convex.py` |
 | Solver | Clarabel via cvxpy, tolerances 1e-8 | Design choice | `convex_problem.py` |
 | Terminal descent rate | 1.0 m/s | Design choice, equal to the Apollo law's terminal rate | `ConvexTuning` |
+
+### Comparison and Monte Carlo (Phase 3)
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| Dispersion one-sigma values | position 1000 / 200 / 300 m (down / cross / up); velocity 3 / 1 / 3 m/s; mass 100 kg; Isp 3 s; thrust scale 2 % | Modelling choice (same order as the Phase 2A robustness check); not from Apollo dispersion data | `descent/dispersions.py` `DispersionSigmas` |
+| Touchdown limits used to classify landings | 3 m/s vertical, 1.5 m/s horizontal | Order of the LM landing-gear design limits [UNVERIFIED: from model knowledge]; classification only | `descent/reporting.py` `outcome_counts` |
+| Altitude gates and margin window | 100 m and 30 m; last 60 s; full throttle ≥ 0.98 | Modelling choice | `descent/comparison.py` |
+| Convex thrust reserve | plan with 95 % of max thrust | Design choice (2.5 sigma of the thrust dispersion) | `descent/comparison.py` `CONVEX_RESERVE_FRACTION` |
+| Equivalent delta-v | `Isp g0 ln(m0/mf)` | Rocket equation (standard result) | `scripts/make_report.py` |
+| Percentile bootstrap for paired differences | 10,000 resamples | Standard method (Efron) [UNVERIFIED: from model knowledge] | `descent/stats.py` |

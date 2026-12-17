@@ -4,3 +4,4 @@ __pycache__/
 *.egg-info/
 .venv/
 out/
+results/mc_trajectories.json.gz

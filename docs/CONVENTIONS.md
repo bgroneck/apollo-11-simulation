@@ -104,6 +104,19 @@ class Guidance:
 | `time_of_flight_s` | final time minus initial time | s |
 | `guidance_compute_mean_s`, `_max_s` | wall-clock time per `command()` call (`time.perf_counter`) | s |
 
+### Phase 3 margin metrics (`descent/comparison.py:margin_metrics`)
+
+| Metric | Definition | Unit |
+|---|---|---|
+| `horizontal_speed_at_{100,30}m_mps` | surface-relative horizontal speed at the first downward crossing of 100 m / 30 m altitude (linear interpolation between RK4 samples; NaN if never crossed) | m/s |
+| `descent_speed_at_{100,30}m_mps` | `−v·u` at the same crossing (positive = descending) | m/s |
+| `full_throttle_frac_last60` | fraction of the last 60 s before the final state with throttle setting ≥ 0.98 | – |
+| `throttle_margin_last60_mean` | time average of `1 − throttle setting` over the last 60 s | – |
+
+Throttle setting here, as for `forbidden_band_time_s`, is `|limited command| / max_thrust_N`.
+Downrange and crossrange in plots and the interactive page are surface arcs on
+the sphere: `R·atan2(p_x, p_z)` and `R·asin(p_y/|p|)`, `p = r − c`.
+
 "Final" means the last simulated state: touchdown if `landed` is true,
 otherwise the state at `t_max_s`.
 
@@ -111,4 +124,7 @@ otherwise the state at `t_max_s`.
 
 All randomness must go through an explicit `numpy.random.Generator`. Monte
 Carlo trial seeds are derived from a base seed and the trial index and are
-logged. (Phase 1 has no random components.)
+logged. Phase 3: trial `i` uses `numpy.random.default_rng([base_seed, i])`
+(`descent/dispersions.py`); the pair `[base_seed, i]` is written with every
+run in `results/monte_carlo.json`. The bootstrap in `scripts/make_report.py`
+uses its own fixed seed.

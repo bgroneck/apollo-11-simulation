@@ -1,0 +1,74 @@
+{
+  "slug": "apollo-vs-convex-descent-guidance",
+  "title": "Apollo-style lunar descent guidance vs. convex powered-descent guidance",
+  "summary": "Convex guidance used 530 kg less propellant than a reconstructed Apollo P63/P64 law but flew with almost no thrust margin and was less robust to thrust errors.",
+  "status": "complete",
+  "date_started": "2026-12-17",
+  "date_updated": "2026-12-17",
+  "role": "Simulation study: reconstruction, implementation and closed-loop comparison",
+  "tags": [
+    "guidance",
+    "lunar landing",
+    "Apollo",
+    "convex optimization",
+    "lossless convexification",
+    "Monte Carlo",
+    "simulation"
+  ],
+  "results": [
+    {
+      "metric": "Propellant used, Apollo-style (band avoided)",
+      "value": 7198.7,
+      "unit": "kg",
+      "conditions": "lm_pdi_nominal (UNVERIFIED LM-like placeholders), spherical rotating Moon, 2 s guidance, no dispersions"
+    },
+    {
+      "metric": "Propellant used, convex min-fuel",
+      "value": 6668.6,
+      "unit": "kg",
+      "conditions": "lm_pdi_nominal (UNVERIFIED LM-like placeholders), spherical rotating Moon, 2 s guidance, no dispersions"
+    },
+    {
+      "metric": "Paired propellant difference, convex minus Apollo-style (band avoided)",
+      "value": "-340 [-395, -280]",
+      "unit": "kg",
+      "conditions": "100 matched-seed trials, base seed 20261217, dispersions per report section 3; mean and 95 % bootstrap CI"
+    },
+    {
+      "metric": "Landings outside touchdown limits, convex / Apollo-style",
+      "value": "30 / 0",
+      "unit": "trials of 100",
+      "conditions": "100 matched-seed trials, base seed 20261217, dispersions per report section 3; limits 3 m/s vertical, 1.5 m/s horizontal"
+    },
+    {
+      "metric": "Horizontal speed at 30 m altitude, convex / Apollo-style",
+      "value": "37.0 / 1.6",
+      "unit": "m/s",
+      "conditions": "lm_pdi_nominal (UNVERIFIED LM-like placeholders), spherical rotating Moon, 2 s guidance, no dispersions"
+    }
+  ],
+  "thumbnail": "thumbnail.png",
+  "links": [
+    {
+      "label": "Report",
+      "href": "index.md"
+    },
+    {
+      "label": "Interactive viewer",
+      "href": "../interactive/index.html"
+    },
+    {
+      "label": "Apollo-style guidance derivation",
+      "href": "../docs/apollo_guidance.md"
+    },
+    {
+      "label": "Convex guidance derivation",
+      "href": "../docs/convex_guidance.md"
+    }
+  ],
+  "provenance": {
+    "git_hash": "a3a7f04a794e3e5f2097b9a901307896203e0109",
+    "generated_at": "2026-12-17T20:39:00+00:00",
+    "scenario_hash": "be73ac2b0a153443e5b3016d8160b2f89dacf24eeb8824835e4ebdceb16a1543"
+  }
+}
