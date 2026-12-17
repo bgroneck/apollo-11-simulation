@@ -148,3 +148,41 @@ Phases in `mission/phases/` (`surface.py`, `lm_ascent.py`, `rendezvous.py`,
 python3 -m pytest -q tests/test_mission_2b_tools.py   # unit tests (under 1 s)
 python3 -m pytest -q tests/test_mission_2b_chain.py   # the five phases chained from the reference touchdown state (about 60 s)
 ```
+
+## Lander minigame (`interactive/lander_game.html`)
+
+An original, playable final-descent game: fly from the P64-style "high gate"
+(about 2.2 km up, 7.7 km short of the site) to touchdown with throttle and
+thrust-axis tilt. One self-contained HTML file, no network requests. Open it
+in a browser (double-click, or `python3 -m http.server` and browse to
+`interactive/lander_game.html`). Keyboard: W/S throttle, A/D tilt (Shift for
+fine), P autopilot, G guidance assist, Space pause, R restart, T time warp.
+On touch screens on-screen buttons appear.
+
+- Physics, engine limits and the guidance assist/autopilot are a JavaScript
+  port of `descent/dynamics.py`, `descent/gravity.py` (spherical rotating
+  Moon), `descent/vehicle.py`, `descent/sim.py` and the approach and terminal
+  phases of `descent/guidance/apollo.py`, run at the scenario's 0.1 s RK4 step
+  with 2 s guidance updates (zero-order hold). Player input is sampled every
+  0.1 s step.
+- Start states, propellant, guidance targets and the drawn nominal path come
+  from the nominal Python run via `scripts/export_lander_game_data.py`, which
+  rewrites the data block embedded in the HTML. Re-run it after changing the
+  scenario or the Apollo-style design:
+
+```bash
+python3 scripts/export_lander_game_data.py --write
+python3 -m pytest -q tests/test_lander_game_parity.py   # needs node on PATH (about 5 s)
+```
+
+- The parity test runs the HTML's physics block under Node and compares it with
+  the Python code: autopilot trajectories from both starts (largest differences
+  seen: 7e-10 m, 3e-9 kg), an open-loop throttle/tilt schedule through
+  propellant exhaustion, and 200 seeded guidance commands. The game autopilot
+  from high gate lands 138.7 s later with 1,001 kg left and 3.4 m from the
+  target, the same as the Python nominal run from that point.
+- Game-only (not in the simulation): seeded procedural terrain and rocks (the
+  simulation uses a smooth sphere), the rate-limited attitude model (no
+  rotational dynamics), landing limits and scoring, difficulty levels, the
+  1201/1202 alarm display events and the 60/30 s propellant call-outs. The
+  in-game tables list which values are UNVERIFIED.

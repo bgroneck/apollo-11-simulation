@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final descent: a lunar lander minigame</title>
+<style>
+body { font-family: Georgia, "Times New Roman", serif; color: #111; background: #fff; margin: 1.2em auto; max-width: 1100px; padding: 0 0.8em; line-height: 1.4; }
+h1 { font-size: 1.4em; margin-bottom: 0.2em; }
+h2 { font-size: 1.1em; margin-top: 1.4em; }
+p.note { font-size: 0.9em; color: #333; }
+.bar { display: flex; flex-wrap: wrap; gap: 0.6em 1.4em; align-items: center; margin: 0.6em 0; font-size: 0.95em; }
+.bar button { font: inherit; padding: 0.15em 0.9em; }
+#wrap { position: relative; width: 100%; user-select: none; -webkit-user-select: none; touch-action: none; }
+#view { display: block; width: 100%; background: #000; border: 1px solid #999; }
+#touch { position: absolute; left: 0; right: 0; bottom: 0; display: none; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px; pointer-events: none; }
+#touch .mid { justify-content: center; }
+@media (max-width: 700px) { #touch .mid { order: -1; width: 100%; } #touch button { min-width: 64px; } }
+#touch .grp { display: flex; gap: 8px; pointer-events: auto; }
+#touch button { font: 15px monospace; color: #eee; background: rgba(40,40,40,0.75); border: 1px solid #888; border-radius: 4px; min-width: 58px; min-height: 48px; }
+#touch button.on { background: rgba(30,90,110,0.85); }
+body.touch #touch { display: flex; }
+table { border-collapse: collapse; font-size: 0.9em; margin-top: 0.5em; }
+th, td { border: 1px solid #999; padding: 2px 8px; text-align: left; vertical-align: top; }
+td.num { text-align: right; }
+.pass { color: #165c16; }
+.fail { color: #a00; }
+#debrief { min-height: 2em; }
+kbd { font-family: monospace; border: 1px solid #aaa; padding: 0 3px; }
+code { font-size: 0.95em; }
+</style>
+</head>
+<body>
+<h1>Final descent: a lunar lander minigame</h1>
+<p class="note">Fly the last two minutes of a lunar landing, from the approach-phase "high gate" about 2 km up
+and 7.7 km short of the site, to touchdown. The physics, engine limits and the optional guidance assist are the
+same models as this project's Python simulation (<code>descent/</code>), ported to JavaScript and checked against
+it by <code>tests/test_lander_game_parity.py</code>. The game rules, terrain, art and scoring are this game's own
+design. Nothing here is the historical flight software or a historical trajectory: the guidance is the
+project's <em>reconstructed</em> P64-style approach guidance with designed targets.</p>
+
+<div class="bar">
+  <label>Difficulty
+    <select id="difficulty">
+      <option value="cadet">Cadet: start at 500 m, extra propellant</option>
+      <option value="pilot" selected>Pilot: start at high gate, nominal propellant</option>
+      <option value="commander">Commander: dispersed start, less propellant, rough terrain</option>
+    </select></label>
+  <button id="startBtn">Start / restart (R)</button>
+  <label><input type="checkbox" id="assistChk" checked> Guidance assist (G)</label>
+  <label><input type="checkbox" id="autoChk"> Autopilot (P)</label>
+  <label><input type="checkbox" id="alarmChk" checked> Program alarms</label>
+  <label>Time <select id="warp"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select> (T)</label>
+</div>
+
+<div id="wrap">
+  <canvas id="view" width="1100" height="620" aria-label="Lander game view"></canvas>
+  <div id="touch">
+    <div class="grp">
+      <button data-hold="tiltL">TILT &lt;</button>
+      <button data-hold="tiltR">TILT &gt;</button>
+    </div>
+    <div class="grp mid">
+      <button data-tap="pause">PAUSE</button>
+      <button data-tap="auto" id="tAuto">AUTO</button>
+      <button data-tap="assist" id="tAssist" class="on">ASSIST</button>
+      <button data-tap="restart">RESTART</button>
+    </div>
+    <div class="grp">
+      <button data-hold="thrDn">THR -</button>
+      <button data-hold="thrUp">THR +</button>
+    </div>
+  </div>
+</div>
+<p class="note">Figure 1. Side view of the descent: downrange to the right, altitude up. The sun is low behind
+you (to the left), so craters show long shadows and the lander's shadow falls ahead of it. Inset (lower left):
+the whole approach in profile, with the simulated nominal path (grey dashed), your track (white) and the
+guidance's predicted path from your current state (cyan).</p>
+
+<div id="debrief"></div>
+
+<h2>Controls</h2>
+<table>
+<tr><th>Action</th><th>Keyboard</th><th>Touch</th></tr>
+<tr><td>Throttle up / down (40 %/s; 10 %/s with Shift)</td><td><kbd>W</kbd> <kbd>S</kbd> or <kbd>Up</kbd> <kbd>Down</kbd></td><td>THR + / THR -</td></tr>
+<tr><td>Tilt thrust axis left / right (20 deg/s; 5 deg/s with Shift)</td><td><kbd>A</kbd> <kbd>D</kbd> or <kbd>Left</kbd> <kbd>Right</kbd></td><td>TILT &lt; / TILT &gt;</td></tr>
+<tr><td>Guidance assist display on/off</td><td><kbd>G</kbd></td><td>ASSIST</td></tr>
+<tr><td>Autopilot (the P64-style guidance flies); any stick input takes over manually</td><td><kbd>P</kbd></td><td>AUTO</td></tr>
+<tr><td>Pause, restart, time warp</td><td><kbd>Space</kbd>, <kbd>R</kbd>, <kbd>T</kbd></td><td>PAUSE, RESTART</td></tr>
+</table>
+<p class="note">Tilt is the angle of the thrust axis from the local vertical; tilting left pushes you left
+(back up-range), which is how you brake the forward speed. The engine cannot be shut off in flight: the minimum
+throttle is 10 % of maximum thrust, as in the simulation's vehicle model. The throttle bar marks the band
+65-92.5 % that the reconstructed guidance avoids; flying in it is allowed but reported.</p>
+
+<h2>Landing rules and scoring (game design)</h2>
+<table>
+<tr><th>Quantity at touchdown</th><th>Safe</th><th>Hard landing (damaged)</th><th>Note</th></tr>
+<tr><td>Vertical speed</td><td>&le; 3.0 m/s</td><td>&le; 5.0 m/s</td><td rowspan="2">Gear limits of about 10 ft/s vertical and 4 ft/s horizontal [UNVERIFIED: from model knowledge]</td></tr>
+<tr><td>Horizontal speed</td><td>&le; 1.2 m/s</td><td>&le; 2.5 m/s</td></tr>
+<tr><td>Tilt of the thrust axis</td><td>&le; 12 deg</td><td>&le; 20 deg</td><td>game rule</td></tr>
+<tr><td>Ground slope across the footpads</td><td>&le; 12 deg</td><td>&le; 20 deg</td><td>12 deg [UNVERIFIED: from model knowledge]</td></tr>
+<tr><td>Rock under the descent stage</td><td colspan="2">more than 0.9 m above the footpads is a crash</td><td>clearance [UNVERIFIED: from model knowledge]</td></tr>
+</table>
+<p class="note">Score (safe or hard landings only): base 400 (safe) or 100 (hard); plus up to 200 for low
+vertical speed (linear from 3 m/s to 0), up to 100 for low horizontal speed (1.2 m/s to 0), up to 200 for
+precision (300 m from the target centre to 0), up to 200 for propellant left (fraction of the propellant at the
+start). The total is multiplied by 0.5 (Cadet), 1.0 (Pilot) or 1.5 (Commander) and by
+(1 - 0.5 x the fraction of flight time on autopilot). Best scores are kept in this browser only.</p>
+
+<h2>What is simulated and what is game-only</h2>
+<table>
+<tr><th>Item</th><th>Model</th><th>Status</th></tr>
+<tr><td>Translational dynamics</td><td>3-DOF point mass, spherical rotating Moon (inverse-square gravity, Coriolis and centrifugal terms), mass flow from Isp; fixed-step RK4 at 0.1 s</td><td>same as <code>descent/dynamics.py</code>, <code>descent/gravity.py</code>; parity-tested</td></tr>
+<tr><td>Engine</td><td>max thrust 45,040 N, minimum throttle 10 %, Isp 311 s; no thrust below the dry mass</td><td>same as <code>descent/vehicle.py</code> and <code>lm_pdi_nominal.json</code>; values [UNVERIFIED: from model knowledge]</td></tr>
+<tr><td>Guidance assist and autopilot</td><td>reconstructed P64-style quadratic approach guidance (time-to-go cubic, eq. 4; command eq. 7 of <code>docs/apollo_guidance.md</code>), two-mode throttle logic, then a terminal descent at 1 m/s; updated every 2 s with zero-order hold</td><td>same as <code>descent/guidance/apollo.py</code>; targets designed, not historical; parity-tested</td></tr>
+<tr><td>Start states and propellant</td><td>taken from the project's nominal Python run at the start of the approach phase (Pilot) or at 500 m (Cadet)</td><td>generated by <code>scripts/export_lander_game_data.py</code></td></tr>
+<tr><td>Attitude</td><td>the thrust axis follows the stick at a fixed rate (20 deg/s); no rotational dynamics or RCS propellant</td><td>game simplification</td></tr>
+<tr><td>Terrain, rocks, target zone</td><td>procedural, seeded; the simulation itself uses a smooth sphere</td><td>game-only</td></tr>
+<tr><td>Altitude readout</td><td>height of the footpads above the terrain directly below (like a radar altimeter)</td><td>game display</td></tr>
+<tr><td>Program alarms 1201/1202</td><td>display events only, at fixed times in Pilot and Commander. In the flight the alarms came from computer overload and restart protection kept guidance running [UNVERIFIED: from model knowledge]</td><td>inspired by history; no effect on the physics</td></tr>
+<tr><td>"60 / 30 seconds" call-outs</td><td>when the propellant left would last 60 / 30 s at hover thrust</td><td>inspired by the Apollo 11 call-outs [UNVERIFIED: from model knowledge]; not the historical bingo definition</td></tr>
+<tr><td>Sun about 10 deg above the eastern horizon</td><td>sets the shadow direction and length</td><td>[UNVERIFIED: from model knowledge]; art only</td></tr>
+</table>
+
+<script>
+"use strict";
+/* BEGIN GAME DATA (generated by scripts/export_lander_game_data.py; do not edit) */
+const GAME_DATA = {"version":1,"scenario":"lm_pdi_nominal","scenario_sha256":"be73ac2b0a153443e5b3016d8160b2f89dacf24eeb8824835e4ebdceb16a1543","gravity":{"mu_m3ps2":4902800000000.0,"radius_m":1737400.0,"omega_L_radps":[-4.88946358e-22,-2.6617e-06,0.0]},"vehicle":{"max_thrust_N":45040.0,"min_throttle":0.1,"isp_s":311.0,"dry_mass_kg":6900.0,"forbidden_throttle_band":[0.65,0.925],"thrust_scale":1.0},"timing":{"integration_step_s":0.1,"guidance_period_s":2.0},"guidance":{"approach":{"R_m":[-1.8189894e-12,0.0,30.0],"V_mps":[-3.30725346e-14,0.0,-1.0],"A_mps2":[-1.83853266,-4.501742e-19,0.195680619],"J_mps3":[-0.0308621121,-2.45549564e-20,-0.00893582797],"S_mps4":[-0.000561129311,-4.46453752e-22,-0.000164928448],"T_switch_s":-6.0},"approach_duration_s":110.0,"lead_s":0.0,"terminal_descent_rate_mps":1.0,"terminal_tau_s":4.0,"avoid_band":true},"starts":{"high_gate":{"t_nominal_s":546.0,"state":[-7736.30862,-1.49849061e-17,2156.54069,144.519787,7.46186839e-19,-35.2743691,8733.93807],"ttg_s":-109.028158,"throttle_mode":"throttleable","phase":"approach"},"cadet":{"t_nominal_s":604.0,"state":[-1892.42592,-1.71156851e-16,486.248628,66.6958457,8.95881984e-19,-18.6505797,8351.2586],"ttg_s":-51.3194915,"throttle_mode":"throttleable","phase":"approach"}},"nominal":{"t_high_gate_s":546.0,"t_terminal_s":650.0,"touchdown_t_s":684.742865,"propellant_at_high_gate_kg":1833.93807,"propellant_at_touchdown_kg":1001.33992,"touchdown_vertical_speed_mps":0.996958964,"touchdown_miss_m":3.44945478,"path_t_s_arc_m_alt_m":[[0.0,-7726.66692,2173.7434],[2.0,-7442.25391,2102.04307],[4.0,-7165.60582,2030.65844],[6.0,-6896.45542,1959.68434],[8.0,-6634.54557,1889.21214],[10.0,-6379.62908,1819.32978],[12.0,-6131.46882,1750.12172],[14.0,-5889.83761,1681.66901],[16.0,-5654.51829,1614.04919],[18.0,-5425.30363,1547.3364],[20.0,-5201.99641,1481.60128],[22.0,-4984.40932,1416.91105],[24.0,-4772.36501,1353.32947],[26.0,-4565.69609,1290.91684],[28.0,-4364.24507,1229.73005],[30.0,-4167.86442,1169.82253],[32.0,-3976.4165,1111.24431],[34.0,-3789.77362,1054.04196],[36.0,-3607.81798,998.258697],[38.0,-3430.4417,943.934297],[40.0,-3257.54683,891.105169],[42.0,-3089.0453,839.804344],[44.0,-2924.85896,790.061492],[46.0,-2764.91956,741.90294],[48.0,-2609.16877,695.351684],[50.0,-2457.55816,650.42741],[52.0,-2310.0492,607.146509],[54.0,-2166.61328,565.522098],[56.0,-2027.23171,525.564044],[58.0,-1891.89568,487.278981],[60.0,-1760.60635,450.670342],[62.0,-1633.37475,415.738378],[64.0,-1510.22189,382.48019],[66.0,-1391.17866,350.889758],[68.0,-1276.28592,320.957972],[70.0,-1165.59448,292.672671],[72.0,-1059.16506,266.018674],[74.0,-957.068395,240.977827],[76.0,-859.385145,217.529043],[78.0,-766.205967,195.648351],[80.0,-677.631503,175.308951],[82.0,-593.772393,156.481268],[84.0,-514.749285,139.133019],[86.0,-440.692853,123.229285],[88.0,-371.743802,108.73259],[90.0,-308.052888,95.6029944],[92.0,-249.78092,83.7981993],[94.0,-197.098777,73.2736712],[96.0,-150.187406,63.9827881],[98.0,-109.237813,55.8770179],[100.0,-74.4510252,48.9061424],[102.0,-46.0379985,43.0185516],[104.0,-24.2193612,38.1616607],[106.0,-10.374269,34.3989272],[108.0,-3.45809183,31.5236735],[110.0,-0.00231978208,29.0902597],[112.0,1.72456424,26.8771073],[114.0,2.58753231,24.7738531],[116.0,3.01878496,22.7254591],[118.0,3.23429748,20.704458],[120.0,3.34199805,18.6971364],[122.0,3.39582154,16.6966466],[124.0,3.42272089,14.6995689],[126.0,3.43616538,12.7041953],[128.0,3.44288602,10.7096729],[130.0,3.44624654,8.71557555],[132.0,3.44792789,6.72169055],[134.0,3.44877011,4.72791161],[136.0,3.44919298,2.73418566],[138.0,3.4494063,0.740486191],[138.742865,3.44945478,0.0]]}};
+/* END GAME DATA */
+
+/* BEGIN SHARED PHYSICS */
+// Port of descent/dynamics.py, descent/gravity.py (SphericalMoonGravity),
+// descent/vehicle.py (limit/apply thrust), descent/sim.py (closed loop with
+// zero-order hold and touchdown bisection) and descent/guidance/apollo.py
+// (approach phase, terminal phase, throttle logic). Pure functions, no DOM:
+// tests/test_lander_game_parity.py runs this block under Node and compares it
+// with the Python code. Units SI, frame L (docs/CONVENTIONS.md); state
+// x = [rx, ry, rz, vx, vy, vz, m] in m, m/s, kg.
+
+const G0_STANDARD = 9.80665; // m/s^2, converts Isp (s) to exhaust velocity
+const STATE_DIM = 7;
+
+function vadd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function vsub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function vscale(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+function vdot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function vcross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function vnorm(a) { return Math.sqrt(vdot(a, a)); }
+
+// Spherical, rotating Moon seen from frame L (centre at (0, 0, -R)).
+// acceleration(r, v) = -mu p/|p|^3 - 2 w x v - w x (w x p), p = r - c.  m/s^2.
+function makeSphericalMoon(mu, radius, omega) {
+  const center = [0, 0, -radius];
+  return {
+    mu: mu, radius: radius, omega: omega.slice(), center: center,
+    acceleration(r, v) {
+      const p = vsub(r, center);
+      const d = vnorm(p), d3 = d * d * d;
+      let a = [-mu * p[0] / d3, -mu * p[1] / d3, -mu * p[2] / d3];
+      a = vsub(a, vscale(vcross(omega, v), 2));
+      return vsub(a, vcross(omega, vcross(omega, p)));
+    },
+    altitude(r) { return vnorm(vsub(r, center)) - radius; },               // m
+    localUp(r) { const p = vsub(r, center); return vscale(p, 1 / vnorm(p)); },
+    // Signed surface arc from the site along +x (m), for points in the x-z plane.
+    arc(r) { const p = vsub(r, center); return radius * Math.atan2(p[0], p[2]); },
+    surfaceDistance(r1, r2) {
+      const u1 = this.localUp(r1), u2 = this.localUp(r2);
+      return radius * Math.atan2(vnorm(vcross(u1, u2)), vdot(u1, u2));
+    },
+  };
+}
+
+// Local horizontal unit vector toward +x (downrange) for a point in the x-z plane.
+function localForward(up) { return [up[2], 0, -up[0]]; }
+
+// Thrust vector (N, frame L) for a throttle (fraction of max) and a tilt (rad)
+// of the thrust axis from the local vertical, positive toward +x.
+function thrustFromAttitude(grav, r, throttle, tilt, maxThrust) {
+  const up = grav.localUp(r), fwd = localForward(up);
+  return vscale(vadd(vscale(up, Math.cos(tilt)), vscale(fwd, Math.sin(tilt))), throttle * maxThrust);
+}
+
+function derivatives(x, thrust, grav, isp, dryMass) {
+  const r = [x[0], x[1], x[2]], v = [x[3], x[4], x[5]], m = x[6];
+  const g = grav.acceleration(r, v);
+  const T = m <= dryMass ? [0, 0, 0] : thrust;
+  const mdot = -vnorm(T) / (isp * G0_STANDARD);
+  return [v[0], v[1], v[2], T[0] / m + g[0], T[1] / m + g[1], T[2] / m + g[2], mdot];
+}
+
+function axpy(x, k, d) { const out = new Array(x.length); for (let i = 0; i < x.length; i++) out[i] = x[i] + k * d[i]; return out; }
+
+// One classical RK4 step of f(t, x) with step h (s).
+function rk4Step(f, t, x, h) {
+  const k1 = f(t, x);
+  const k2 = f(t + 0.5 * h, axpy(x, 0.5 * h, k1));
+  const k3 = f(t + 0.5 * h, axpy(x, 0.5 * h, k2));
+  const k4 = f(t + h, axpy(x, h, k3));
+  const out = new Array(x.length);
+  for (let i = 0; i < x.length; i++) out[i] = x[i] + (h / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
+  return out;
+}
+
+// Vehicle.limit_thrust then thrust_scale (descent/vehicle.py). N, frame L.
+function appliedThrust(veh, cmd) {
+  const mag = vnorm(cmd), minT = veh.min_throttle * veh.max_thrust_N;
+  let lim;
+  if (mag < 1e-9) lim = [0, 0, minT];
+  else lim = vscale(cmd, Math.min(Math.max(mag, minT), veh.max_thrust_N) / mag);
+  return vscale(lim, veh.thrust_scale);
+}
+
+// Shortest step in (0, h] that puts altitudeFn(r) <= 0 (descent/sim.py:_touchdown_step).
+function touchdownStep(f, t, x, h, altitudeFn) {
+  let lo = 0.0, hi = h, xHi = rk4Step(f, t, x, hi);
+  while (hi - lo > 1e-9) {
+    const mid = 0.5 * (lo + hi), xMid = rk4Step(f, t, x, mid);
+    if (altitudeFn([xMid[0], xMid[1], xMid[2]]) <= 0.0) { hi = mid; xHi = xMid; } else { lo = mid; }
+  }
+  return { h: hi, x: xHi };
+}
+
+// One RK4 step with constant applied thrust, ending on the surface if it is crossed.
+function stepVehicle(x, t, h, applied, veh, grav, altitudeFn) {
+  const f = (_t, xx) => derivatives(xx, applied, grav, veh.isp_s, veh.dry_mass_kg);
+  const xNew = rk4Step(f, t, x, h);
+  if (altitudeFn([xNew[0], xNew[1], xNew[2]]) <= 0.0) {
+    const td = touchdownStep(f, t, x, h, altitudeFn);
+    return { x: td.x, h: td.h, touchdown: true };
+  }
+  return { x: xNew, h: h, touchdown: false };
+}
+
+// Closed-loop run (descent/sim.py:simulate): commandFn(t, x) -> thrust N every
+// guidancePeriod s, held between updates. Returns {t, x, cmd, termination}.
+function simulateClosedLoop(commandFn, x0, veh, grav, dt, guidancePeriod, tMax, altitudeFn) {
+  const nSub = Math.round(guidancePeriod / dt);
+  let x = x0.slice(), t = 0.0, k = 0, commanded = null, applied = null, termination = "t_max";
+  const ts = [0.0], xs = [x.slice()], cmds = [];
+  while (t < tMax - 1e-12) {
+    if (k % nSub === 0) { commanded = commandFn(t, x.slice()); applied = appliedThrust(veh, commanded); cmds.push(commanded.slice()); }
+    const h0 = Math.min(dt, tMax - t);
+    const st = stepVehicle(x, t, h0, applied, veh, grav, altitudeFn);
+    k += 1;
+    t = st.h === dt ? k * dt : t + st.h;
+    x = st.x;
+    ts.push(t); xs.push(x.slice());
+    if (st.touchdown) { termination = "touchdown"; break; }
+  }
+  return { t: ts, x: xs, cmd: cmds, termination: termination };
+}
+
+// ---- Reconstructed P64-style approach guidance (descent/guidance/apollo.py) ----
+
+// Real roots of c3 T^3 + c2 T^2 + c1 T + c0 (fallback for Newton; numpy.roots in Python).
+function cubicRealRoots(c3, c2, c1, c0) {
+  if (Math.abs(c3) < 1e-300) {
+    if (Math.abs(c2) < 1e-300) return Math.abs(c1) < 1e-300 ? [] : [-c0 / c1];
+    const disc = c1 * c1 - 4 * c2 * c0;
+    if (disc < 0) return [];
+    const q = -0.5 * (c1 + Math.sign(c1 || 1) * Math.sqrt(disc));
+    return [q / c2, q !== 0 ? c0 / q : 0];
+  }
+  const a = c2 / c3, b = c1 / c3, c = c0 / c3;
+  const p = b - a * a / 3, q = 2 * a * a * a / 27 - a * b / 3 + c;
+  const shift = -a / 3, disc = q * q / 4 + p * p * p / 27;
+  if (disc > 0) {
+    const s = Math.sqrt(disc);
+    return [Math.cbrt(-q / 2 + s) + Math.cbrt(-q / 2 - s) + shift];
+  }
+  if (p === 0) return [shift];
+  const m = 2 * Math.sqrt(-p / 3);
+  const th = Math.acos(Math.max(-1, Math.min(1, (3 * q / (p * m)))));
+  return [0, 1, 2].map(j => m * Math.cos(th / 3 - 2 * Math.PI * j / 3) + shift);
+}
+
+// Downrange time-to-go cubic (eq. 4): Newton from guess, else nearest negative real root.
+function solveTimeToGo(tg, rx, vx, guess) {
+  const J = tg.J_mps3[0], A = tg.A_mps2[0], V = tg.V_mps[0], R = tg.R_m[0];
+  let T = guess;
+  for (let i = 0; i < 20; i++) {
+    const f = J * T ** 3 + 6 * A * T ** 2 + (18 * V + 6 * vx) * T + 24 * (R - rx);
+    const df = 3 * J * T ** 2 + 12 * A * T + (18 * V + 6 * vx);
+    if (df === 0) break;
+    const step = f / df;
+    T -= step;
+    if (Math.abs(step) < 1e-6) { if (T < 0) return { T: T, method: "newton" }; break; }
+  }
+  const neg = cubicRealRoots(J, 6 * A, 18 * V + 6 * vx, 24 * (R - rx)).filter(r => r < 0);
+  if (neg.length === 0) throw new Error("time-to-go cubic has no negative real root");
+  neg.sort((p, q) => Math.abs(p - guess) - Math.abs(q - guess));
+  return { T: neg[0], method: "roots" };
+}
+
+// Commanded acceleration, eq. 6/7 (m/s^2, frame L), time-to-go T < 0.
+function quadraticGuidanceAccel(tg, r, v, T, lead) {
+  const k = (T + lead) / T;
+  const out = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    out[i] = (3 * k * k - 2 * k) * 12 * (tg.R_m[i] - r[i]) / (T * T)
+      + (4 * k * k - 3 * k) * 6 * tg.V_mps[i] / T
+      + (2 * k * k - k) * 6 * v[i] / T
+      + (6 * k * k - 6 * k + 1) * tg.A_mps2[i];
+  }
+  return out;
+}
+
+// Two-mode throttle logic avoiding the band (low, high): "max" (f = 1) and
+// "throttleable" (f <= low), with hysteresis. Starts in "max".
+function makeThrottleLogic(minThrottle, band, avoidBand) {
+  const useBand = band && avoidBand;
+  return {
+    mode: useBand ? "max" : "continuous",
+    throttle(demand) {
+      if (!useBand) return Math.min(Math.max(demand, minThrottle), 1.0);
+      const low = band[0], high = band[1];
+      if (this.mode === "max" && demand < low) this.mode = "throttleable";
+      else if (this.mode === "throttleable" && demand > high) this.mode = "max";
+      if (this.mode === "max") return 1.0;
+      return Math.min(Math.max(demand, minThrottle), low * (1.0 - 1e-9));
+    },
+  };
+}
+
+// Approach-phase (P64-style) guidance, then the terminal descent (null the
+// horizontal velocity, hold descentRate down, time constant tau). command(t, x)
+// returns the thrust vector, N, frame L, and records phase, T, demand, throttle.
+function makeApproachGuidance(gd, veh, grav, ttgGuess, phase) {
+  const tg = gd.approach;
+  const G = {
+    phase: phase || "approach", T: ttgGuess, tPrev: null,
+    logic: makeThrottleLogic(veh.min_throttle, veh.forbidden_throttle_band, gd.avoid_band),
+    last: null,
+    command(t, x) {
+      const r = [x[0], x[1], x[2]], v = [x[3], x[4], x[5]], m = x[6];
+      const dt = this.tPrev === null ? 0 : t - this.tPrev;
+      let method = "";
+      if (this.phase === "approach") {
+        const sol = solveTimeToGo(tg, r[0], v[0], this.T + dt);
+        this.T = sol.T; method = sol.method;
+        if (this.T >= tg.T_switch_s) this.phase = "terminal";
+      }
+      this.tPrev = t;
+      let aCmd;
+      if (this.phase === "terminal") {
+        const vRef = [0, 0, -gd.terminal_descent_rate_mps];
+        aCmd = vscale(vsub(vRef, v), 1 / gd.terminal_tau_s);
+      } else {
+        aCmd = quadraticGuidanceAccel(tg, r, v, this.T, gd.lead_s);
+      }
+      const aT = vsub(aCmd, grav.acceleration(r, v));
+      const mag = vnorm(aT);
+      const dir = mag > 0 ? vscale(aT, 1 / mag) : [0, 0, 1];
+      const demand = m * mag / veh.max_thrust_N;
+      const throttle = this.logic.throttle(demand);
+      const thrust = vscale(dir, throttle * veh.max_thrust_N);
+      this.last = { t: t, phase: this.phase, T: this.T, method: method, demand: demand, throttle: throttle, thrust: thrust, mode: this.logic.mode };
+      return thrust;
+    },
+    clone() {
+      const c = makeApproachGuidance(gd, veh, grav, this.T, this.phase);
+      c.tPrev = this.tPrev; c.logic.mode = this.logic.mode;
+      return c;
+    },
+  };
+  return G;
+}
+/* END SHARED PHYSICS */
+
+// ===================== Game (presentation and rules) =====================
+// Everything below is game design: input handling, terrain, scoring, drawing.
+// The physics above is not modified by it.
+
+const D = GAME_DATA;
+const VEH = D.vehicle;
+const GRAV = makeSphericalMoon(D.gravity.mu_m3ps2, D.gravity.radius_m, D.gravity.omega_L_radps);
+const DT = D.timing.integration_step_s;            // 0.1 s RK4 step, as in the simulation
+const GUIDANCE_PERIOD = D.timing.guidance_period_s; // 2 s
+const N_SUB = Math.round(GUIDANCE_PERIOD / DT);
+const DEG = Math.PI / 180;
+
+// Game tuning (all game design choices).
+const RULES = {
+  throttleRate: 0.40, throttleRateFine: 0.10,   // fraction of max per s
+  tiltRate: 20 * DEG, tiltRateFine: 5 * DEG,    // rad/s
+  tiltLimit: 80 * DEG,
+  safe: { vz: 3.0, vh: 1.2, tilt: 12, slope: 12 },
+  hard: { vz: 5.0, vh: 2.5, tilt: 20, slope: 20 },
+  rockClearance: 0.9,   // m, rock height above the footpads that hits the descent stage
+  footHalfSpan: 4.2,    // m, half the footpad spacing (drawing and slope check)
+  precisionRange: 300,  // m, distance for zero precision points
+  sunElevation: 10 * DEG,
+  alarmTimes: [[34, "1202"], [62, "1201"]], // s after start, display only
+};
+const DIFFICULTY = {
+  cadet: { start: "cadet", extraPropellant: 300, multiplier: 0.5, padHalf: 60, terrain: [8, 3, 0.8, 0.15], craters: 22, rocks: 40, rockMax: 1.4, seed: 11, dispersed: false, alarms: false },
+  pilot: { start: "high_gate", extraPropellant: 0, multiplier: 1.0, padHalf: 40, terrain: [15, 5, 1.5, 0.3], craters: 45, rocks: 140, rockMax: 2.2, seed: 69, dispersed: false, alarms: true },
+  commander: { start: "high_gate", extraPropellant: -250, multiplier: 1.5, padHalf: 25, terrain: [20, 7, 2.0, 0.4], craters: 60, rocks: 300, rockMax: 3.0, seed: null, dispersed: true, alarms: true },
+};
+
+// Seeded PRNG (mulberry32). All game randomness goes through it; the seed is shown in the debrief.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------------- Terrain (game-only) ----------------
+const TERRAIN_S0 = -11000, TERRAIN_S1 = 3000, TERRAIN_DS = 0.5;
+
+function smoothstep(e0, e1, x) { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+
+function buildTerrain(diff, seed) {
+  const rnd = mulberry32(seed);
+  const n = Math.round((TERRAIN_S1 - TERRAIN_S0) / TERRAIN_DS) + 1;
+  const base = new Float32Array(n), full = new Float32Array(n);
+  // Value noise: random heights at knots of each wavelength, cosine-interpolated.
+  const octaves = [800, 200, 50, 12].map((wl, i) => {
+    const knots = Math.ceil((TERRAIN_S1 - TERRAIN_S0) / wl) + 2;
+    const vals = new Float32Array(knots);
+    for (let k = 0; k < knots; k++) vals[k] = rnd() * 2 - 1;
+    return { wl: wl, amp: diff.terrain[i], vals: vals };
+  });
+  const craters = [];
+  if (diff === DIFFICULTY.commander) craters.push({ s: -260, r: 95, d: 17, rim: 4 }); // a large crater short of the target
+  let guard = 0;
+  while (craters.length < diff.craters && guard++ < 5000) {
+    const r = 8 * Math.pow(15, rnd());                  // 8..120 m, log-uniform
+    const s = TERRAIN_S0 + 300 + rnd() * (TERRAIN_S1 - TERRAIN_S0 - 600);
+    if (Math.abs(s) < diff.padHalf + r + 15) continue;  // keep the target zone clear
+    craters.push({ s: s, r: r, d: 0.18 * r, rim: 0.05 * r });
+  }
+  const rocks = [];
+  guard = 0;
+  while (rocks.length < diff.rocks && guard++ < 20000) {
+    const c = craters[Math.floor(rnd() * craters.length)];
+    const s = c.s + (rnd() < 0.5 ? -1 : 1) * c.r * (0.9 + 1.4 * rnd());  // ejecta around craters
+    const hgt = 0.3 + rnd() * diff.rockMax, w = hgt * (1.2 + rnd());
+    if (Math.abs(s) < diff.padHalf + w + 5) continue;
+    rocks.push({ s: s, h: hgt, w: w, seed: rnd() });
+  }
+  for (let i = 0; i < n; i++) {
+    const s = TERRAIN_S0 + i * TERRAIN_DS;
+    let h = 0;
+    for (const o of octaves) {
+      const u = (s - TERRAIN_S0) / o.wl, k = Math.floor(u), f = u - k;
+      const w = 0.5 - 0.5 * Math.cos(Math.PI * f);
+      h += o.amp * (o.vals[k] * (1 - w) + o.vals[k + 1] * w);
+    }
+    for (const c of craters) {
+      const d = Math.abs(s - c.s);
+      if (d > 2 * c.r) continue;
+      const q = d / c.r;
+      h += (q < 1 ? -c.d * (1 - q * q) : 0) + c.rim * Math.exp(-Math.pow((q - 1) / 0.3, 2));
+    }
+    base[i] = h * smoothstep(diff.padHalf, diff.padHalf + 150, Math.abs(s));
+  }
+  full.set(base);
+  for (const rk of rocks) {
+    const i0 = Math.max(0, Math.floor((rk.s - rk.w / 2 - TERRAIN_S0) / TERRAIN_DS));
+    const i1 = Math.min(n - 1, Math.ceil((rk.s + rk.w / 2 - TERRAIN_S0) / TERRAIN_DS));
+    for (let i = i0; i <= i1; i++) {
+      const u = (TERRAIN_S0 + i * TERRAIN_DS - rk.s) / (rk.w / 2);
+      if (Math.abs(u) <= 1) full[i] = Math.max(full[i], base[i] + rk.h * Math.sqrt(1 - u * u));
+    }
+  }
+  return { base: base, full: full, rocks: rocks, craters: craters, seed: seed, padHalf: diff.padHalf };
+}
+
+function sampleGrid(arr, s) {
+  const u = (Math.min(Math.max(s, TERRAIN_S0), TERRAIN_S1) - TERRAIN_S0) / TERRAIN_DS;
+  const i = Math.min(arr.length - 2, Math.floor(u)), f = u - i;
+  return arr[i] * (1 - f) + arr[i + 1] * f;
+}
+
+// ---------------- Game state ----------------
+const game = {
+  state: "ready", diffName: "pilot", diff: DIFFICULTY.pilot, terrain: null, seed: 0,
+  x: null, xPrev: null, t: 0, k: 0, acc: 0, warp: 1,
+  pilot: { throttle: 0.5, tilt: 0 }, auto: false, assist: true, alarms: true,
+  guidance: null, assistCmd: null, assistErr: null, predicted: [], appliedThrust: [0, 0, 0], cmdThrust: [0, 0, 0],
+  propellant0: 0, timeInBand: 0, autoTime: 0, track: [], banner: null, callouts: {}, particles: [], rcs: 0,
+  result: null, alarmIdx: 0, alarmUntil: -1, alarmCode: "", contactT: null, exhausted: false,
+};
+
+function altitudeAboveTerrain(r) { return GRAV.altitude(r) - sampleGrid(game.terrain.full, GRAV.arc(r)); }
+
+function readouts(x) {
+  const r = [x[0], x[1], x[2]], v = [x[3], x[4], x[5]];
+  const up = GRAV.localUp(r), fwd = localForward(up);
+  return { s: GRAV.arc(r), h: GRAV.altitude(r), agl: altitudeAboveTerrain(r), vUp: vdot(v, up), vFwd: vdot(v, fwd), m: x[6] };
+}
+
+function tiltOfThrust(r, thrust) {
+  const up = GRAV.localUp(r), fwd = localForward(up);
+  return Math.atan2(vdot(thrust, fwd), vdot(thrust, up));
+}
+
+function startGame() {
+  const name = document.getElementById("difficulty").value;
+  const diff = DIFFICULTY[name];
+  game.diffName = name; game.diff = diff;
+  if (diff.seed === null) {
+    const key = "lander_commander_seed";
+    const s = (parseInt(localStorage.getItem(key) || "1969", 10) || 1969) + 1;
+    localStorage.setItem(key, String(s));
+    game.seed = s;
+  } else game.seed = diff.seed;
+  game.terrain = buildTerrain(diff, game.seed);
+  const st = D.starts[diff.start];
+  let x = st.state.slice();
+  x[1] = 0; x[4] = 0; // planar game: the nominal crossrange components are ~1e-17
+  if (diff.dispersed) {
+    // Seeded dispersion of the start state along the nominal path frame (game design).
+    const rnd = mulberry32(game.seed * 7919 + 1);
+    const r0 = [x[0], x[1], x[2]], up = GRAV.localUp(r0), fwd = localForward(up);
+    const ds = (rnd() * 2 - 1) * 600, dh = (rnd() * 2 - 1) * 150, dvf = (rnd() * 2 - 1) * 8, dvu = (rnd() * 2 - 1) * 4;
+    const p = vadd(vadd(r0, vscale(fwd, ds)), vscale(up, dh));
+    const v = vadd(vadd([x[3], x[4], x[5]], vscale(fwd, dvf)), vscale(up, dvu));
+    x = [p[0], p[1], p[2], v[0], v[1], v[2], x[6]];
+  }
+  x[6] += diff.extraPropellant;
+  game.x = x; game.xPrev = x.slice(); game.t = 0; game.k = 0; game.acc = 0;
+  game.propellant0 = x[6] - VEH.dry_mass_kg;
+  game.guidance = makeApproachGuidance(D.guidance, VEH, GRAV, st.ttg_s, "approach");
+  game.assistCmd = null; game.assistErr = null; game.predicted = [];
+  game.timeInBand = 0; game.autoTime = 0; game.track = []; game.banner = null; game.callouts = {};
+  game.particles = []; game.result = null; game.alarmIdx = 0; game.alarmUntil = -1; game.contactT = null; game.exhausted = false;
+  game.auto = document.getElementById("autoChk").checked;
+  game.assist = document.getElementById("assistChk").checked;
+  game.alarms = document.getElementById("alarmChk").checked && diff.alarms;
+  // Initial manual controls: the guidance's command at the start, so a manual start is not a jolt.
+  const g0 = game.guidance.clone();
+  const c0 = g0.command(0, x);
+  game.pilot.throttle = vnorm(c0) / VEH.max_thrust_N;
+  game.pilot.tilt = tiltOfThrust([x[0], x[1], x[2]], c0);
+  game.cmdThrust = c0; game.appliedThrust = appliedThrust(VEH, c0);
+  game.state = "flying";
+  cam.init = false;
+  document.getElementById("debrief").innerHTML = "";
+  showBanner(diff === DIFFICULTY.cadet ? "CADET: 500 m above the target" : "P64: APPROACH PHASE", 3);
+  syncToggles();
+}
+
+function showBanner(text, seconds, color) { game.banner = { text: text, until: game.t + seconds, color: color || "#e8e6df" }; }
+
+function setAuto(on) {
+  if (game.state !== "flying") { game.auto = on; syncToggles(); return; }
+  if (on && !game.auto) {
+    // Re-engage: fresh guidance from the current state (approach if a time-to-go exists, else terminal).
+    const g = makeApproachGuidance(D.guidance, VEH, GRAV, game.guidance ? game.guidance.T : -60, "approach");
+    try { g.clone().command(game.t, game.x); } catch (e) { g.phase = "terminal"; }
+    g.tPrev = null;
+    game.guidance = g;
+    game.forceUpdate = true;
+    showBanner("AUTOPILOT ENGAGED", 2, "#5fd3e6");
+  } else if (!on && game.auto) {
+    const r = [game.x[0], game.x[1], game.x[2]];
+    game.pilot.throttle = Math.min(1, Math.max(VEH.min_throttle, vnorm(game.cmdThrust) / VEH.max_thrust_N));
+    game.pilot.tilt = tiltOfThrust(r, game.cmdThrust);
+    showBanner("MANUAL CONTROL", 2, "#ffb000");
+  }
+  game.auto = on;
+  syncToggles();
+}
+
+function syncToggles() {
+  document.getElementById("autoChk").checked = game.auto;
+  document.getElementById("assistChk").checked = game.assist;
+  document.getElementById("tAuto").classList.toggle("on", game.auto);
+  document.getElementById("tAssist").classList.toggle("on", game.assist);
+}
+
+// Guidance update every 2 s (and when the autopilot is engaged): assist command and predicted path.
+function guidanceUpdate() {
+  const x = game.x;
+  try {
+    const cmd = game.guidance.command(game.t, x);
+    game.assistErr = null;
+    const alarm = game.alarmUntil > game.t;
+    if (!alarm || !game.assistCmd) game.assistCmd = { thrust: cmd, info: Object.assign({}, game.guidance.last) };
+    if (game.auto) game.cmdThrust = cmd;
+    // Predicted path: fly the guidance forward from here (clone, so the live guidance is untouched).
+    const g = game.guidance.clone();
+    const tMax = 240;
+    const run = simulateClosedLoop((t, xx) => g.command(game.t + t, xx), x, VEH, GRAV, DT, GUIDANCE_PERIOD, tMax, altitudeAboveTerrain);
+    game.predicted = run.x.filter((_, i) => i % 5 === 0 || i === run.x.length - 1).map(xx => [GRAV.arc(xx), GRAV.altitude(xx)]);
+  } catch (e) {
+    game.assistErr = "no time-to-go solution";
+    game.predicted = [];
+  }
+}
+
+function physicsTick(input) {
+  if (game.k % N_SUB === 0 || game.forceUpdate) { guidanceUpdate(); game.forceUpdate = false; }
+  const x = game.x, r = [x[0], x[1], x[2]];
+  if (!game.auto) game.cmdThrust = thrustFromAttitude(GRAV, r, game.pilot.throttle, game.pilot.tilt, VEH.max_thrust_N);
+  const applied = appliedThrust(VEH, game.cmdThrust);
+  const firing = x[6] > VEH.dry_mass_kg;
+  game.appliedThrust = firing ? applied : [0, 0, 0];
+  const thr = vnorm(applied) / VEH.max_thrust_N, band = VEH.forbidden_throttle_band;
+  game.xPrev = x.slice();
+  const st = stepVehicle(x, game.t, DT, applied, VEH, GRAV, altitudeAboveTerrain);
+  if (firing && thr > band[0] && thr < band[1]) game.timeInBand += st.h;
+  if (game.auto) game.autoTime += st.h;
+  game.x = st.x; game.k += 1; game.t += st.h;
+  if (game.k % 5 === 0) { const ro = readouts(game.x); game.track.push([ro.s, ro.h]); }
+  events();
+  if (st.touchdown) touchdown();
+  const ro = readouts(game.x);
+  if (ro.h > 6000 || ro.s > TERRAIN_S1 - 200 || ro.s < TERRAIN_S0 + 200) endFlight({ outcome: "lost", reason: "Left the landing area." });
+}
+
+function hoverSeconds(x) {
+  const g = vnorm(GRAV.acceleration([x[0], x[1], x[2]], [0, 0, 0]));
+  return (x[6] - VEH.dry_mass_kg) / (x[6] * g / (VEH.isp_s * G0_STANDARD));
+}
+
+function events() {
+  const x = game.x;
+  if (game.alarms && game.alarmIdx < RULES.alarmTimes.length && game.t >= RULES.alarmTimes[game.alarmIdx][0]) {
+    game.alarmCode = RULES.alarmTimes[game.alarmIdx][1];
+    game.alarmUntil = game.t + 4;
+    showBanner("PROGRAM ALARM " + game.alarmCode + " - guidance continues", 4, "#ffb000");
+    game.alarmIdx += 1;
+  }
+  const hov = hoverSeconds(x);
+  for (const lim of [60, 30]) {
+    if (hov < lim && !game.callouts["fuel" + lim]) { game.callouts["fuel" + lim] = true; showBanner(lim + " SECONDS", 3, lim === 30 ? "#ff4a3d" : "#ffb000"); }
+  }
+  if (x[6] <= VEH.dry_mass_kg && !game.exhausted) { game.exhausted = true; showBanner("PROPELLANT DEPLETED - ENGINE OUT", 5, "#ff4a3d"); }
+  const ro = readouts(x);
+  if (ro.agl < 40 && !game.callouts.dust) { game.callouts.dust = true; showBanner("PICKING UP DUST", 2.5); }
+}
+
+function touchdown() {
+  const x = game.x, r = [x[0], x[1], x[2]];
+  const ro = readouts(x);
+  const vz = -ro.vUp, vh = Math.abs(ro.vFwd);
+  const tilt = Math.abs(tiltOfThrust(r, game.appliedThrust.some(c => c !== 0) ? game.appliedThrust : game.cmdThrust)) / DEG;
+  const s = ro.s, T = game.terrain;
+  const hL = sampleGrid(T.full, s - RULES.footHalfSpan), hR = sampleGrid(T.full, s + RULES.footHalfSpan);
+  const slope = Math.abs(Math.atan2(hR - hL, 2 * RULES.footHalfSpan)) / DEG;
+  let rock = 0;
+  for (let u = -RULES.footHalfSpan + 0.5; u <= RULES.footHalfSpan - 0.5; u += 0.25) rock = Math.max(rock, sampleGrid(T.full, s + u));
+  const rockClear = rock - Math.min(hL, hR, sampleGrid(T.full, s));
+  const dist = Math.abs(s);
+  const fuel = Math.max(0, x[6] - VEH.dry_mass_kg);
+  const checks = [
+    ["Vertical speed", vz, "m/s", RULES.safe.vz, RULES.hard.vz],
+    ["Horizontal speed", vh, "m/s", RULES.safe.vh, RULES.hard.vh],
+    ["Tilt", tilt, "deg", RULES.safe.tilt, RULES.hard.tilt],
+    ["Ground slope", slope, "deg", RULES.safe.slope, RULES.hard.slope],
+  ];
+  let outcome = "safe";
+  for (const c of checks) { if (c[1] > c[4]) outcome = "crash"; else if (c[1] > c[3] && outcome === "safe") outcome = "hard"; }
+  if (rockClear > RULES.rockClearance) outcome = "crash";
+  let score = 0, parts = [];
+  if (outcome !== "crash") {
+    parts = [
+      ["Landing", outcome === "safe" ? 400 : 100],
+      ["Vertical speed", 200 * Math.max(0, 1 - vz / RULES.safe.vz)],
+      ["Horizontal speed", 100 * Math.max(0, 1 - vh / RULES.safe.vh)],
+      ["Precision", 200 * Math.max(0, 1 - dist / RULES.precisionRange)],
+      ["Propellant", 200 * fuel / game.propellant0],
+    ];
+    const autoFrac = game.t > 0 ? game.autoTime / game.t : 0;
+    score = parts.reduce((a, p) => a + p[1], 0) * game.diff.multiplier * (1 - 0.5 * autoFrac);
+  }
+  endFlight({ outcome: outcome, vz: vz, vh: vh, tilt: tilt, slope: slope, rockClear: rockClear, dist: dist, fuel: fuel, checks: checks, parts: parts, score: score });
+}
+
+function endFlight(res) {
+  game.state = "ended";
+  game.result = res;
+  game.contactT = game.t;
+  if (res.outcome === "crash") spawnDebris();
+  showBanner({ safe: "CONTACT LIGHT. LANDED.", hard: "HARD LANDING. GEAR DAMAGED.", crash: "CRASH", lost: "LOST" }[res.outcome], 1e9,
+    res.outcome === "safe" ? "#7fe07f" : res.outcome === "hard" ? "#ffb000" : "#ff4a3d");
+  writeDebrief(res);
+}
+
+function tiltText(a) { const d = Math.abs(a) / DEG; return d.toFixed(1) + " deg" + (d < 0.05 ? "" : a < 0 ? " L" : " R"); }
+function fmt(v, d) { return Number.isFinite(v) ? v.toFixed(d) : "-"; }
+
+function writeDebrief(res) {
+  const N = D.nominal, key = "lander_best_" + game.diffName;
+  let best = parseFloat(localStorage.getItem(key) || "0");
+  if (res.score > best) { best = res.score; localStorage.setItem(key, String(best)); }
+  let html = "<h2>Debrief</h2><p><b>" + { safe: "Safe landing", hard: "Hard landing (damaged)", crash: "Crash", lost: "Lost" }[res.outcome] + "</b>";
+  if (res.reason) html += ": " + res.reason;
+  html += ". Difficulty " + game.diffName + ", terrain seed " + game.seed + ", flight time " + fmt(game.t, 1) + " s, autopilot " + fmt(game.autoTime, 1) + " s.</p>";
+  if (res.checks) {
+    html += "<table><tr><th>Touchdown quantity</th><th>Value</th><th>Safe limit</th><th>Hard limit</th><th>Result</th></tr>";
+    for (const c of res.checks) {
+      const ok = c[1] <= c[3], hard = !ok && c[1] <= c[4];
+      html += "<tr><td>" + c[0] + "</td><td class=num>" + fmt(c[1], 2) + " " + c[2] + "</td><td class=num>" + c[3] + "</td><td class=num>" + c[4] + "</td><td class=" + (ok ? "pass" : "fail") + ">" + (ok ? "safe" : hard ? "hard" : "exceeded") + "</td></tr>";
+    }
+    html += "<tr><td>Rock height under the descent stage</td><td class=num>" + fmt(res.rockClear, 2) + " m</td><td class=num colspan=2>&le; " + RULES.rockClearance + "</td><td class=" + (res.rockClear <= RULES.rockClearance ? "pass>clear" : "fail>struck") + "</td></tr>";
+    html += "<tr><td>Distance from target centre</td><td class=num>" + fmt(res.dist, 1) + " m</td><td colspan=3></td></tr>";
+    html += "<tr><td>Propellant left</td><td class=num>" + fmt(res.fuel, 0) + " kg</td><td colspan=3>of " + fmt(game.propellant0, 0) + " kg at the start</td></tr>";
+    html += "<tr><td>Time in the 65-92.5 % throttle band</td><td class=num>" + fmt(game.timeInBand, 1) + " s</td><td colspan=3>reported only</td></tr></table>";
+  }
+  if (res.parts && res.parts.length) {
+    html += "<p>Score: " + res.parts.map(p => p[0] + " " + fmt(p[1], 0)).join(", ") + "; multiplier " + game.diff.multiplier + ", autopilot fraction " + fmt(game.autoTime / game.t, 2) + ". <b>Total " + fmt(res.score, 0) + "</b> (best on this browser " + fmt(best, 0) + ").</p>";
+  }
+  html += "<p class=note>For comparison, the project's simulated nominal run (reconstructed P64 guidance flying itself, smooth sphere, from high gate) touched down at "
+    + fmt(N.touchdown_vertical_speed_mps, 2) + " m/s, " + fmt(N.touchdown_miss_m, 1) + " m from the target, with "
+    + fmt(N.propellant_at_touchdown_kg, 0) + " kg of propellant left of " + fmt(N.propellant_at_high_gate_kg, 0) + " kg at high gate, "
+    + fmt(N.touchdown_t_s - N.t_high_gate_s, 1) + " s after high gate. Press R or Start to fly again.</p>";
+  document.getElementById("debrief").innerHTML = html;
+}
+
+// ---------------- Input ----------------
+const keys = {};
+const touchHeld = {};
+function held(name) {
+  const k = keys;
+  switch (name) {
+    case "thrUp": return k.KeyW || k.ArrowUp || touchHeld.thrUp;
+    case "thrDn": return k.KeyS || k.ArrowDown || touchHeld.thrDn;
+    case "tiltL": return k.KeyA || k.ArrowLeft || touchHeld.tiltL;
+    case "tiltR": return k.KeyD || k.ArrowRight || touchHeld.tiltR;
+  }
+  return false;
+}
+
+function applyStick(realDt) {
+  const fine = keys.ShiftLeft || keys.ShiftRight;
+  const dThr = (held("thrUp") ? 1 : 0) - (held("thrDn") ? 1 : 0);
+  const dTilt = (held("tiltR") ? 1 : 0) - (held("tiltL") ? 1 : 0);
+  if ((dThr || dTilt) && game.auto) setAuto(false); // manual takeover
+  const dts = realDt * game.warp;
+  if (dThr) game.pilot.throttle = Math.min(1, Math.max(VEH.min_throttle, game.pilot.throttle + dThr * (fine ? RULES.throttleRateFine : RULES.throttleRate) * dts));
+  if (dTilt) { game.pilot.tilt = Math.min(RULES.tiltLimit, Math.max(-RULES.tiltLimit, game.pilot.tilt + dTilt * (fine ? RULES.tiltRateFine : RULES.tiltRate) * dts)); game.rcs = 0.25; }
+}
+
+function tap(action) {
+  if (action === "pause") { if (game.state === "flying") game.state = "paused"; else if (game.state === "paused") game.state = "flying"; }
+  else if (action === "auto") setAuto(!game.auto);
+  else if (action === "assist") { game.assist = !game.assist; syncToggles(); }
+  else if (action === "restart") startGame();
+  else if (action === "warp") { const w = document.getElementById("warp"); w.selectedIndex = (w.selectedIndex + 1) % w.options.length; game.warp = +w.value; }
+}
+
+window.addEventListener("keydown", e => {
+  if (e.target && e.target.tagName === "SELECT") return;
+  keys[e.code] = true;
+  const map = { KeyP: "auto", KeyG: "assist", KeyR: "restart", Space: "pause", KeyT: "warp" };
+  if (map[e.code] && !e.repeat) { tap(map[e.code]); e.preventDefault(); }
+  if (/^Arrow/.test(e.code) || e.code === "Space") e.preventDefault();
+  if (game.state === "ready" && /^(Arrow|Key[WASD])/.test(e.code)) startGame();
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+document.querySelectorAll("#touch button[data-hold]").forEach(b => {
+  const n = b.dataset.hold;
+  const on = e => { touchHeld[n] = true; e.preventDefault(); if (game.state === "ready") startGame(); };
+  const off = e => { touchHeld[n] = false; e.preventDefault(); };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off);
+  b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+});
+document.querySelectorAll("#touch button[data-tap]").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); tap(b.dataset.tap); }));
+window.addEventListener("pointerdown", e => { if (e.pointerType === "touch") document.body.classList.add("touch"); }, { capture: true });
+if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) document.body.classList.add("touch");
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  startGame();
+  if (document.body.classList.contains("touch")) document.getElementById("wrap").scrollIntoView({ block: "end" });
+});
+document.getElementById("autoChk").addEventListener("change", e => setAuto(e.target.checked));
+document.getElementById("assistChk").addEventListener("change", e => { game.assist = e.target.checked; syncToggles(); });
+document.getElementById("alarmChk").addEventListener("change", e => { game.alarms = e.target.checked && game.diff.alarms; });
+document.getElementById("warp").addEventListener("change", e => { game.warp = +e.target.value; });
+
+// ---------------- Drawing ----------------
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+let W = 1100, H = 620, DPR = 1; // canvas size in CSS px
+const cam = { init: false, ppm: 1, s: 0, hRef: 0 };
+const STARS = (() => { const r = mulberry32(4242); const a = []; for (let i = 0; i < 220; i++) a.push([r(), r() * 0.75, 0.3 + 0.7 * r(), r() < 0.1 ? 1.6 : 1]); return a; })();
+const RIDGE = (() => { const r = mulberry32(777); const a = []; for (let i = 0; i < 64; i++) a.push(r()); return a; })();
+
+function resize() {
+  const wrap = document.getElementById("wrap");
+  DPR = window.devicePixelRatio || 1;
+  W = wrap.clientWidth;
+  H = Math.round(Math.min(W * 0.58, window.innerHeight * 0.8, 680));
+  if (W < 600) H = Math.round(Math.min(W * 1.15, window.innerHeight * 0.75));
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.height = H + "px";
+}
+window.addEventListener("resize", resize);
+
+function lerpState(a, b, f) { return a.map((v, i) => v + (b[i] - v) * f); }
+function mixColor(c1, c2, f) {
+  const p = (c, i) => parseInt(c.substr(1 + 2 * i, 2), 16);
+  const ch = i => Math.round(p(c1, i) + (p(c2, i) - p(c1, i)) * Math.min(1, Math.max(0, f)));
+  return "rgb(" + ch(0) + "," + ch(1) + "," + ch(2) + ")";
+}
+
+function updateCamera(ro, realDt) {
+  const ground = sampleGrid(game.terrain.base, ro.s);
+  const agl = Math.max(0, ro.h - ground);
+  const viewH = Math.min(3200, Math.max(26, agl * 1.3 + 20));
+  const ppm = H * (groundFrac() - 0.22) / viewH;
+  const a = cam.init ? 1 - Math.exp(-realDt * 2.5) : 1;
+  cam.ppm = cam.init ? Math.exp(Math.log(cam.ppm) + (Math.log(ppm) - Math.log(cam.ppm)) * a) : ppm;
+  cam.hRef = cam.init ? cam.hRef + (ground - cam.hRef) * a : ground;
+  // Look ahead in the direction of motion when moving fast, keep the lander on screen.
+  const lead = Math.max(-0.3, Math.min(0.3, ro.vFwd / 400)) * W / cam.ppm;
+  const sGoal = ro.s + lead;
+  cam.s = cam.init ? cam.s + (sGoal - cam.s) * a : sGoal;
+  cam.init = true;
+}
+function sx(s) { return W / 2 + (s - cam.s) * cam.ppm; }
+// Ground line height on screen; higher on narrow touch screens so the buttons do not cover it.
+function groundFrac() { return document.body.classList.contains("touch") && W < 700 ? 0.68 : 0.84; }
+function hy(h) { return H * groundFrac() - (h - cam.hRef) * cam.ppm; }
+
+function drawSky() {
+  ctx.fillStyle = "#03040a"; ctx.fillRect(0, 0, W, H);
+  const shift = cam.s * 0.004;
+  for (const st of STARS) {
+    const x = ((st[0] * W - shift) % W + W) % W;
+    ctx.fillStyle = "rgba(255,255,255," + (0.35 * st[2]).toFixed(2) + ")";
+    ctx.fillRect(x, st[1] * H, st[3], st[3]);
+  }
+  // Earth: a half-lit disk (lit side toward the low sun on the left).
+  const ex = W * 0.58, ey = H * 0.2, er = Math.max(10, H * 0.035);
+  ctx.fillStyle = "#14233a"; ctx.beginPath(); ctx.arc(ex, ey, er, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#3d74c8"; ctx.beginPath(); ctx.arc(ex, ey, er, Math.PI / 2, 3 * Math.PI / 2); ctx.ellipse(ex, ey, er * 0.35, er, 0, 3 * Math.PI / 2, Math.PI / 2, true); ctx.fill();
+  ctx.fillStyle = "#e9eef5";
+  ctx.beginPath(); ctx.ellipse(ex - er * 0.55, ey - er * 0.35, er * 0.25, er * 0.1, -0.4, 0, 2 * Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ex - er * 0.5, ey + er * 0.45, er * 0.3, er * 0.09, 0.3, 0, 2 * Math.PI); ctx.fill();
+  // Distant ridge silhouette (parallax).
+  ctx.fillStyle = "#1c1b1a"; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 8) {
+    const u = (x + cam.s * 0.02) / 140, k = Math.floor(u), f = u - k, w = 0.5 - 0.5 * Math.cos(Math.PI * f);
+    const a = RIDGE[((k % 64) + 64) % 64], b = RIDGE[(((k + 1) % 64) + 64) % 64];
+    ctx.lineTo(x, Math.min(H * 0.86, hy(cam.hRef - 40)) - (0.3 + a * (1 - w) + b * w) * H * 0.05);
+  }
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+}
+
+function drawTerrain() {
+  const T = game.terrain, step = 2;
+  const sunL = [-Math.cos(RULES.sunElevation), Math.sin(RULES.sunElevation)]; // toward the sun (east = left)
+  const dsPx = Math.max(TERRAIN_DS, 1.5 / cam.ppm);
+  // Ground body in one flat colour, then a surface strip shaded by the slope's facing to the sun.
+  const ys = [];
+  for (let x = 0; x <= W + step; x += step) ys.push(hy(sampleGrid(T.base, cam.s + (x - W / 2) / cam.ppm)));
+  ctx.fillStyle = "#3b3936";
+  ctx.beginPath(); ctx.moveTo(0, H); ys.forEach((y, i) => ctx.lineTo(i * step, y)); ctx.lineTo(W + step, H); ctx.closePath(); ctx.fill();
+  const strip = Math.max(5, Math.min(40, 2.5 * cam.ppm));
+  for (let i = 0; i < ys.length; i++) {
+    const s = cam.s + (i * step - W / 2) / cam.ppm;
+    const slope = (sampleGrid(T.base, s + dsPx) - sampleGrid(T.base, s - dsPx)) / (2 * dsPx);
+    const lam = (-slope * sunL[0] + sunL[1]) / Math.hypot(slope, 1); // Lambert term, -1..1
+    ctx.fillStyle = lam < 0.02 ? "#1f1e1c" : mixColor("#6b6760", "#d4cfc3", (lam - 0.02) / 0.45);
+    ctx.fillRect(i * step, ys[i], step + 0.5, strip);
+    ctx.fillStyle = lam < 0.02 ? "#2a2826" : "#57544e";
+    ctx.fillRect(i * step, ys[i] + strip, step + 0.5, strip * 1.5);
+  }
+  // Rocks with a lit (left) and a shadowed (right) face, and a cast shadow to the right.
+  for (const rk of T.rocks) {
+    const x0 = sx(rk.s - rk.w / 2), x1 = sx(rk.s + rk.w / 2);
+    if (x1 < -50 || x0 > W + 50 || (x1 - x0) < 1.2) continue;
+    const g = hy(sampleGrid(T.base, rk.s)), top = g - rk.h * cam.ppm, mid = sx(rk.s + rk.w * (rk.seed - 0.5) * 0.4);
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath(); ctx.moveTo(mid, g); ctx.lineTo(x1, g); ctx.lineTo(x1 + rk.h / Math.tan(RULES.sunElevation) * cam.ppm * 0.6, g + 1); ctx.lineTo(mid, g + 1); ctx.fill();
+    ctx.fillStyle = "#a9a397";
+    ctx.beginPath(); ctx.moveTo(x0, g); ctx.lineTo(x0 + (mid - x0) * 0.3, top + (g - top) * 0.25); ctx.lineTo(mid, top); ctx.lineTo(mid, g); ctx.fill();
+    ctx.fillStyle = "#3a3834";
+    ctx.beginPath(); ctx.moveTo(mid, top); ctx.lineTo(x1 - (x1 - mid) * 0.25, top + (g - top) * 0.35); ctx.lineTo(x1, g); ctx.lineTo(mid, g); ctx.fill();
+  }
+  // Target zone.
+  const yPad = hy(0), half = T.padHalf;
+  ctx.strokeStyle = "#7fe07f"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.moveTo(sx(-half), yPad + 1); ctx.lineTo(sx(half), yPad + 1); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(sx(0), yPad); ctx.lineTo(sx(0), yPad - Math.max(10, 3 * cam.ppm)); ctx.stroke();
+  ctx.fillStyle = "#7fe07f"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+  ctx.fillText("TARGET", sx(0), yPad + Math.max(16, 4 * cam.ppm));
+  ctx.textAlign = "left";
+}
+
+function drawPaths() {
+  const N = D.nominal.path_t_s_arc_m_alt_m;
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "rgba(160,160,160,0.6)"; ctx.setLineDash([5, 6]);
+  ctx.beginPath(); N.forEach((p, i) => (i ? ctx.lineTo(sx(p[1]), hy(p[2])) : ctx.moveTo(sx(p[1]), hy(p[2])))); ctx.stroke();
+  ctx.setLineDash([]);
+  if (game.assist && game.predicted.length > 1) {
+    ctx.strokeStyle = "rgba(95,211,230,0.8)"; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); game.predicted.forEach((p, i) => (i ? ctx.lineTo(sx(p[0]), hy(p[1])) : ctx.moveTo(sx(p[0]), hy(p[1])))); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// Lander art, in metres, origin at the footpad line, +y up; drawn rotated by tilt.
+function drawLander(ro, tilt, throttle, firing, ghost) {
+  const minPx = 30, size = 7.2;
+  const k = Math.max(cam.ppm, minPx / size); // scale up when zoomed out so it stays visible
+  const X = sx(ro.s), Y = hy(ro.h);
+  ctx.save();
+  ctx.translate(X, Y);
+  // Rotate about the stage's centre (2.2 m up) so the footpads stay near the reference point.
+  ctx.translate(0, -2.2 * k); ctx.rotate(tilt); ctx.translate(0, 2.2 * k);
+  ctx.scale(k, -k);
+  const poly = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); if (ghost) ctx.stroke(); else { ctx.fillStyle = fill; ctx.fill(); } };
+  if (ghost) { ctx.strokeStyle = "rgba(95,211,230,0.9)"; ctx.lineWidth = 1.5 / k; }
+  if (firing && !ghost) {
+    const fl = (1.2 + 8 * throttle) * (0.88 + 0.24 * Math.random());
+    ctx.fillStyle = "rgba(242,194,122,0.45)"; poly([[-0.75, 0.55], [0.75, 0.55], [0.15, 0.55 - fl], [-0.15, 0.55 - fl]], "rgba(242,194,122,0.45)");
+    poly([[-0.4, 0.55], [0.4, 0.55], [0, 0.55 - fl * 0.6]], "rgba(255,246,222,0.8)");
+  }
+  // Legs and footpads.
+  if (!ghost) { ctx.strokeStyle = "#b9b5ab"; ctx.lineWidth = 0.18; }
+  ctx.beginPath();
+  for (const sgn of [-1, 1]) {
+    ctx.moveTo(sgn * 2.0, 2.2); ctx.lineTo(sgn * 4.2, 0.15);
+    ctx.moveTo(sgn * 1.6, 1.4); ctx.lineTo(sgn * 3.6, 0.6);
+    ctx.moveTo(sgn * 4.2, 0.15); ctx.lineTo(sgn * 4.2, 1.1);
+  }
+  ctx.stroke();
+  for (const sgn of [-1, 1]) poly([[sgn * 4.2 - 0.45, 0], [sgn * 4.2 + 0.45, 0], [sgn * 4.2 + 0.3, 0.15], [sgn * 4.2 - 0.3, 0.15]], "#d9d4c7");
+  // Engine bell.
+  poly([[-0.45, 1.15], [0.45, 1.15], [0.75, 0.55], [-0.75, 0.55]], "#4a4744");
+  // Descent stage (foil-wrapped octagonal box).
+  poly([[-2.1, 1.15], [2.1, 1.15], [2.3, 1.6], [2.3, 2.6], [2.1, 2.95], [-2.1, 2.95], [-2.3, 2.6], [-2.3, 1.6]], "#c99a2e");
+  if (!ghost) {
+    ctx.fillStyle = "#a87a1e"; ctx.fillRect(-0.9, 1.3, 1.8, 1.5);
+    ctx.fillStyle = "#e2b955"; ctx.fillRect(-2.0, 2.55, 1.0, 0.25); ctx.fillRect(1.1, 1.4, 0.9, 0.3);
+  }
+  // Ascent stage: angular cabin with windows, tanks and an antenna.
+  poly([[-1.9, 2.95], [1.7, 2.95], [2.0, 3.6], [1.6, 4.9], [0.3, 5.5], [-1.3, 5.3], [-2.0, 4.4]], "#d6d3cb");
+  if (!ghost) {
+    ctx.fillStyle = "#9d998f"; poly([[0.3, 5.5], [1.6, 4.9], [2.0, 3.6], [1.7, 2.95], [0.6, 2.95]], "#9d998f");
+    ctx.fillStyle = "#1b1d22"; poly([[-1.75, 4.1], [-1.2, 4.75], [-0.75, 4.15]], "#1b1d22");
+    poly([[-1.3, 3.35], [-0.7, 3.35], [-0.7, 3.9], [-1.3, 3.9]], "#1b1d22");
+    ctx.fillStyle = "#b7b3a9"; ctx.fillRect(-0.4, 5.4, 0.8, 0.45);
+    ctx.strokeStyle = "#cfcbc2"; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.moveTo(1.2, 5.0); ctx.lineTo(1.9, 6.0); ctx.stroke();
+    ctx.fillStyle = "#e7e4dc"; ctx.beginPath(); ctx.ellipse(1.95, 6.05, 0.45, 0.15, -0.6, 0, 2 * Math.PI); ctx.fill();
+    // RCS quads, with puffs while the attitude is changing.
+    ctx.fillStyle = "#8a867d"; ctx.fillRect(-2.25, 4.05, 0.3, 0.3); ctx.fillRect(1.95, 4.05, 0.3, 0.3);
+    if (game.rcs > 0) {
+      ctx.fillStyle = "rgba(240,240,240,0.7)";
+      const sgn = game.pilot.tiltDir || 1;
+      ctx.beginPath(); ctx.arc(sgn > 0 ? -2.6 : 2.6, 4.2 + (Math.random() - 0.5) * 0.2, 0.25 + 0.2 * Math.random(), 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+  ctx.restore();
+  // Locator ring when the drawing is scaled up far beyond true size.
+  if (!ghost && k > cam.ppm * 3) {
+    ctx.strokeStyle = "rgba(232,230,223,0.5)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(X, Y - 3.5 * k, 6.5 * k, 0, 2 * Math.PI); ctx.stroke();
+  }
+}
+
+// Shadow cast by the low sun from the left: every point of the lander projects
+// downrange by its height above the ground / tan(elevation).
+function drawShadow(ro) {
+  const ground = sampleGrid(game.terrain.base, ro.s);
+  const agl = Math.max(0, ro.h - ground), cot = 1 / Math.tan(RULES.sunElevation);
+  const s0 = ro.s - RULES.footHalfSpan + agl * cot, s1 = ro.s + 2.3 + (agl + 6) * cot;
+  const x0 = sx(s0), x1 = sx(s1);
+  if (x1 < 0 || x0 > W) return;
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.beginPath();
+  const n = 24;
+  for (let i = 0; i <= n; i++) { const s = s0 + (s1 - s0) * i / n; ctx.lineTo(sx(s), hy(sampleGrid(game.terrain.base, s)) - 0.5); }
+  for (let i = n; i >= 0; i--) { const s = s0 + (s1 - s0) * i / n; ctx.lineTo(sx(s), hy(sampleGrid(game.terrain.base, s)) + Math.max(2, 0.6 * cam.ppm)); }
+  ctx.closePath(); ctx.fill();
+}
+
+function updateParticles(dt, ro, thr, firing) {
+  const ground = sampleGrid(game.terrain.base, ro.s);
+  const agl = ro.h - ground;
+  if (firing && agl < 35 && game.state === "flying") {
+    const n = Math.round(10 * thr * (1 - agl / 35) * Math.min(3, game.warp));
+    for (let i = 0; i < n; i++) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      game.particles.push({ s: ro.s + dir * Math.random() * 2, h: ground + 0.1, vs: dir * (15 + 30 * Math.random()), vh: 0.5 + 2.5 * Math.random(), life: 0.8 + Math.random(), c: "rgba(185,178,165,0.45)", sz: 1.5 });
+    }
+  }
+  for (const p of game.particles) { p.s += p.vs * dt; p.h += p.vh * dt; p.vh -= 1.62 * dt; p.life -= dt; }
+  game.particles = game.particles.filter(p => p.life > 0).slice(-1200);
+}
+
+function spawnDebris() {
+  const ro = readouts(game.x);
+  for (let i = 0; i < 90; i++) {
+    const a = Math.random() * Math.PI, sp = 3 + 14 * Math.random();
+    game.particles.push({ s: ro.s, h: ro.h + 1, vs: Math.cos(a) * sp, vh: Math.sin(a) * sp, life: 2 + 2 * Math.random(), c: Math.random() < 0.5 ? "rgba(201,154,46,0.9)" : "rgba(214,211,203,0.9)", sz: 2.5 });
+  }
+}
+
+function drawParticles() {
+  for (const p of game.particles) { ctx.fillStyle = p.c; ctx.fillRect(sx(p.s), hy(p.h), p.sz, p.sz); }
+}
+
+function drawHUD(ro, thr, tiltNow) {
+  ctx.font = "13px monospace"; ctx.textBaseline = "top";
+  const pad = 10, lw = 248, lh = 17;
+  ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(pad - 4, pad - 4, lw, lh * 9 + 10);
+  const info = game.assistCmd ? game.assistCmd.info : null;
+  const phase = game.state === "ended" ? "TOUCHDOWN" : info ? (info.phase === "terminal" ? "TERMINAL DESCENT" : "P64 APPROACH") : "";
+  const hov = hoverSeconds(game.x), fuel = Math.max(0, game.x[6] - VEH.dry_mass_kg);
+  const rows = [
+    ["T+ " + fmt(game.t, 1) + " s", (game.auto ? "AUTO " : "MANUAL ") + phase, game.auto ? "#5fd3e6" : "#e8e6df"],
+    ["ALT", fmt(Math.max(0, ro.agl), ro.agl < 100 ? 1 : 0) + " m", ro.agl < 30 ? "#ffb000" : null],
+    ["ALT RATE", fmt(ro.vUp, 1) + " m/s", -ro.vUp > RULES.safe.vz && ro.agl < 50 ? "#ff4a3d" : null],
+    ["FWD VEL", fmt(ro.vFwd, 1) + " m/s", Math.abs(ro.vFwd) > RULES.safe.vh && ro.agl < 20 ? "#ffb000" : null],
+    ["TO TARGET", (ro.s < 0 ? fmt(-ro.s, 0) + " m ahead" : fmt(ro.s, 0) + " m behind"), null],
+    ["PROPELLANT", fmt(fuel, 0) + " kg " + fmt(100 * fuel / game.propellant0, 0) + "%", hov < 30 ? "#ff4a3d" : hov < 60 ? "#ffb000" : null],
+    ["HOVER LEFT", fmt(hov, 0) + " s", hov < 30 ? "#ff4a3d" : hov < 60 ? "#ffb000" : null],
+    ["THROTTLE", fmt(100 * thr, 0) + " %", thr > VEH.forbidden_throttle_band[0] && thr < VEH.forbidden_throttle_band[1] ? "#ffb000" : null],
+    ["TILT", tiltText(tiltNow), null],
+  ];
+  rows.forEach((r, i) => {
+    ctx.fillStyle = r[2] || "#bdbab2"; ctx.fillText(r[0], pad, pad + i * lh);
+    ctx.fillStyle = r[2] || "#e8e6df"; ctx.fillText(r[1], pad + (i === 0 ? 92 : 100), pad + i * lh);
+  });
+  // Assist readout.
+  if (game.assist) {
+    const y0 = pad + lh * 9 + 10;
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(pad - 4, y0, lw, lh * 2 + 8);
+    ctx.fillStyle = "#5fd3e6";
+    if (game.assistErr) ctx.fillText("GUIDANCE: " + game.assistErr, pad, y0 + 4);
+    else if (info) {
+      const r = [game.x[0], game.x[1], game.x[2]];
+      const tc = tiltOfThrust(r, game.assistCmd.thrust);
+      ctx.fillText("CMD TILT " + tiltText(tc) + "  THR " + fmt(100 * info.throttle, 0) + "%", pad, y0 + 4);
+      ctx.fillText(info.phase === "approach" ? "TIME TO GO " + fmt(-info.T, 0) + " s (to 30 m gate)" : "HOLD 1 m/s DOWN, NULL FWD VEL", pad, y0 + 4 + lh);
+    }
+  }
+  if (game.alarmUntil > game.t) {
+    const ya = pad + lh * 11 + 26;
+    ctx.fillStyle = "#ffb000"; ctx.fillRect(pad - 4, ya, 150, 24);
+    ctx.fillStyle = "#000"; ctx.fillText("PROG " + game.alarmCode, pad + 4, ya + 5);
+  }
+  drawGauges(thr, tiltNow);
+  drawMiniMap(ro);
+}
+
+function drawGauges(thr, tiltNow) {
+  const cx = W - 70, cy = 68, R = 46;
+  ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(W - 190, 8, 182, 132);
+  ctx.strokeStyle = "#777"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy - R + 6); ctx.stroke();
+  const line = (ang, col, wdt) => { ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.beginPath(); ctx.moveTo(cx - Math.sin(ang) * R * 0.25, cy + Math.cos(ang) * R * 0.25); ctx.lineTo(cx + Math.sin(ang) * R * 0.9, cy - Math.cos(ang) * R * 0.9); ctx.stroke(); };
+  if (game.assist && game.assistCmd) line(tiltOfThrust([game.x[0], game.x[1], game.x[2]], game.assistCmd.thrust), "#5fd3e6", 2);
+  line(tiltNow, "#e8e6df", 3);
+  ctx.fillStyle = "#bdbab2"; ctx.font = "11px monospace"; ctx.textAlign = "center"; ctx.fillText("THRUST AXIS", cx, cy + R + 6); ctx.textAlign = "left";
+  // Throttle bar with the avoided band hatched.
+  const bx = W - 178, by = 18, bh = 108, bw = 22;
+  ctx.strokeStyle = "#777"; ctx.strokeRect(bx, by, bw, bh);
+  const band = VEH.forbidden_throttle_band, yOf = f => by + bh * (1 - f);
+  ctx.save(); ctx.beginPath(); ctx.rect(bx, yOf(band[1]), bw, yOf(band[0]) - yOf(band[1])); ctx.clip();
+  ctx.strokeStyle = "rgba(255,74,61,0.6)"; for (let i = -40; i < 40; i += 6) { ctx.beginPath(); ctx.moveTo(bx + i, yOf(band[0])); ctx.lineTo(bx + i + 40, yOf(band[1]) - 10); ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = "#e8e6df"; ctx.fillRect(bx + 4, yOf(thr), bw - 8, yOf(0) - yOf(thr));
+  ctx.strokeStyle = "#999"; ctx.beginPath(); ctx.moveTo(bx - 3, yOf(VEH.min_throttle)); ctx.lineTo(bx + bw + 3, yOf(VEH.min_throttle)); ctx.stroke();
+  if (game.assist && game.assistCmd) { ctx.strokeStyle = "#5fd3e6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx - 5, yOf(game.assistCmd.info.throttle)); ctx.lineTo(bx + bw + 5, yOf(game.assistCmd.info.throttle)); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.fillStyle = "#bdbab2"; ctx.fillText("THR", bx + bw + 6, by); ctx.fillText("band", bx + bw + 6, yOf(band[1]) + 4);
+}
+
+function drawMiniMap(ro) {
+  const w = Math.min(280, W * 0.36), h = 110, x0 = 8, y0 = H - h - 8;
+  if (document.body.classList.contains("touch") && W < 700) return; // keep phone screens clear for the buttons
+  const s0 = -9000, s1 = 1000, h1 = 2700;
+  const mx = s => x0 + (s - s0) / (s1 - s0) * w, my = hh => y0 + h - 6 - Math.max(0, hh) / h1 * (h - 18);
+  ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(x0, y0, w, h);
+  ctx.strokeStyle = "#666"; ctx.strokeRect(x0, y0, w, h);
+  ctx.strokeStyle = "#55524c"; ctx.beginPath(); ctx.moveTo(x0, my(0)); ctx.lineTo(x0 + w, my(0)); ctx.stroke();
+  const path = (pts, col, dash, iS, iH) => { if (pts.length < 2) return; ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(mx(p[iS]), my(p[iH])) : ctx.moveTo(mx(p[iS]), my(p[iH])))); ctx.stroke(); ctx.setLineDash([]); };
+  path(D.nominal.path_t_s_arc_m_alt_m, "#8f8f8f", [4, 4], 1, 2);
+  if (game.assist) path(game.predicted, "#5fd3e6", [2, 3], 0, 1);
+  path(game.track, "#ffffff", [], 0, 1);
+  ctx.fillStyle = "#7fe07f"; ctx.fillRect(mx(0) - 2, my(0) - 2, 4, 4);
+  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(mx(ro.s), my(ro.h), 3, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#bdbab2"; ctx.font = "11px monospace"; ctx.fillText("PROFILE  9 km x 2.7 km", x0 + 6, y0 + 4);
+}
+
+function drawBanner() {
+  const b = game.banner;
+  if (!b || game.t > b.until) return;
+  ctx.font = "bold 20px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const tw = ctx.measureText(b.text).width;
+  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(W / 2 - tw / 2 - 12, 14, tw + 24, 32);
+  ctx.fillStyle = b.color; ctx.fillText(b.text, W / 2, 20);
+  ctx.textAlign = "left";
+}
+
+function drawReady() {
+  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(W / 2 - 240, H / 2 - 70, 480, 140);
+  ctx.fillStyle = "#e8e6df"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("FINAL DESCENT", W / 2, H / 2 - 40);
+  ctx.font = "13px monospace";
+  ctx.fillText("Press Start, R, or a control to begin.", W / 2, H / 2 - 8);
+  ctx.fillText("W/S throttle, A/D tilt, P autopilot, G assist.", W / 2, H / 2 + 14);
+  ctx.fillText("Land in the green zone below 3 m/s.", W / 2, H / 2 + 36);
+  ctx.textAlign = "left";
+}
+
+// ---------------- Main loop ----------------
+let lastTime = null;
+function frame(now) {
+  const realDt = lastTime === null ? 0 : Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!game.terrain) { game.terrain = buildTerrain(DIFFICULTY.pilot, 69); game.x = D.starts.high_gate.state.slice(); game.xPrev = game.x.slice(); game.propellant0 = game.x[6] - VEH.dry_mass_kg; }
+  if (game.state === "flying") {
+    const prevTilt = game.pilot.tilt;
+    applyStick(realDt);
+    game.pilot.tiltDir = Math.sign(game.pilot.tilt - prevTilt) || game.pilot.tiltDir;
+    game.acc += realDt * game.warp;
+    let n = 0;
+    while (game.acc >= DT && game.state === "flying" && n < 60) { physicsTick(); game.acc -= DT; n++; }
+  }
+  game.rcs = Math.max(0, game.rcs - realDt);
+  const f = game.state === "flying" ? Math.min(1, game.acc / DT) : 1;
+  const xs = game.state === "flying" ? lerpState(game.xPrev, game.x, f) : game.x;
+  const ro = readouts(xs);
+  updateCamera(ro, realDt);
+  const firing = game.state !== "ended" && game.x[6] > VEH.dry_mass_kg && game.state !== "ready";
+  const thr = vnorm(game.appliedThrust) / VEH.max_thrust_N;
+  const tiltNow = tiltOfThrust([xs[0], xs[1], xs[2]], vnorm(game.cmdThrust) > 0 ? game.cmdThrust : [0, 0, 1]);
+  if (game.state !== "paused") updateParticles(realDt * (game.state === "flying" ? game.warp : 1), ro, thr, firing);
+  drawSky();
+  drawPaths();
+  drawTerrain();
+  drawShadow(ro);
+  drawParticles();
+  if (!(game.result && game.result.outcome === "crash")) {
+    if (game.assist && game.assistCmd && game.state === "flying" && !game.auto) drawLander(ro, tiltOfThrust([xs[0], xs[1], xs[2]], game.assistCmd.thrust), 0, false, true);
+    drawLander(ro, tiltNow, thr, firing, false);
+  }
+  // Overlays are laid out for a canvas at least 620 px wide; narrower canvases (phones) scale them down.
+  const U = Math.min(1, W / 620), W0 = W, H0 = H;
+  ctx.save(); ctx.scale(U, U); W = W0 / U; H = H0 / U;
+  drawHUD(ro, game.state === "ended" ? 0 : thr, tiltNow);
+  drawBanner();
+  if (game.state === "ready") drawReady();
+  if (game.state === "paused") { ctx.fillStyle = "#e8e6df"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center"; ctx.fillText("PAUSED", W / 2, H / 2); ctx.textAlign = "left"; }
+  W = W0; H = H0; ctx.restore();
+  requestAnimationFrame(frame);
+}
+
+resize();
+syncToggles();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

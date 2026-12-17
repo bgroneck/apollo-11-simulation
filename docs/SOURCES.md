@@ -249,3 +249,19 @@ Derivations: `docs/derivation_2A_ascent.md`, `docs/derivation_2A_translunar.md`.
 | LOI-1 perilune drop | 11.1 km added to the arrival perilune target | measured in this project's chain (calibration) | `spacecraft.LOI1_PERILUNE_DROP_M` |
 | Entry-interface targets | γ −6.48°, 3.1933° S, 171.9603° E | 70FM30 §3 (BET) | `coast.entry_targets` |
 | PDI conditions | 15,240 m, 480 km uprange | descent scenario (UNVERIFIED there) | `predescent.py` |
+## Lander minigame (`interactive/lander_game.html`)
+
+Physics and guidance values are those of `lm_pdi_nominal.json` and the
+Apollo-style design (rows above), exported by `scripts/export_lander_game_data.py`.
+Values used only by the game:
+
+| Item | Value | Source | Where used |
+|---|---|---|---|
+| Landing gear limits | 3.0 m/s vertical, 1.2 m/s horizontal (about 10 and 4 ft/s) | [UNVERIFIED: from model knowledge] | game `RULES.safe` |
+| Slope limit | 12° | [UNVERIFIED: from model knowledge] | game `RULES.safe.slope` |
+| Descent-stage ground clearance | 0.9 m | [UNVERIFIED: from model knowledge] | game `RULES.rockClearance` |
+| Footpad half-span | 4.2 m | [UNVERIFIED: from model knowledge] | game `RULES.footHalfSpan` |
+| Sun elevation at landing | about 10° from the east | [UNVERIFIED: from model knowledge]; art only | shadows |
+| 1201/1202 alarms during the approach; cause (executive overload), guidance kept running | display events at 34 s and 62 s (times are game choices) | [UNVERIFIED: from model knowledge] | game `RULES.alarmTimes` |
+| "60 / 30 seconds" call-outs | at 60 / 30 s of hover propellant (game definition, not the historical bingo rule) | [UNVERIFIED: from model knowledge] | game `events()` |
+| Hard-landing limits, tilt limits, scoring, attitude rates, difficulty settings | see the game's tables | game design | game `RULES`, `DIFFICULTY` |
