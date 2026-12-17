@@ -88,3 +88,27 @@ Values themselves are listed with their sources in `docs/SOURCES.md`.
     - Scaled feedforward: with an unscaled feedforward the vehicle hovered at
       about 6 m, where the feedforward and the velocity loop cancel, until
       its propellant ran out.
+
+## Apollo-style guidance (`descent/guidance/apollo.py`, Phase 2A)
+
+Items are labelled A1, A2, ... so they do not collide with other phases'
+numbering. Details and derivations: `docs/apollo_guidance.md`.
+
+A1. **Reconstruction, not the flight code.** The law follows the structure of
+    Klumpp's target-referenced polynomial guidance as recalled from model
+    knowledge [UNVERIFIED]; the equations are derived independently. The
+    braking and approach targets are designed here from chosen boundary
+    states (apollo_guidance.md section 8), not the historical targets.
+A2. **Perfect knowledge.** The guidance sees the true state and uses the
+    simulator's gravity model (including rotating-frame terms). No
+    navigation, frame, or landing-site updates.
+A3. **Throttle.** Two-mode logic (full thrust, or throttled at or below the
+    lower edge of the forbidden band, with hysteresis) by default; a plain
+    clip to `[min_throttle, 1]` is available with `avoid_band=False`.
+    Saturated commands keep their direction.
+A4. **Terminal phase** is a simplified automatic vertical descent (1 m/s,
+    horizontal velocity nulled, 4 s time constant) standing in for P65/P66;
+    it does not control horizontal position.
+A5. **Targets are designed once on the nominal scenario** and held fixed for
+    dispersed runs. The engine starts at full thrust at PDI (no
+    low-throttle ignition period). Lead time `L = 0`.
