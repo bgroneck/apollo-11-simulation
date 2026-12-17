@@ -63,6 +63,24 @@ Historical reference data with sources: `mission/data/apollo11_reference.json`
 (trajectory rows, maneuvers, masses, sites) and
 `mission/data/apollo11_events.json` (event timeline).
 
+## Mission 2C: entry and splashdown
+
+`mission/phases/entry.py` flies the command module from entry interface to
+splashdown with the Apollo 11 CM computer's entry guidance (Colossus 2A),
+reconstructed from the flight program listing in `mission/entry_guidance.py`,
+a trimmed-CM aerodynamic model (`mission/aero.py`), the 1976 standard
+atmosphere (`mission/atmosphere.py`), and drogue and main parachutes.
+Derivation, sources per equation and results against Apollo 11:
+`docs/derivation_2C_entry.md`.
+
+```bash
+python3 -m mission.phases.entry                  # nominal entry from the historical EI state, about 7 s
+python3 -m pytest -q tests/test_mission_2c_entry.py   # about 25 s
+```
+
+Limitations: 3-DOF, perfect navigation, constant drag coefficient,
+unverified atmosphere and parachute data (docs/ASSUMPTIONS.md E1-E10).
+
 ## Layout
 
 - `descent/dynamics.py`: equations of motion, RK4 step
