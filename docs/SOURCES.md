@@ -65,3 +65,67 @@ section/equation number when it is).
 | Convex thrust reserve | plan with 95 % of max thrust | Design choice (2.5 sigma of the thrust dispersion) | `descent/comparison.py` `CONVEX_RESERVE_FRACTION` |
 | Equivalent delta-v | `Isp g0 ln(m0/mf)` | Rocket equation (standard result) | `scripts/make_report.py` |
 | Percentile bootstrap for paired differences | 10,000 resamples | Standard method (Efron) [UNVERIFIED: from model knowledge] | `descent/stats.py` |
+
+## Full mission (mission Phase 1 framework)
+
+No documents were uploaded to the project. The sources below were found
+online on 2026-12-17 and read through a web-fetch tool (the container's
+network does not allow direct downloads from nasa.gov); numbers taken from
+them were copied into `mission/data/apollo11_reference.json` and
+`mission/data/apollo11_events.json` with the source id. Text extraction of
+the scanned Apollo 11 Mission Report was too garbled to use its tables, so
+SP-4029 (which compiles them) is the main numeric source.
+
+### Sources used (ids as in `apollo11_reference.json`)
+
+| Id | Document | Used for |
+|---|---|---|
+| SP4029 | R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029, Apollo 11 tables: [Summary](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm), [Ascent](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11d_Ascent_Phase.htm), [Earth orbit](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11e_Earth_Orbit_Phase.htm), [Translunar](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11f_Translunar_Phase.htm), [Lunar orbit](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11g_Lunar_Orbit_Phase.htm), [Transearth](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11h_Transearth_Phase.htm), [Timeline](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm), [Mission weights](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-37_Selected_Mission_Weights.htm), [Ground ignition weights](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-19_Ground_Ignition_Weights.htm) | range zero, sites, trajectory rows, maneuver Δv and durations, masses, event GETs |
+| 70FM30 | R. Manders, *Apollo 11 Entry Postflight Analysis*, MSC Internal Note 70-FM-30, 1970 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap11fj/pdf/19740072963_as11-entry-analysis-19700220.pdf)), sections 3, 4.1, 5.1, 6.1 | entry-interface state, target and actual splashdown, max g, entry range |
+| ALSJ_LANDING | E. M. Jones (ed.), *Apollo 11 Lunar Surface Journal*, ["The First Lunar Landing"](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html) | GETs of alarm calls, P64, P66, fuel calls, contact light; alarm and manual-approach commentary; post-flight fuel remaining |
+| MSC00171 | *Apollo 11 Mission Report*, MSC-00171, 1969 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11mr_NoMissingPages_19700008096.pdf)) | landing-site map coordinates, DOI target orbit (text only; tables unreadable in extraction) |
+| HORIZONS | JPL Horizons API, DE441 (queried 2026-12-17): geocentric Moon and Sun vectors (ICRF, TDB) and Moon sub-Earth points (MOON_ME) for 16-24 July 1969 | tests of the ephemeris and lunar orientation |
+
+### Values and models
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| Range zero | 1969-07-16 13:32:00 UTC | SP4029 Summary | `mission/timescales.py` |
+| TAI − UTC, July 1969 | 4.2131700 s + (MJD − 39126) × 0.002592 s = 7.562 s | ERFA `eraDat` table (pyerfa 2.0.1.5) [UNVERIFIED against a primary time-service document] | `timescales.tt_minus_utc` |
+| Moon ephemeris | Meeus (1998) ELP-2000/82 truncation via `erfa.moon98` | ERFA library; accuracy measured against HORIZONS (≤ 12 km) | `mission/ephemeris.py` |
+| Sun ephemeris | `erfa.epv00` | ERFA library; measured against HORIZONS (≤ ~1,000 km) | `mission/ephemeris.py` |
+| Earth precession-nutation, sidereal time | IAU 1976/1980 (`erfa.pnm80`), GAST (`erfa.gst94`) | ERFA library [model choice] | `frames.eci_to_ecef_matrix` |
+| Lunar orientation | IAU WGCCRE 2009 α0, δ0, W with E1–E13 | Archinal et al., Celest. Mech. Dyn. Astron. 109 (2011) [UNVERIFIED: from model knowledge; agrees with HORIZONS sub-Earth points to 0.003°] | `frames._moon_orientation_angles` |
+| μ Earth | 3.986004418e14 m³/s² | [UNVERIFIED: from model knowledge] | `mission/constants.py` |
+| μ Moon | 4.9028e12 m³/s² | [UNVERIFIED: from model knowledge] (same as descent) | `mission/constants.py` |
+| μ Sun | 1.32712440018e20 m³/s² | [UNVERIFIED: from model knowledge] | `mission/constants.py` |
+| WGS-84 a, f | 6,378,137 m, 1/298.257223563 | [UNVERIFIED: from model knowledge] | `mission/constants.py`, `frames.py` |
+| Earth J2 | 1.08262668e-3 | [UNVERIFIED: from model knowledge] | `mission/forces.py` |
+| Earth rotation rate | 1.00273790935 × 2π / 86400 rad/s | IAU 1982 GMST rate [UNVERIFIED: from model knowledge] | velocity transforms |
+| Moon radius | 1,737,400 m | [UNVERIFIED: from model knowledge] (same as descent) | `frames.py`, `reference.py` |
+| Third-body (direct − indirect) and J2 accelerations | `docs/CONVENTIONS.md` "Mission equations of motion" | Standard results [UNVERIFIED: from model knowledge]; J2 checked against the gradient of its potential, model origins checked against each other (tests) | `mission/forces.py` |
+| Universal-variable Kepler and Lambert, Stumpff functions | Curtis, *Orbital Mechanics for Engineering Students*, Alg. 3.3/3.4, 5.2 | [UNVERIFIED: from model knowledge]; checked against RK4 and each other (tests) | `mission/kepler.py` |
+| Moon SOI | r = a (μM/μE)^(2/5), a = 384,400 km → 66,183 km | Laplace SOI [UNVERIFIED: from model knowledge] | `kepler.R_SOI_MOON` |
+| Launch pad | geocentric 28.4470° N, 80.6041° W, 0.032 n mi (= geodetic 28.6085° N on WGS-84) | SP4029 Ascent | `reference.pad_state` |
+| Landing site | 0.67408° N, 23.47297° E | SP4029 Summary | `reference.touchdown_state` |
+| Splashdown target / actual | 13.32° N 169.17° W / 13.30° N 169.15° W, 1.7 n mi miss | 70FM30 §6.1; SP4029 Summary | reference only |
+| Entry interface | 195:03:05.66, 400,000.72 ft, 36,194.368 ft/s, γ −6.48°, azimuth 50.1761°, 3.1933° S, 171.9603° E | 70FM30 §3 (BET) | `reference.entry_interface_state` |
+| Maneuver Δv and durations | `apollo11_reference.json` "maneuvers" | SP4029 phase tables | budgets (later phases) |
+| Module masses | derivation in `reference.module_masses` | SP4029 weights; split is this project's approximation (ASSUMPTIONS M10) | `reference.py` |
+| Meaning of the 1202 / 1201 codes ("no core sets" / "no VAC areas") | text in `apollo11_events.json` | [UNVERIFIED: from model knowledge] | timeline |
+
+### Sources found but not yet read (for phases 2A, 2B, 2C, 4)
+
+Found by web search on 2026-12-17. Listed so later phases can fetch them;
+nothing from them is used yet.
+
+| Topic | Document |
+|---|---|
+| Descent guidance | A. R. Klumpp, *Apollo Lunar Descent Guidance*, Automatica (1974) ([NASA copy](https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf), [ibiblio copy](https://www.ibiblio.org/apollo/Documents/Apollo%20Lunar%20Descent%20Guidance.pdf), [NTRS 19740044219](https://ntrs.nasa.gov/citations/19740044219)) |
+| Saturn V ascent and TLI | *Saturn V Launch Vehicle Flight Evaluation Report AS-506* ([ibiblio](https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf)); *Apollo/Saturn V Postflight Trajectory AS-506* ([archive.org](https://archive.org/details/apollo-saturn-v-postflight-trajectory-as-506)) |
+| Trajectory reconstruction | *AS-11 Trajectory Reconstruction*, vol. 1 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap11fj/pdf/19700014995_as11-trajectory-reconstruction-vol1.pdf)) |
+| Flight plan | *Apollo 11 Final Flight Plan* ([html index](https://www.nasa.gov/history/alsj/a11/a11-fltplan.htm), [part 1 pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11-fltplan1.pdf)) |
+| Vehicle data | *Apollo 11 Press Kit* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PressKit.pdf)); LM main propulsion handbook pages ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/lm09_main_propulsion_ppmp1-22.pdf)) |
+| Lunar-orbit rendezvous | *Mission F and G Lunar Orbit, vol. 1: Techniques* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19750065857_mission-f+g-lunar-orbit-vol1-techniques-19690507.pdf)); rendezvous technical notes on NTRS ([19700026435](https://ntrs.nasa.gov/api/citations/19700026435/downloads/19700026435.pdf), [19670024127](https://ntrs.nasa.gov/api/citations/19670024127/downloads/19670024127.pdf)) |
+| Entry guidance | *Mission F Entry Summary* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19700024868_mission-f-entry-summary-19690317.pdf)); entry guidance reports on NTRS ([19680010516](https://ntrs.nasa.gov/api/citations/19680010516/downloads/19680010516.pdf), [19700025343](https://ntrs.nasa.gov/api/citations/19700025343/downloads/19700025343.pdf)); CMC GSOP Colossus 2 section 5.4 ([R-577](https://www.ibiblio.org/apollo/Documents/R-577-Colossus2-Martin-5.4.pdf)) |
+| Flight journals | *Apollo 11 Flight Journal* ([index](https://www.nasa.gov/history/afj/ap11fj/index.html)), *Apollo 11 Lunar Surface Journal* |

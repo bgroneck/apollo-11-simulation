@@ -174,3 +174,74 @@ C5. **No exclusions.** Every trial of every method enters every statistic.
 C6. **Statistics**: mean, median, 95th percentile (numpy linear
     interpolation); paired differences use the percentile bootstrap over
     trials (10,000 resamples, fixed seed).
+
+## Full mission framework (`mission/`, mission Phase 1)
+
+Items are labelled M1, M2, ... . Later mission phases add their own prefixes
+(2A: MA, 2B: MB, 2C: MC, 3: MI) so the threads do not collide.
+
+M1. **Translational 3-DOF point mass in every phase.** Attitude is not
+    simulated; thrust direction is a guidance output. Staging, separation,
+    docking and jettison change the vehicle set and module masses
+    instantaneously.
+M2. **Coast model: restricted n-body** (Earth with J2, Moon, Sun as point
+    masses; positions from analytic theories). Chosen over patched conics
+    because the translunar and transearth trajectories (free-return-like,
+    ~3 days) are sensitive to the Earth's pull near the Moon and the Moon's
+    pull near the Earth; a patched conic misplaces perilune by tens to
+    hundreds of km, which would hide the midcourse-correction logic that
+    the walkthrough explains [size of the patched-conic error UNVERIFIED:
+    from model knowledge; Phase 2A measures it]. "Restricted": the spacecraft does not affect
+    the bodies, whose motion comes from the ephemeris rather than being
+    integrated.
+M3. **Patched conics are a cross-check only** (`kepler.patched_conic`,
+    Laplace SOI 66,200 km). Phase 2A reports the difference between the two
+    models on its translunar coast.
+M4. **Ephemeris accuracy.** Moon within 12 km and Sun within ~1,000 km of
+    JPL DE441 at three July 1969 epochs. The mission is self-consistent with
+    this Moon; targeting is done against it, so a few km of ephemeris error
+    does not appear as a miss.
+M5. **Time scales.** GET is uniform seconds; TT − UTC fixed at its range-zero
+    value (39.746 s); TDB = TT; UT1 = UTC. Largest effect: UT1 − UTC up to
+    ~0.1 s in 1969 [UNVERIFIED: from model knowledge], i.e. ≤ 47 m of Earth
+    rotation at the equator.
+M6. **Earth model.** WGS-84 ellipsoid and constants (the Apollo-era Fischer
+    ellipsoid is not used); gravity = point mass + J2 (no higher harmonics,
+    no atmosphere drag outside the entry phase). Earth orientation: IAU
+    1976/1980 precession-nutation, GAST, no polar motion.
+M7. **Moon model.** Point-mass gravity on a sphere of radius 1,737,400 m,
+    the same as `descent/`. No mascons: the historical lunar orbits decayed
+    and drifted under mascons (which is why LOI-2 targeted a non-circular
+    orbit), and this model will not reproduce that drift. Orientation: IAU
+    WGCCRE 2009 (constants from model knowledge, verified to 0.003° against
+    Horizons sub-Earth points).
+M8. **Hand-off frame is ECI** for every vehicle; phases convert internally
+    (MCI for lunar orbit, L for descent, LVLH for rendezvous). The descent
+    simulator models the Moon's rotation as a constant rate about the body
+    pole, while MCMF here uses the IAU model; at mission epochs the IAU
+    rate differs from 2.6617e-6 rad/s by less than 1e-4 (relative) and its
+    axis is tilted 0.032° from the body pole (measured). Phase 3 reports the
+    effect as part of the descent hand-off error.
+M9. **Reference states built from NASA tables** (`mission/reference.py`).
+    SP-4029 does not define its altitude reference or whether flight angles
+    are measured from the geocentric radius or the geodetic normal. The
+    project takes altitude above WGS-84 along the geodetic normal and angles
+    from the geocentric radius; the parking-orbit insertion row then
+    reproduces the printed orbit to 0.07 n mi, 0.0001° inclination and
+    0.005 min period. The entry-interface latitude in 70-FM-30 is taken as
+    geodetic (not stated).
+M10. **Module masses** are derived from SP-4029 weights by the rules in
+    `reference.module_masses()` (dry = everything except main-propulsion
+    propellant; CM mass constant; RCS and consumables lumped into dry). The
+    split reproduces the printed LM and CSM launch weights and the LM
+    landing / CSM separation weights exactly by construction, but the
+    dry/propellant split of each stage is an approximation.
+M11. **Constructed reference states.** `touchdown_state()` places the CSM
+    on a circular orbit directly over the landing site at touchdown (not
+    historical); `tei_cutoff_state()` is the historical entry state coasted
+    backwards without the 4.8 ft/s midcourse correction. Both exist only so
+    phases 2A/2B/2C can be developed in parallel; Phase 3 replaces them
+    with the chained mission.
+M12. **No Monte Carlo or dispersion runs** for the full mission (Brad,
+    2026-12-17). The descent Monte Carlo from the earlier study stays as it
+    is.

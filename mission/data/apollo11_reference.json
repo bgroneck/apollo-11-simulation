@@ -1,0 +1,97 @@
+{
+  "_note": "Historical Apollo 11 reference values. Raw values are kept in the units of the source (ft, ft/s, n mi, lb, deg). mission/reference.py converts to SI. Every entry names its source id (see 'sources'). Nothing here was tuned. 'geocentric' latitudes are as printed in NASA SP-4029 ascent table (geocentric, checked: the pad's printed 28.4470 deg geocentric equals 28.6085 deg geodetic on WGS-84).",
+  "schema_version": "1.0",
+  "sources": {
+    "SP4029": {"title": "R. W. Orloff, Apollo by the Numbers: A Statistical Reference, NASA SP-2000-4029 (web edition), Apollo 11 tables (Summary, Ascent Phase, Earth Orbit Phase, Translunar Phase, Lunar Orbit Phase, Transearth Phase, Timeline, Selected Mission Weights, Ground Ignition Weights)", "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm"},
+    "70FM30": {"title": "R. Manders, Apollo 11 Entry Postflight Analysis, MSC Internal Note 70-FM-30, 20 Feb 1970", "url": "https://www.nasa.gov/wp-content/uploads/static/history/afj/ap11fj/pdf/19740072963_as11-entry-analysis-19700220.pdf"},
+    "ALSJ_LANDING": {"title": "E. M. Jones (ed.), Apollo 11 Lunar Surface Journal, 'The First Lunar Landing' (corrected transcript and commentary)", "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html"},
+    "MSC00171": {"title": "Apollo 11 Mission Report, MSC-00171, NASA Manned Spacecraft Center, Nov 1969", "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11mr_NoMissingPages_19700008096.pdf"},
+    "HORIZONS": {"title": "JPL Horizons system, DE441, geocentric Moon and Sun vectors (ICRF) and Moon observer sub-Earth points (MOON_ME), queried 2026-12-17", "url": "https://ssd.jpl.nasa.gov/api/horizons.api"}
+  },
+  "epoch": {"range_zero_utc": "1969-07-16T13:32:00Z", "source": "SP4029"},
+  "sites": {
+    "launch_pad": {"name": "LC-39A", "lat_geocentric_deg": 28.4470, "lon_deg": -80.6041, "alt_nmi": 0.032, "source": "SP4029 Ascent Phase, Liftoff row"},
+    "launch_azimuth": {"pad_azimuth_deg": 90.0, "flight_azimuth_deg": 72.058, "source": "SP4029 Summary"},
+    "landing_site": {"name": "Tranquility Base", "lat_deg": 0.67408, "lon_deg": 23.47297, "source": "SP4029 Summary"},
+    "landing_site_mission_report": {"lat_dms": "0 41 15 N", "lon_dms": "23 26 00 E", "note": "Lunar Map ORB-II-6(100) coordinates", "source": "MSC00171 sections 1-3 (via text extraction)"},
+    "splashdown_target": {"lat_deg": 13.32, "lon_deg": -169.17, "source": "70FM30 section 6.1"},
+    "splashdown_actual": {"lat_deg": 13.30, "lon_deg": -169.15, "miss_nmi": 1.7, "note": "onboard computer solution", "source": "SP4029 Summary; 70FM30 summary"}
+  },
+  "states": {
+    "liftoff": {"get": "000:00:00.63", "alt_nmi": 0.032, "v_space_fps": 1340.7, "fpa_deg": 0.06, "heading_deg": 90.00, "lat_geocentric_deg": 28.4470, "lon_deg": -80.6041, "source": "SP4029 Ascent Phase"},
+    "s_ic_oeco": {"get": "000:02:41.63", "alt_nmi": 35.701, "range_nmi": 50.529, "v_earth_fps": 7851.9, "v_space_fps": 9068.6, "fpa_deg": 19.114, "heading_deg": 75.439, "lat_geocentric_deg": 28.7007, "lon_deg": -79.6908, "source": "SP4029 Ascent Phase"},
+    "s_ii_oeco": {"get": "000:09:08.22", "alt_nmi": 101.142, "range_nmi": 873.886, "v_earth_fps": 21368.2, "v_space_fps": 22690.8, "fpa_deg": 0.619, "heading_deg": 82.396, "lat_geocentric_deg": 31.7089, "lon_deg": -64.1983, "source": "SP4029 Ascent Phase"},
+    "s_ivb_first_cutoff": {"get": "000:11:39.33", "alt_nmi": 103.202, "range_nmi": 1421.959, "v_earth_fps": 24237.6, "v_space_fps": 25561.6, "fpa_deg": 0.011, "heading_deg": 88.414, "lat_geocentric_deg": 32.4865, "lon_deg": -53.4588, "source": "SP4029 Ascent Phase"},
+    "earth_orbit_insertion": {"get": "000:11:49.33", "alt_nmi": 103.176, "range_nmi": 1460.697, "v_earth_fps": 24243.9, "v_space_fps": 25567.9, "fpa_deg": 0.012, "heading_deg": 88.848, "lat_geocentric_deg": 32.5027, "lon_deg": -52.6491, "apogee_nmi": 100.4, "perigee_nmi": 98.9, "period_min": 88.18, "inclination_deg": 32.521, "source": "SP4029 Ascent Phase and Earth Orbit Phase"},
+    "translunar_injection": {"get": "002:50:13.03", "alt_nmi": 180.581, "v_space_fps": 35545.6, "fpa_deg": 7.367, "heading_deg": 60.073, "inclination_deg_at_cutoff": 31.386, "source": "SP4029 Translunar Phase; inclination from Earth Orbit Phase (S-IVB 2nd burn cutoff)"},
+    "loi1_cutoff": {"get": "075:55:47.90", "alt_nmi": 60.1, "v_space_fps": 5479.0, "apolune_nmi": 169.7, "perilune_nmi": 60.0, "source": "SP4029 Lunar Orbit Phase"},
+    "loi2_cutoff": {"get": "080:11:53.63", "alt_nmi": 61.6, "v_space_fps": 5338.3, "apolune_nmi": 66.1, "perilune_nmi": 54.5, "source": "SP4029 Lunar Orbit Phase"},
+    "csm_lm_separation_cutoff": {"get": "100:40:01.9", "alt_nmi": 62.5, "v_space_fps": 5332.2, "apolune_nmi": 63.7, "perilune_nmi": 56.0, "source": "SP4029 Lunar Orbit Phase"},
+    "doi_cutoff": {"get": "101:36:44.0", "alt_nmi": 57.8, "v_space_fps": 5284.9, "apolune_nmi": 64.3, "perilune_nmi": 55.6, "note": "as printed; the targeted DOI orbit was about 60 x 8.2 n mi (MSC00171 section 5.1); the printed orbit appears to be the CSM's or pre-burn values and is kept as printed", "source": "SP4029 Lunar Orbit Phase"},
+    "pdi": {"get": "102:33:05.01", "alt_nmi": 6.4, "v_space_fps": 5564.9, "apolune_nmi": 58.5, "perilune_nmi": 7.8, "source": "SP4029 Lunar Orbit Phase"},
+    "lm_orbit_insertion": {"get": "124:29:15.67", "alt_nmi": 10.0, "v_space_fps": 5537.9, "apolune_nmi": 48.0, "perilune_nmi": 9.4, "source": "SP4029 Lunar Orbit Phase"},
+    "csm_lm_docked": {"get": "128:03:00.0", "alt_nmi": 60.6, "v_space_fps": 5341.5, "source": "SP4029 Lunar Orbit Phase"},
+    "tei_ignition": {"get": "135:23:42.28", "alt_nmi": 52.4, "v_space_fps": 5376.0, "fpa_deg": -0.03, "heading_deg": -62.77, "source": "SP4029 Transearth Phase"},
+    "tei_cutoff": {"get": "135:26:13.69", "alt_nmi": 58.1, "v_space_fps": 8589.0, "fpa_deg": 5.13, "heading_deg": -62.60, "source": "SP4029 Transearth Phase"},
+    "cm_sm_separation": {"get": "194:49:12.7", "alt_nmi": 1778.3, "v_space_fps": 29615.5, "fpa_deg": -35.26, "heading_deg": 69.27, "source": "SP4029 Transearth Phase"},
+    "entry_interface": {"get": "195:03:05.66", "alt_ft": 400000.72, "v_inertial_fps": 36194.368, "fpa_inertial_deg": -6.48, "azimuth_inertial_deg": 50.1761, "lat_deg": -3.1933, "lon_deg": 171.9603, "note": "best-estimate trajectory (BET); the analysis' adjusted estimate is FPA -6.5230 deg, longitude 171.1960 E. Latitude type (geodetic or geocentric) not stated in the extracted text.", "source": "70FM30 section 3"},
+    "entry_summary": {"max_g": 6.73, "range_relative_nmi": 1497, "range_inertial_nmi": 1585, "source": "70FM30 sections 4.1 and 5.1.1"}
+  },
+  "maneuvers": {
+    "s_ivb_first_burn": {"ignition": "000:09:12.20", "cutoff": "000:11:39.33", "duration_s": 147.13, "source": "SP4029 Ascent Phase and Timeline"},
+    "tli": {"ignition": "002:44:16.20", "cutoff": "002:50:03.03", "duration_s": 346.83, "dv_fps": 10008.1, "source": "SP4029 Earth Orbit Phase"},
+    "evasive_maneuver": {"ignition": "004:40:01.72", "duration_s": 2.93, "dv_fps": 19.7, "source": "SP4029 Translunar Phase"},
+    "mcc1": {"ignition": "026:44:58.64", "duration_s": 3.13, "dv_fps": 20.9, "source": "SP4029 Translunar Phase"},
+    "loi1": {"ignition": "075:49:50.37", "duration_s": 357.53, "dv_fps": 2917.5, "source": "SP4029 Lunar Orbit Phase"},
+    "loi2": {"ignition": "080:11:36.75", "duration_s": 16.88, "dv_fps": 158.8, "source": "SP4029 Lunar Orbit Phase"},
+    "csm_lm_separation": {"ignition": "100:39:52.9", "duration_s": 9.0, "dv_fps": 2.7, "source": "SP4029 Lunar Orbit Phase"},
+    "doi": {"ignition": "101:36:14.0", "duration_s": 30.0, "dv_fps": 76.4, "source": "SP4029 Lunar Orbit Phase"},
+    "powered_descent": {"ignition": "102:33:05.01", "cutoff": "102:45:41.40", "duration_s": 756.39, "source": "SP4029 Lunar Orbit Phase"},
+    "lm_ascent": {"ignition": "124:22:00.79", "cutoff": "124:29:15.67", "duration_s": 434.88, "dv_fps": 6070.1, "source": "SP4029 Lunar Orbit Phase"},
+    "csi": {"ignition": "125:19:35.0", "duration_s": 47.0, "dv_fps": 51.5, "source": "SP4029 Lunar Orbit Phase"},
+    "cdh": {"ignition": "126:17:49.6", "duration_s": 17.8, "dv_fps": 19.9, "source": "SP4029 Lunar Orbit Phase"},
+    "tpi": {"ignition": "127:03:51.8", "duration_s": 22.7, "dv_fps": 25.3, "source": "SP4029 Lunar Orbit Phase"},
+    "lm_mcc1": {"ignition": "127:18:30.8", "dv_fps": 1.0, "source": "SP4029 Lunar Orbit Phase"},
+    "lm_mcc2": {"ignition": "127:33:30.8", "dv_fps": 1.5, "source": "SP4029 Lunar Orbit Phase"},
+    "tpf": {"ignition": "127:46:09.8", "duration_s": 28.4, "dv_fps": 31.4, "note": "terminal phase finalize (braking); printed GET is after 'begin braking' 127:36:57.3, kept as printed", "source": "SP4029 Lunar Orbit Phase"},
+    "csm_final_separation": {"ignition": "130:30:01.0", "duration_s": 7.2, "dv_fps": 2.2, "source": "SP4029 Lunar Orbit Phase"},
+    "tei": {"ignition": "135:23:42.28", "cutoff": "135:26:13.69", "duration_s": 151.41, "dv_fps": 3279.0, "source": "SP4029 Transearth Phase"},
+    "mcc5": {"ignition": "150:29:57.4", "duration_s": 10.0, "dv_fps": 4.8, "source": "SP4029 Transearth Phase"}
+  },
+  "masses_lb": {
+    "_note": "SP4029 'Selected Mission Weights' (compiled from mission reports) and 'Ground Ignition Weights' (at S-IC ignition, -6.4 s). Whether event weights include RCS propellant is not stated.",
+    "ground_ignition": {"s_ic_total": 5023648, "s_ic_dry": 287531, "s_ic_oxidizer": 3305786, "s_ic_fuel": 1424889, "s_ic_other": 5442, "s_ic_s_ii_interstage": 11477, "s_ii_total": 1058140, "s_ii_dry": 79714, "s_ii_oxidizer": 819050, "s_ii_fuel": 158116, "s_ii_other": 1260, "s_ii_s_ivb_interstage": 8076, "s_ivb_total": 262613, "s_ivb_dry": 24852, "s_ivb_oxidizer": 192497, "s_ivb_fuel": 43608, "s_ivb_other": 1656, "instrument_unit": 4275, "spacecraft_total": 109646, "csm": 63507, "les": 8910, "sla": 3951, "lm": 33278, "vehicle_total": 6477875, "source": "SP4029 Ground Ignition Weights"},
+    "events": {
+      "csm_lm_eoi": 100756.4, "csm_lm_separation_from_sivb": 96566.6, "csm_lm_docking": 96767.5, "csm_at_docking": 63473.0, "lm_at_docking": 33294.5,
+      "csm_lm_mcc1_ignition": 96418.2, "csm_lm_mcc1_cutoff": 96204.2, "csm_lm_loi_ignition": 96061.6, "csm_lm_loi_cutoff": 72037.6,
+      "csm_lm_loi2_ignition": 72019.9, "csm_lm_loi2_cutoff": 70905.9, "csm_lm_undocking": 70760.3, "csm_after_undocking": 37076.8, "lm_after_undocking": 33683.5,
+      "lm_doi_ignition": 33669.6, "lm_doi_cutoff": 33401.6, "lm_landing": 16153.2,
+      "lm_as_liftoff": 10776.6, "lm_as_orbit_insertion": 5928.6, "lm_as_csi": 5881.5, "lm_as_docking": 5738.0,
+      "csm_at_docking_rendezvous": 36847.4, "csm_lm_as_docked": 42585.4, "csm_after_lm_jettison": 37100.5, "lm_as_after_jettison": 5462.5,
+      "csm_tei_ignition": 36965.7, "csm_tei_cutoff": 26792.7, "csm_pre_entry_separation": 26656.5, "sm_after_separation": 14549.1, "cm_after_separation": 12107.4,
+      "cm_entry": 12095.5, "cm_drogue": 11603.7, "cm_main_chute": 11318.9, "cm_landing": 10873.0,
+      "source": "SP4029 Selected Mission Weights"
+    }
+  },
+  "landing": {"fuel_remaining_lb_postflight": 770, "fuel_unusable_lb": 100, "note": "post-flight analysis as summarised in the ALSJ commentary; about 45 s of fuel at touchdown per SP4029 footnote", "source": "ALSJ_LANDING; SP4029 Summary"},
+  "horizons_check": {
+    "_note": "Geocentric DE441 vectors, ICRF, TDB, km and km/s, as printed by JPL Horizons; used only in tests.",
+    "moon": [
+      {"jd_tdb": 2440418.5, "r_km": [-2.548669837324390E+05, 2.778113466220407E+05, 1.476104015652467E+05], "v_kmps": [-7.460216223170190E-01, -5.474460053142669E-01, -3.059240462438481E-01]},
+      {"jd_tdb": 2440420.5, "r_km": [-3.569582748683357E+05, 1.614099908672872E+05, 8.319121056428293E+04]},
+      {"jd_tdb": 2440422.5, "r_km": [-3.929738081447611E+05, 1.601670713558433E+04, 3.764701740192070E+03], "v_kmps": [9.289950864524240E-03, -8.763837484608827E-01, -4.761156952075207E-01]},
+      {"jd_tdb": 2440424.5, "r_km": [-3.521590572079995E+05, -1.316753015652512E+05, -7.599924133746665E+04]},
+      {"jd_tdb": 2440426.5, "r_km": [-2.372816777476101E+05, -2.510538593133338E+05, -1.394534707847071E+05], "v_kmps": [8.497824782215669E-01, -5.494996661119956E-01, -2.879981725668277E-01]}
+    ],
+    "sun": [
+      {"jd_tdb": 2440418.5, "r_km": [-6.115735489252427E+07, 1.277231764158991E+08, 5.538499735537673E+07]},
+      {"jd_tdb": 2440422.5, "r_km": [-7.027201493715273E+07, 1.236708495899942E+08, 5.362735445506883E+07]},
+      {"jd_tdb": 2440426.5, "r_km": [-7.906612749904048E+07, 1.190605867160520E+08, 5.162780930797131E+07]}
+    ],
+    "moon_sub_earth_point": [
+      {"utc": "1969-07-16T00:00:00Z", "lon_deg": 357.612343, "lat_deg": -4.665502},
+      {"utc": "1969-07-20T00:00:00Z", "lon_deg": 353.352836, "lat_deg": 0.475143},
+      {"utc": "1969-07-24T00:00:00Z", "lon_deg": 353.242364, "lat_deg": 5.569223}
+    ]
+  }
+}
