@@ -63,6 +63,29 @@ Historical reference data with sources: `mission/data/apollo11_reference.json`
 (trajectory rows, maneuvers, masses, sites) and
 `mission/data/apollo11_events.json` (event timeline).
 
+### Mission 2A: launch to PDI, and the transearth coast
+
+Phases `launch_ascent`, `earth_parking_orbit`, `tli`, `translunar_coast`,
+`lunar_orbit_insertion`, `lunar_orbit_predescent` (pad to powered-descent
+initiation) and `transearth_coast` (TEI cutoff to entry interface), in
+`mission/phases/`. Derivations with sources per equation and results
+against history: `docs/derivation_2A_ascent.md`,
+`docs/derivation_2A_translunar.md`; assumptions A1-A10 in
+`docs/ASSUMPTIONS.md`; sources in `docs/SOURCES.md` ("Mission 2A").
+
+```bash
+python3 scripts/run_mission_2a.py        # pad -> PDI, plus transearth coast from the reference TEI state (about 2 min)
+                                         # -> results/mission_2a.json.gz, mission_2a_tec.json.gz, mission_2a_metrics.json
+python3 -m pytest -q tests/test_mission_2a_*.py                  # 2A tests (about 25 s)
+MISSION_SLOW=1 python3 -m pytest -q tests/test_mission_2a_phases.py   # adds the full pad-to-PDI chain (about 100 s more)
+```
+
+Limitations: simplified (not flight-software) Saturn and spacecraft
+guidance; propulsion calibrated to historical cutoff times; perfect
+navigation; point-mass Moon (no mascons); several times and directions
+UNVERIFIED (listed in `docs/SOURCES.md`). The transearth coast is
+exercised from a constructed TEI state until phases 2B and 3 chain it.
+
 ## Layout
 
 - `descent/dynamics.py`: equations of motion, RK4 step

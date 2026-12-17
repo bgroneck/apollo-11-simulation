@@ -129,3 +129,53 @@ nothing from them is used yet.
 | Lunar-orbit rendezvous | *Mission F and G Lunar Orbit, vol. 1: Techniques* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19750065857_mission-f+g-lunar-orbit-vol1-techniques-19690507.pdf)); rendezvous technical notes on NTRS ([19700026435](https://ntrs.nasa.gov/api/citations/19700026435/downloads/19700026435.pdf), [19670024127](https://ntrs.nasa.gov/api/citations/19670024127/downloads/19670024127.pdf)) |
 | Entry guidance | *Mission F Entry Summary* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19700024868_mission-f-entry-summary-19690317.pdf)); entry guidance reports on NTRS ([19680010516](https://ntrs.nasa.gov/api/citations/19680010516/downloads/19680010516.pdf), [19700025343](https://ntrs.nasa.gov/api/citations/19700025343/downloads/19700025343.pdf)); CMC GSOP Colossus 2 section 5.4 ([R-577](https://www.ibiblio.org/apollo/Documents/R-577-Colossus2-Martin-5.4.pdf)) |
 | Flight journals | *Apollo 11 Flight Journal* ([index](https://www.nasa.gov/history/afj/ap11fj/index.html)), *Apollo 11 Lunar Surface Journal* |
+
+## Mission 2A (launch through LOI and PDI, transearth coast)
+
+Derivations: `docs/derivation_2A_ascent.md`, `docs/derivation_2A_translunar.md`.
+
+### Sources read
+
+| Id | Document | Used for |
+|---|---|---|
+| AS506EVAL | *Saturn V Launch Vehicle Flight Evaluation Report AS-506 Apollo 11 Mission*, MPR-SAT-FE-69-9 ([pdf](https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf)), read through web-fetch text extraction on 2026-12-17; Table 2-2 and the S-IVB section were not readable in the extraction | S-IC CECO/OECO times, hold-down propellant, residuals, predicted F-1 thrust and sea-level Isp (Table 5-1), S-II ESC/CECO/OECO and residual, S-IVB first-burn duration, vehicle mass at insertion, TLI C3 / eccentricity / inclination (Table 4-2) |
+| SP4029 | as in the framework table above | stage weights, cutoff and event GETs, maneuver Δv and durations, insertion, LOI, DOI, PDI rows |
+
+### Values and models
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| S-IC CECO / OECO | 135.20 s / 161.63 s | AS506EVAL §5.1 | `saturn_v.py` |
+| S-IC hold-down propellant | 39,374 kg | AS506EVAL §5.2 | `saturn_v.py`, `launch.py` |
+| S-IC residuals at OECO | 18,041 kg LOX + 13,954 kg fuel | AS506EVAL §5.5 | `saturn_v.py` |
+| F-1 sea-level Isp | 264.9 s (predicted, engine 1) | AS506EVAL Table 5-1 | `saturn_v.py` |
+| F-1 predicted sea-level thrust | 6,727 kN (check only) | AS506EVAL Table 5-1 | test |
+| S-II ESC / CECO / OECO | 163.04 / 460.62 / 548.22 s | AS506EVAL §6.1 | `saturn_v.py` |
+| S-II residual at OECO | 3,388 kg | AS506EVAL §6.1 | `saturn_v.py` |
+| S-IVB first-burn duration | 147.1 s | AS506EVAL §1 | S-IVB mass-flow calibration |
+| Vehicle mass at orbit insertion | 135,669 kg | AS506EVAL "Mission Plan" | S-IVB mass-flow calibration, comparison |
+| TLI C3, eccentricity, inclination | -1,487,528 m²/s², 0.975371, 31.386° | AS506EVAL Table 4-2 (the extraction labelled the C3/eccentricity row oddly; values are consistent with a lunar transfer) | comparison only |
+| Stage mass-flow calibration | `mdot = usable propellant / engine-seconds to the historical cutoffs` | this project (derivation_2A_ascent §2) | `saturn_v.calibrated_engines` |
+| F-1 vacuum Isp | 304 s | [UNVERIFIED: from model knowledge] | `saturn_v.py` |
+| J-2 vacuum Isp | 421 s | [UNVERIFIED: from model knowledge] | `saturn_v.py` |
+| S-II interstage / LES jettison GET | 192.3 s / 197.9 s | [UNVERIFIED: from model knowledge] | `saturn_v.py` |
+| Saturn V diameter (drag area) | 10.06 m | [UNVERIFIED: from model knowledge] | `saturn_v.py` |
+| Drag coefficient vs Mach | generic table, 0.22-0.50 | [UNVERIFIED: from model knowledge; not Saturn V data] | `saturn_v.py` |
+| US Standard Atmosphere 1976 layers | base heights, temperatures, lapse rates, pressures | [UNVERIFIED: from model knowledge]; checked at sea level and 11 km (test) | `saturn_v.atmosphere` |
+| Vertical rise end / pitch-over duration | 12 s / 10 s | [UNVERIFIED] / modelling choice | `launch.py` |
+| Linear-tangent steering as the IGM's form | `u ∝ x̂ + (A + Bτ) ŷ + (C + Dτ) ẑ` | [UNVERIFIED: from model knowledge]; coefficients solved numerically (simplified) | `saturn_v.LinearTangent`, `launch.IGMSteering` |
+| IGM re-solve period / terminal freeze | 10 s / 40 s | modelling choices | `launch.py` |
+| SPS Isp and thrust | 315.1 s, 94.2 kN, derived from SP4029 LOI-1 Δv, masses, duration | SP4029 (derivation) | `spacecraft.sps_engine` |
+| SM RCS thrust and Isp | 4 × 445 N, 290 s | [UNVERIFIED: from model knowledge] | `spacecraft.rcs_engine` |
+| LM DPS thrust and Isp | 45,040 N, 311 s | descent scenario (UNVERIFIED there) | `spacecraft.dps_engine` |
+| DOI throttle profile | 10 % for 15 s, then 40 % | [UNVERIFIED: from model knowledge] | `predescent.py` |
+| LM extraction GET | 004:17:03 | [UNVERIFIED: from model knowledge] | `coast.py` |
+| Evasive maneuver direction | radially outward (Earth LVLH) | [UNVERIFIED: modelling choice; magnitude from SP4029] | `coast.py`, `tli.py` |
+| CSM separation direction | radially downward | [UNVERIFIED: from model knowledge] | `predescent.py` |
+| Translunar MCC slots 1, 3, 4 | TLI + 9 h, LOI − 22 h, LOI − 5 h | [UNVERIFIED: from model knowledge] | `coast.tlc_slots` |
+| Transearth MCC slots 6, 7 | EI − 15 h, EI − 3 h | [UNVERIFIED: from model knowledge] | `coast.tec_slots` |
+| Corrections below 3 m/s flown on RCS | rule | modelling choice | `coast.py` |
+| Spacecraft attitude update during burns | 2 s | [UNVERIFIED: Apollo servicer cycle from model knowledge] | `coast.py` |
+| LOI-1 perilune drop | 11.1 km added to the arrival perilune target | measured in this project's chain (calibration) | `spacecraft.LOI1_PERILUNE_DROP_M` |
+| Entry-interface targets | γ −6.48°, 3.1933° S, 171.9603° E | 70FM30 §3 (BET) | `coast.entry_targets` |
+| PDI conditions | 15,240 m, 480 km uprange | descent scenario (UNVERIFIED there) | `predescent.py` |

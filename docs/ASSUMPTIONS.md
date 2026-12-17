@@ -245,3 +245,40 @@ M11. **Constructed reference states.** `touchdown_state()` places the CSM
 M12. **No Monte Carlo or dispersion runs** for the full mission (Brad,
     2026-12-17). The descent Monte Carlo from the earlier study stays as it
     is.
+
+## Mission 2A (`mission/phases/`: launch through PDI, transearth coast)
+
+Details and equations: `docs/derivation_2A_ascent.md`, `docs/derivation_2A_translunar.md`.
+
+A1. **Saturn V propulsion is calibrated, not predicted.** S-IC and S-II mass
+    flows are set so the SP-4029 loaded propellant minus the AS-506
+    hold-down and residual masses is used up at the historical cutoff
+    times; the S-IVB mass flow from the AS-506 insertion mass and first-burn
+    duration. F-1 thrust varies with ambient pressure; J-2 thrust is constant.
+A2. **Simplified ascent guidance.** S-IC: vertical rise, one pitch kick
+    (angle solved to match the SP-4029 OECO flight-path angle), then a
+    zero-angle-of-attack gravity turn. S-II/S-IVB: the IGM's linear-tangent
+    steering form, coefficients re-solved numerically every 10 s on a
+    J2-only predictor; not the IGM's closed-form equations.
+A3. **Drag** uses a generic Cd(Mach) table and US 1976 atmosphere; no wind.
+A4. **Spacecraft burns** hold an LVLH attitude and cut off on sensed Δv
+    (External ΔV style), instead of Apollo's cross-product steering.
+A5. **Targeting through the truth model.** Every maneuver is solved by
+    Newton shooting through the same n-body and finite-burn models the
+    simulation flies: perfect navigation, no state-vector errors.
+A6. **Lunar-arrival design targets** (perilune altitude and GET, landing
+    site in the orbit plane at touchdown) are this project's design built
+    from SP-4029 values; the arrival perilune is raised by a calibrated
+    11.1 km so LOI-1 can reach the SP-4029 60 n mi perilune.
+A7. **MCC execution follows the flight as flown** by default (translunar
+    MCC-2, transearth MCC-5); the other slots are computed and reported as
+    cancelled. `mode="threshold"` is available.
+A8. **PDI is placed at the descent scenario's start conditions**
+    (15,240 m altitude, 480 km uprange) so the existing descent simulation
+    can be used unchanged by phase 3; PDI time is a result.
+A9. **Not modelled:** S-IVB slingshot and LOX dump, transposition and
+    extraction relative motion, separation velocities, RCS attitude
+    control, consumables and RCS propellant use (lumped with SPS propellant),
+    lunar gravity anomalies (mascons).
+A10. **Lunar altitudes** are above R_MOON = 1,737.4 km; NASA tables use the
+    landing-site radius, which differs by about 2 km.
