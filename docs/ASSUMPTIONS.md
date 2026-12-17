@@ -8,44 +8,55 @@ Values themselves are listed with their sources in `docs/SOURCES.md`.
 1. **3-DOF point mass.** Thrust vector is the control; no attitude dynamics,
    no thrust-direction rate limits. A thrust-direction response model may be
    added later; if so it must be used identically for every guidance law.
-2. **Uniform gravity in a flat, non-rotating landing-site frame.** Gravity is
-   the constant vector `(0, 0, -1.62) m/s^2`. This ignores Moon curvature and
-   the centrifugal term. At the placeholder PDI speed of 1690 m/s the
-   centripetal acceleration `v^2/R_moon` is about `1690^2 / 1.737e6 ≈ 1.64 m/s^2`,
-   comparable to gravity itself, so the flat model overstates the thrust needed
-   to hold altitude early in the braking phase. Absolute propellant numbers
-   from this model will therefore be higher than historical ones. Both
-   guidance laws see the same model, so paired comparisons remain meaningful
-   within it. A spherical-Moon check case is planned (optional) to bound this.
-   [Moon radius: UNVERIFIED, from model knowledge]
+2. **Spherical, rotating Moon.** Gravity is central inverse-square
+   (point-mass Moon; no mascons or higher harmonics). The simulation frame L
+   is fixed to the surface at the landing site, so the Coriolis and
+   centrifugal terms are included (`docs/CONVENTIONS.md`). At PDI speed the
+   centripetal acceleration `v^2/r ≈ 1690^2 / 1.753e6 ≈ 1.63 m/s^2` is about
+   equal to lunar gravity, so a flat uniform-gravity model would greatly
+   overstate the thrust needed to hold altitude early in braking; this is why
+   the flat model was dropped. The rotation terms are small (Coriolis
+   `2 ω v ≈ 0.009 m/s^2` at PDI speed; centrifugal `ω^2 R ≈ 1.2e-5 m/s^2`)
+   but cost nothing to include.
 3. **No terrain, no landing-site redesignation, no navigation errors** in the
    baseline. Guidance sees the true state.
 4. **Engine.** Single engine, thrust magnitude limited to
    `[min_throttle, 1] × max_thrust`. The engine is never shut down during the
-   descent (a zero command produces minimum thrust upward). Thrust and mass
-   flow respond instantly. Mass flow follows the actual thrust at constant Isp.
-5. **Forbidden throttle band.** Recorded in the vehicle but not enforced by
-   the simulator; it is reported as `forbidden_band_time_s`. Whether and how
-   each guidance law respects it is decided in Phase 2 and must be the same
-   rule for both laws.
+   descent (a zero command produces minimum thrust upward along +z). Thrust
+   and mass flow respond instantly. Mass flow follows the actual thrust at
+   constant Isp.
+5. **Forbidden throttle band (decision).** The simulator does not enforce it
+   and neither guidance law is required to avoid it; the time spent in it is
+   reported (`forbidden_band_time_s`) for every run. Reason: the band was an
+   operational restriction, not a physical limit, and it is non-convex, so
+   imposing it on the convex law would change the problem class. A law may
+   still model it as part of its own design (e.g. a reconstructed Apollo
+   throttle logic) if this is documented with the law.
 6. **Propellant exhaustion.** When mass reaches the dry mass, thrust and mass
    flow drop to zero. The cutoff is applied inside the RK4 right-hand side, so
-   the step in which it happens has a small integration error; this only
-   affects runs that run out of propellant.
-7. **Touchdown** is the first crossing of the plane `z = 0`; there is no
-   landing-gear or contact model.
+   the step in which it happens has a small integration error (about 0.1 kg
+   of overshoot was seen in one run); this only affects runs that run out of
+   propellant.
+7. **Touchdown** is the first time the altitude above the sphere reaches
+   zero; there is no landing-gear or contact model.
 
 ## Scenario
 
 8. **Nominal scenario `lm_pdi_nominal`** starts at a placeholder
-   powered-descent-initiation state (15,240 m altitude, 1690 m/s horizontal,
-   480 km uprange) and ends at rest on the target. All of these numbers are
-   UNVERIFIED placeholders until source documents are uploaded. The uprange
-   distance was not tuned for any guidance law.
-9. **Glide-slope angle 1°** is a placeholder so the metric is defined. The
-   straight line from the initial state to the target is about 1.8° above
-   horizontal. The value should be revisited when the convex guidance
-   constraint set is fixed in Phase 2B, and the same value used for both laws.
+   powered-descent-initiation state: 480 km uprange along the surface,
+   15,240 m altitude, 1690 m/s horizontal and 0 m/s vertical speed relative
+   to the surface, and ends at rest on the target. The site is on the
+   equator and the approach heads west (azimuth 270°). All of these numbers
+   are UNVERIFIED placeholders until source documents are available. None of
+   them was tuned for any guidance law.
+9. **Glide slope (decision).** A 5° straight cone about the site's vertical
+   in frame L, applied only within 10 km horizontal distance of the site
+   (`glide_slope_range_m`). It cannot apply over the whole descent: far
+   uprange the vehicle is below the site's tangent plane because of the
+   Moon's curvature. 10 km is roughly where an LM-style approach phase
+   begins [UNVERIFIED: from model knowledge], and 5° keeps the constraint
+   meaningful without being tight for a normal approach. Both guidance laws
+   must use the same angle and region.
 10. **Guidance period 2 s and RK4 step 0.1 s.** The 2 s period is chosen to
     match the Apollo guidance cycle as recalled from model knowledge
     [UNVERIFIED]. The RK4 step gives 20 steps per guidance cycle; the
@@ -54,20 +65,26 @@ Values themselves are listed with their sources in `docs/SOURCES.md`.
 
 ## Baseline guidance (`descent/guidance/baseline.py`)
 
-11. The baseline is a simple constant-deceleration velocity field with a
-    first-order velocity loop and vertical-priority thrust limiting. It is not
-    an Apollo law or an optimal law; it is there to exercise the pipeline and
-    as a reference point.
+11. The baseline is a simple constant-deceleration velocity field (in
+    surface-distance / height coordinates) with a first-order velocity loop
+    and vertical-priority thrust limiting. It uses the same gravity model as
+    the simulator. It is not an Apollo law or an optimal law; it is there to
+    exercise the pipeline and as a reference point. It does not try to meet
+    the glide-slope cone and violates it on the nominal scenario.
 12. **Tuning.** `a_ref = 2.0 m/s^2` was set below the initial thrust-to-mass
-    ratio (about 2.98 m/s^2) so the reference is achievable after gravity
-    compensation. `tau_v` and `v_floor` were chosen by a 3 × 3 grid on the
-    nominal scenario (`tau_v ∈ {3, 5, 10} s`, `v_floor ∈ {0.5, 1, 2} m/s`),
-    keeping the pair with the smallest touchdown speeds that did not exhaust
-    propellant (`tau_v = 5 s`, `v_floor = 0.5 m/s`). With `tau_v = 10 s,
-    v_floor = 0.5 m/s` the vehicle exhausted its propellant while descending
-    slowly; larger `v_floor` gives earlier touchdown with larger horizontal
-    speed.
-13. **Vertical priority.** An earlier version without it, which let the
-    vehicle model clip the total thrust, hit the ground 150 to 240 km uprange
-    for `a_ref` from 2.0 to 2.7 m/s^2: the clipped thrust traded vertical
-    support for braking. Keeping the vertical component first fixed this.
+    ratio (about 2.98 m/s^2). `tau_v` and `v_floor` were chosen by a 3 × 3
+    grid on the nominal spherical-Moon scenario (`tau_v ∈ {3, 5, 10} s`,
+    `v_floor ∈ {0.5, 1, 2} m/s`), keeping the pair with the smallest
+    touchdown speeds that did not exhaust propellant: `tau_v = 10 s`,
+    `v_floor = 0.5 m/s` (tied with 1.0 m/s; the smaller was taken).
+13. **Design fixes found while testing**, kept because they remove failure
+    modes rather than improve a metric:
+    - Vertical priority: without it, the clipped thrust traded vertical
+      support for braking and the vehicle hit the ground 150 to 240 km
+      uprange (flat-Moon runs, `a_ref` 2.0 to 2.7 m/s^2).
+    - Curvilinear reference: on the sphere the straight chord from PDI to the
+      site passes below the surface, so the reference uses surface distance
+      and height instead of the Cartesian line of sight.
+    - Scaled feedforward: with an unscaled feedforward the vehicle hovered at
+      about 6 m, where the feedforward and the velocity loop cancel, until
+      its propellant ran out.

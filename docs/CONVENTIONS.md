@@ -14,13 +14,34 @@ radians. Isp is in seconds and converted with standard gravity
 ## Frame L (landing-site-fixed)
 
 - Origin: the landing target on the surface.
-- `x`: downrange, horizontal, in the direction of the vehicle's initial
-  horizontal velocity (the vehicle starts at negative `x` and flies toward +x).
-- `y`: crossrange, horizontal, completing a right-handed set (`y = z × x`).
 - `z`: up, along the local vertical at the landing site.
-- The surface is the plane `z = ground_z_m` (0 in the nominal scenario).
-- Gravity (baseline model): constant vector `g = (0, 0, -g_moon)`.
-- The frame is treated as inertial (flat, non-rotating Moon; see ASSUMPTIONS.md).
+- `x`: downrange, horizontal at the site, along the approach direction
+  (azimuth `approach_azimuth_deg`, clockwise from north). The vehicle starts
+  uprange (negative `x`) and flies toward +x.
+- `y`: crossrange, completing a right-handed set (`y = z × x`).
+- The Moon is a sphere of radius `R` centred at `c = (0, 0, -R)`. Far from the
+  site the surface curves below the plane `z = 0`: at the nominal PDI point
+  (480 km uprange, 15.24 km altitude) `z` is about −51 km. Use the gravity
+  model's `altitude(r)` and `local_up(r)` for height and vertical, not `z`.
+- L is fixed to the surface, so it rotates with the Moon at the constant
+  angular velocity `ω` (expressed in L by `descent.gravity.moon_rotation_in_L`).
+  Velocities are relative to L (i.e. to the surface).
+
+## Gravity models (`descent/gravity.py`)
+
+Baseline: `SphericalMoonGravity`, central inverse-square gravity plus the
+rotating-frame terms:
+
+```
+a_grav(r, v) = -mu p / |p|^3 - 2 ω × v - ω × (ω × p),   p = r - c
+```
+
+Each model also provides `altitude(r)`, `local_up(r)` (unit radial vector),
+and `surface_distance(r1, r2)` (great-circle arc). `UniformGravity` (constant
+vector over the plane `z = surface_z`) is kept for analytic tests.
+`Scenario.gravity_mps2` is the model's acceleration at the site at rest, for
+guidance laws that use a constant-gravity internal model;
+`Scenario.gravity_model` is the model the simulator integrates.
 
 ## State and control
 
@@ -34,7 +55,7 @@ radians. Isp is in seconds and converted with standard gravity
 
 ```
 dr/dt = v
-dv/dt = T/m + g
+dv/dt = T/m + a_grav(r, v)
 dm/dt = -|T| / (Isp * g0)
 ```
 
@@ -54,9 +75,9 @@ thrust and no mass flow.
   (direction kept; a zero command becomes minimum thrust along +z), then
   multiplied by `thrust_scale`. The forbidden throttle band is not enforced by
   the simulator; metrics report time spent in it.
-- Touchdown: when a step would take `z` below the ground plane, the step is
+- Touchdown: when a step would take `altitude(r)` below zero, the step is
   shortened by bisection (bracket below 1e-9 s) so the final state lies on the
-  ground. Otherwise the run stops at `t_max_s`.
+  surface. Otherwise the run stops at `t_max_s`.
 
 ## Guidance interface
 
@@ -74,9 +95,9 @@ class Guidance:
 | `propellant_remaining_kg` | final mass minus dry mass | kg |
 | `terminal_position_error_m` | `‖r_f − r_target‖` | m |
 | `terminal_velocity_error_mps` | `‖v_f − v_target‖` | m/s |
-| `touchdown_vertical_speed_mps` | `−vz_f` (positive = descending) | m/s |
-| `touchdown_horizontal_speed_mps` | `‖(vx_f, vy_f)‖` | m/s |
-| `min_glide_slope_margin_m` | min over the trajectory of `(z − z_t) − tan(γ)·ρ`, with `ρ` the horizontal distance to the target and `γ` the scenario glide-slope angle; negative means outside the cone. It tends to `−tan(γ)·(horizontal miss)` at touchdown. | m |
+| `touchdown_vertical_speed_mps` | `−v_f · u_f`, `u_f` = local up at the final position (positive = descending) | m/s |
+| `touchdown_horizontal_speed_mps` | `‖v_f − (v_f · u_f) u_f‖` | m/s |
+| `min_glide_slope_margin_m` | min over samples with `ρ ≤ glide_slope_range_m` of `(z − z_t) − tan(γ)·ρ`, where `ρ = ‖(x − x_t, y − y_t)‖` in frame L and `γ` is the glide-slope angle; a straight cone about the site's vertical. Negative means outside the cone; NaN if no sample is in range. It tends to `−tan(γ)·(horizontal miss)` at touchdown. | m |
 | `thrust_above_max_count`, `thrust_below_min_count` | guidance updates whose commanded `|T|` is outside the bounds by more than a relative 1e-6 | count |
 | `thrust_worst_violation_N` | largest distance of a violating command outside the bounds | N |
 | `forbidden_band_time_s` | time with the throttle setting (limited command) strictly inside the forbidden band | s |

@@ -17,6 +17,7 @@ python3 scripts/run_baseline.py              # fly the baseline on lm_pdi_nomina
 ## Layout
 
 - `descent/dynamics.py`: equations of motion, RK4 step
+- `descent/gravity.py`: spherical rotating Moon (baseline) and uniform gravity (tests)
 - `descent/vehicle.py`: engine limits, Isp, dry mass
 - `descent/sim.py`: closed-loop simulator for any `command(t, state) -> thrust` guidance
 - `descent/metrics.py`: metric definitions
@@ -28,5 +29,5 @@ python3 scripts/run_baseline.py              # fly the baseline on lm_pdi_nomina
 ## Limitations (Phase 1)
 
 All vehicle and scenario numbers are UNVERIFIED placeholders (see
-`docs/SOURCES.md`). Gravity is uniform in a flat-Moon frame, which overstates
-propellant use in the high-speed braking phase (see `docs/ASSUMPTIONS.md`).
+`docs/SOURCES.md`). Gravity is a point-mass spherical Moon (no mascons or
+terrain). See `docs/ASSUMPTIONS.md` for the full list.

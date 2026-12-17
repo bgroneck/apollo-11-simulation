@@ -9,16 +9,20 @@ import numpy as np
 THRUST_BOUND_RTOL = 1e-6
 
 
-def glide_slope_margin_m(positions_m, r_target_m, glide_slope_deg):
+def glide_slope_margin_m(positions_m, r_target_m, glide_slope_deg, range_m=np.inf):
     """Height above the glide-slope cone, m (positive = inside the allowed region).
 
-    margin = (z - z_target) - tan(gamma) * horizontal distance to target,
-    where gamma is the minimum elevation angle of the vehicle as seen from
-    the target. positions_m: (N, 3). Returns (N,).
+    margin = (z - z_target) - tan(gamma) * rho, with rho the horizontal
+    (x-y) distance to the target in frame L and gamma the minimum elevation
+    angle of the vehicle as seen from the target. The cone is a straight cone
+    about the site's vertical in frame L. Points with rho > range_m are
+    outside the constrained region and get NaN.
+    positions_m: (N, 3). Returns (N,).
     """
     d = np.atleast_2d(positions_m) - r_target_m
-    horizontal = np.hypot(d[:, 0], d[:, 1])
-    return d[:, 2] - np.tan(np.radians(glide_slope_deg)) * horizontal
+    rho = np.hypot(d[:, 0], d[:, 1])
+    margin = d[:, 2] - np.tan(np.radians(glide_slope_deg)) * rho
+    return np.where(rho <= range_m, margin, np.nan)
 
 
 def thrust_bound_violations(thrust_commanded_N, vehicle):
@@ -40,8 +44,10 @@ def thrust_bound_violations(thrust_commanded_N, vehicle):
 def compute_metrics(result, scenario):
     """Metrics dict for a SimResult flown on a Scenario.
 
-    Touchdown speeds are evaluated at the final state; if the run ended at
-    t_max they describe the state at t_max (see the 'landed' flag).
+    Touchdown speeds are evaluated at the final state along and across the
+    local vertical; if the run ended at t_max they describe the state at
+    t_max (see the 'landed' flag). The glide-slope margin is the minimum over
+    samples within glide_slope_range_m of the target (NaN if none).
     """
     veh = scenario.vehicle
     final = result.states[-1]
@@ -55,7 +61,10 @@ def compute_metrics(result, scenario):
     throttle_setting = np.clip(cmd_mag / veh.max_thrust_N, veh.min_throttle, 1.0)
     band_time = float(np.sum(step_dt[veh.in_forbidden_band(throttle_setting)]))
 
-    gs = glide_slope_margin_m(result.states[:, 0:3], scenario.r_target_m, scenario.glide_slope_deg)
+    gs = glide_slope_margin_m(result.states[:, 0:3], scenario.r_target_m,
+                              scenario.glide_slope_deg, scenario.glide_slope_range_m)
+    up = scenario.gravity_model.local_up(r_f)
+    v_up = float(v_f @ up)
 
     return {
         "landed": result.termination == "touchdown",
@@ -64,9 +73,9 @@ def compute_metrics(result, scenario):
         "propellant_remaining_kg": float(m_f - veh.dry_mass_kg),
         "terminal_position_error_m": float(np.linalg.norm(r_f - scenario.r_target_m)),
         "terminal_velocity_error_mps": float(np.linalg.norm(v_f - scenario.v_target_mps)),
-        "touchdown_vertical_speed_mps": float(-v_f[2]),
-        "touchdown_horizontal_speed_mps": float(np.hypot(v_f[0], v_f[1])),
-        "min_glide_slope_margin_m": float(gs.min()),
+        "touchdown_vertical_speed_mps": -v_up,
+        "touchdown_horizontal_speed_mps": float(np.linalg.norm(v_f - v_up * up)),
+        "min_glide_slope_margin_m": float(np.nanmin(gs)) if np.any(np.isfinite(gs)) else float("nan"),
         "thrust_above_max_count": n_above,
         "thrust_below_min_count": n_below,
         "thrust_worst_violation_N": worst,

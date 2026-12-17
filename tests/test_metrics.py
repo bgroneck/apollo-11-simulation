@@ -16,6 +16,8 @@ def test_glide_slope_margin_hand_values():
     ])
     m = glide_slope_margin_m(pts, target, glide_slope_deg=45.0)
     np.testing.assert_allclose(m, [0.0, -1000.0, 50.0], atol=1e-9)
+    limited = glide_slope_margin_m(pts, target, glide_slope_deg=45.0, range_m=500.0)
+    assert np.isnan(limited[0]) and np.isnan(limited[1]) and limited[2] == pytest.approx(50.0)
 
 
 def test_thrust_bound_violation_counts():

@@ -1,8 +1,9 @@
 """3-DOF translational point-mass dynamics and a fixed-step RK4 integrator.
 
 Frame: landing-site-fixed frame L (see docs/CONVENTIONS.md): origin at the
-landing site on the surface, x downrange, y crossrange, z up. Gravity is a
-constant vector in L (uniform-gravity, flat-Moon model; docs/ASSUMPTIONS.md).
+landing site on the surface, x downrange, y crossrange, z up at the site.
+Non-thrust accelerations come from a gravity model (descent/gravity.py); the
+baseline is a spherical Moon with rotating-frame terms.
 
 State vector (shape (7,)):
     [x, y, z, vx, vy, vz, m]
@@ -32,24 +33,27 @@ def mass_flow_rate(thrust_magnitude_N, isp_s):
     return thrust_magnitude_N / (isp_s * G0_STANDARD)
 
 
-def derivatives(state, thrust_N, gravity_mps2, isp_s, dry_mass_kg=0.0):
+def derivatives(state, thrust_N, gravity, isp_s, dry_mass_kg=0.0):
     """Time derivative of the state.
 
     Inputs:
         state: (7,) [r (m), v (m/s), m (kg)], frame L.
         thrust_N: (3,) applied thrust vector in N, frame L.
-        gravity_mps2: (3,) gravity acceleration in m/s^2, frame L.
+        gravity: a gravity model with acceleration(r, v) (descent/gravity.py),
+            or a constant (3,) acceleration vector in m/s^2, frame L.
         isp_s: specific impulse in s.
         dry_mass_kg: mass at which usable propellant is exhausted; at or below
             it the engine produces no thrust and no mass flow.
     Output: (7,) [v (m/s), a (m/s^2), mdot (kg/s)].
     """
+    r = state[0:3]
     v = state[3:6]
     m = state[6]
+    g = gravity.acceleration(r, v) if hasattr(gravity, "acceleration") else gravity
     thrust = np.asarray(thrust_N, dtype=float)
     if m <= dry_mass_kg:
         thrust = np.zeros(3)
-    accel = thrust / m + gravity_mps2
+    accel = thrust / m + g
     mdot = -mass_flow_rate(np.linalg.norm(thrust), isp_s)
     return np.concatenate([v, accel, [mdot]])
 
