@@ -96,3 +96,14 @@ Historical reference data with sources: `mission/data/apollo11_reference.json`
   not avoid it.
 - Monte Carlo: 100 trials per method, dispersion sigmas are modelling choices.
   See `report/index.md` sections 6 and 7 and `docs/ASSUMPTIONS.md`.
+
+## Mission 2B: lunar surface stay, LM ascent, rendezvous, post-docking, TEI
+
+Phases in `mission/phases/` (`surface.py`, `lm_ascent.py`, `rendezvous.py`,
+`postdocking.py`, `tei.py`); derivation and results vs. history in
+`docs/derivation_2B_lm_ascent_rendezvous_tei.md`; assumptions MB1-MB14.
+
+```bash
+python3 -m pytest -q tests/test_mission_2b_tools.py   # unit tests (under 1 s)
+python3 -m pytest -q tests/test_mission_2b_chain.py   # the five phases chained from the reference touchdown state (about 60 s)
+```
