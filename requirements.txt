@@ -1,3 +1,7 @@
-# Phase 1 (shared core) needs only numpy; pytest runs the tests.
+# Shared core: numpy. Convex guidance (Phase 2B): cvxpy with the Clarabel solver
+# (scipy is a cvxpy dependency). pytest runs the tests.
 numpy>=1.24
+scipy>=1.10
+cvxpy>=1.5
+clarabel>=0.7
 pytest>=7

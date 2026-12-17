@@ -112,3 +112,33 @@ A4. **Terminal phase** is a simplified automatic vertical descent (1 m/s,
 A5. **Targets are designed once on the nominal scenario** and held fixed for
     dispersed runs. The engine starts at full thrust at PDI (no
     low-throttle ignition period). Lead time `L = 0`.
+
+## Convex guidance (`descent/guidance/convex.py`, Phase 2B)
+
+Items are labelled B1, B2, ... Details: `docs/convex_guidance.md`.
+
+B1. **Formulation from model knowledge.** Lossless-convexification minimum-fuel
+    SOCP after Açıkmeşe and Ploen (2007), Blackmore et al. (2010), Açıkmeşe
+    et al. (2013) [UNVERIFIED: from model knowledge; papers not uploaded].
+    Relaxation tightness is checked numerically, not assumed.
+B2. **Perfect knowledge.** The guidance sees the true state and uses the
+    simulator's gravity model (including rotating-frame terms), as the Apollo
+    law does (A2).
+B3. **Gravity and ground by successive approximation.** Inside the SOCP the
+    non-thrust acceleration is held constant on each interval at its value on
+    a reference trajectory, and the spherical ground is replaced by tangent
+    half-spaces below the reference nodes (convex_guidance.md section 4).
+B4. **Glide slope** (5°) is imposed at nodes whose reference lies within the
+    shared 10 km region; no glide-slope constraint outside it. **Pointing**
+    constraint is implemented but off by default.
+B5. **Same rate as Apollo**: re-solved every 2 s guidance period; the first
+    plan interval equals that hold. Final time is searched once, then tracked
+    with one pattern-search step per update.
+B6. **Terminal mode** for the last 2.5 s: deadbeat 1 m/s descent with zero
+    horizontal velocity (same rate as A4), because the minimum-fuel plan meets
+    the ground tangentially.
+B7. **Throttle band not enforced** (non-convex); reported by the shared metric.
+    Apollo avoids it by default (A3); Phase 3 must state which setting is
+    compared.
+B8. **Failures**: any non-`optimal` solver status is a failed solve and is
+    counted; the law falls back to the last feasible plan.

@@ -3,7 +3,7 @@ name = "descent"
 version = "0.1.0"
 description = "Lunar powered-descent guidance comparison: shared 3-DOF simulation core"
 requires-python = ">=3.10"
-dependencies = ["numpy"]
+dependencies = ["numpy", "scipy", "cvxpy>=1.5", "clarabel"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

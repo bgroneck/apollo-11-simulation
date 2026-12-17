@@ -41,3 +41,16 @@ section/equation number when it is).
 | Braking / approach phase-end lead | 60 s / 6 s before target time | Design choice | `ApolloDesign` |
 | Braking reference throttle at PDI / at high gate | 0.92 / 0.50 | Design choice (section 8) | `ApolloDesign` |
 | Terminal descent rate, time constant | 1.0 m/s, 4 s | Design choice | `ApolloGuidance` |
+
+### Convex guidance (Phase 2B)
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| Change of variables `u = T/m`, `sigma = Gamma/m`, `z = ln m`; relaxation `|u| <= sigma` | (C3), (C4) of `docs/convex_guidance.md` | Açıkmeşe and Ploen, JGCD 30(5), 2007 [UNVERIFIED: from model knowledge] | `convex_problem.py` |
+| Taylor approximations of thrust bounds about `z0(t) = ln(m0 - alpha rho2 t)` | (C8), (C9) | Açıkmeşe and Ploen 2007 [UNVERIFIED: from model knowledge]; conservativeness derived in convex_guidance.md section 3 | `convex_problem.py` |
+| Glide-slope cone; line search over final time | (C12); section 6 | Blackmore, Açıkmeşe, Scharf, JGCD 33(4), 2010 [UNVERIFIED: from model knowledge] | `convex_problem.py`, `convex.py` |
+| Losslessness of thrust-bound and pointing relaxations, (C13) | (C4), (C13) | Açıkmeşe, Carson, Blackmore, IEEE TCST 21(6), 2013 [UNVERIFIED: from model knowledge]; checked numerically in `tests/test_convex.py` | `convex_problem.py` |
+| 1-D minimum-fuel landing is min-then-max thrust | Pontryagin argument, convex_guidance.md section 7 | Standard result [UNVERIFIED: from model knowledge] | `tests/test_convex.py` |
+| Successive approximation of gravity and ground, hold-aware first interval, terminal mode | convex_guidance.md sections 4 to 6 | Design choices of this project (not from the papers) | `convex.py` |
+| Solver | Clarabel via cvxpy, tolerances 1e-8 | Design choice | `convex_problem.py` |
+| Terminal descent rate | 1.0 m/s | Design choice, equal to the Apollo law's terminal rate | `ConvexTuning` |
