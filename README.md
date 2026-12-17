@@ -19,7 +19,7 @@ is an UNVERIFIED placeholder (`docs/SOURCES.md`).
 ## Run everything from a clean checkout
 
 ```bash
-python3 -m pip install -r requirements.txt   # numpy, scipy, cvxpy, clarabel, matplotlib, pytest
+python3 -m pip install -r requirements.txt   # numpy, scipy, cvxpy, clarabel, matplotlib, pyerfa, pytest
 python3 -m pytest -q                         # all tests (about 35 s)
 python3 scripts/run_nominal.py               # nominal run of every method -> results/nominal.json (about 30 s)
 python3 scripts/run_monte_carlo.py --trials=100   # matched-seed Monte Carlo -> results/ (about 15 min, 4 workers)
@@ -42,6 +42,27 @@ python3 scripts/run_apollo.py [--no-band-avoid]
 python3 scripts/run_convex.py [--pointing-deg=VALUE]
 ```
 
+## Full mission framework (work in progress)
+
+`mission/` is the framework for a launch-to-splashdown simulation of an
+Apollo 11-style mission (mission Phase 1). It provides time scales and
+frames, an analytic Moon/Sun ephemeris for July 1969, restricted n-body and
+conic models, a fixed-step RK4 propagator, targeting, the phase interface
+and hand-off contract, the historical event timeline, and the versioned
+mission data file. The phases themselves (ascent through entry) are added
+by later work. Docs: `docs/MISSION_CONTRACT.md` (interface, owners,
+hand-off rules), `docs/MISSION_DATA_FORMAT.md`, `docs/CONVENTIONS.md`
+("Mission conventions"), `docs/ASSUMPTIONS.md` (M items),
+`docs/SOURCES.md` ("Full mission").
+
+```bash
+python3 -m pytest -q tests/test_mission_*.py   # mission framework tests only (about 5 s)
+```
+
+Historical reference data with sources: `mission/data/apollo11_reference.json`
+(trajectory rows, maneuvers, masses, sites) and
+`mission/data/apollo11_events.json` (event timeline).
+
 ## Layout
 
 - `descent/dynamics.py`: equations of motion, RK4 step
@@ -55,6 +76,7 @@ python3 scripts/run_convex.py [--pointing-deg=VALUE]
 - `descent/comparison.py`: method registry, margin metrics, one-run and one-trial runners
 - `descent/stats.py`, `descent/reporting.py`, `descent/figures.py`, `descent/interactive.py`: statistics, tables, figures, viewer
 - `scripts/`: run and report scripts (above)
+- `mission/`: full-mission framework (see above); `mission/phases/` holds phase implementations
 - `docs/`: `CONVENTIONS.md` (frames, units, metric definitions), `ASSUMPTIONS.md`,
   `SOURCES.md` (all UNVERIFIED values), `apollo_guidance.md`, `convex_guidance.md` (derivations)
 

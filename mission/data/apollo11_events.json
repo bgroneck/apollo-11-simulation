@@ -1,0 +1,482 @@
+{
+ "_note": "Historical Apollo 11 event timeline. GET = ground elapsed time from range zero (hhh:mm:ss). 'source' refers to mission/data/apollo11_reference.json sources. Descriptions are this project's paraphrase.",
+ "schema_version": "1.0",
+ "events": [
+  {
+   "get": "000:00:00.00",
+   "name": "Range zero",
+   "phase": "launch_ascent",
+   "description": "Range zero, 13:32:00 UTC, 16 July 1969, LC-39A.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "000:00:00.63",
+   "name": "Liftoff",
+   "phase": "launch_ascent",
+   "description": "Umbilical disconnect; Saturn V SA-506 lifts off.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "000:01:06.3",
+   "name": "Mach 1",
+   "phase": "launch_ascent",
+   "description": "Vehicle passes Mach 1.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:01:23.0",
+   "name": "Maximum dynamic pressure",
+   "phase": "launch_ascent",
+   "description": "Max Q.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:02:15.2",
+   "name": "S-IC center engine cutoff",
+   "phase": "launch_ascent",
+   "description": "Center F-1 engine shut down to limit acceleration.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:02:41.63",
+   "name": "S-IC outboard engine cutoff",
+   "phase": "launch_ascent",
+   "description": "First-stage burnout.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:02:42.30",
+   "name": "S-IC/S-II separation",
+   "phase": "launch_ascent",
+   "description": "First stage separated (commanded time).",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:07:40.62",
+   "name": "S-II center engine cutoff",
+   "phase": "launch_ascent",
+   "description": "Center J-2 shut down early.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:09:08.22",
+   "name": "S-II outboard engine cutoff",
+   "phase": "launch_ascent",
+   "description": "Second-stage cutoff.",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:09:09.00",
+   "name": "S-II/S-IVB separation",
+   "phase": "launch_ascent",
+   "description": "Second stage separated (commanded time).",
+   "source": "SP4029 Ascent Phase"
+  },
+  {
+   "get": "000:09:12.20",
+   "name": "S-IVB first ignition",
+   "phase": "launch_ascent",
+   "description": "S-IVB J-2 first burn begins.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "000:11:39.33",
+   "name": "S-IVB first cutoff",
+   "phase": "launch_ascent",
+   "description": "S-IVB first burn ends.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "000:11:49.33",
+   "name": "Earth orbit insertion",
+   "phase": "earth_parking_orbit",
+   "description": "Parking orbit 100.4 x 98.9 n mi, inclination 32.521 deg.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "002:44:16.2",
+   "name": "TLI ignition",
+   "phase": "tli",
+   "description": "S-IVB second burn (translunar injection) begins.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "002:50:03.03",
+   "name": "TLI cutoff",
+   "phase": "tli",
+   "description": "S-IVB second burn ends after 346.83 s, delta-v 10,008.1 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "002:50:13.03",
+   "name": "Translunar injection",
+   "phase": "translunar_coast",
+   "description": "Translunar injection state (cutoff plus 10 s).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "003:15:23.0",
+   "name": "CSM separated from S-IVB",
+   "phase": "translunar_coast",
+   "description": "Start of transposition, docking and extraction.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "003:24:03.7",
+   "name": "CSM docked with LM/S-IVB",
+   "phase": "translunar_coast",
+   "description": "Columbia docks with Eagle.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "004:40:01.72",
+   "name": "CSM/LM evasive maneuver",
+   "phase": "translunar_coast",
+   "description": "SPS burn of 2.93 s to move away from the S-IVB.",
+   "source": "SP4029 Translunar Phase"
+  },
+  {
+   "get": "005:37:47.6",
+   "name": "S-IVB APS ignition (lunar slingshot)",
+   "phase": "translunar_coast",
+   "description": "Spent S-IVB maneuvers onto a lunar slingshot trajectory.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "026:44:58.64",
+   "name": "Midcourse correction 1",
+   "phase": "translunar_coast",
+   "description": "SPS burn 3.13 s, 20.9 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "075:49:50.37",
+   "name": "LOI-1 ignition",
+   "phase": "lunar_orbit_insertion",
+   "description": "SPS burn behind the Moon puts Columbia/Eagle into a 169.7 x 60.0 n mi orbit.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "075:55:47.90",
+   "name": "LOI-1 cutoff",
+   "phase": "lunar_orbit_insertion",
+   "description": "Burn duration 357.53 s, 2917.5 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "080:11:36.75",
+   "name": "LOI-2 (circularization) ignition",
+   "phase": "lunar_orbit_insertion",
+   "description": "SPS burn 16.88 s to a 66.1 x 54.5 n mi orbit.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "080:11:53.63",
+   "name": "LOI-2 cutoff",
+   "phase": "lunar_orbit_insertion",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "100:12:00.0",
+   "name": "CSM/LM undocked",
+   "phase": "lunar_orbit_predescent",
+   "description": "Eagle undocks from Columbia.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "100:39:52.9",
+   "name": "CSM/LM separation burn",
+   "phase": "lunar_orbit_predescent",
+   "description": "CSM RCS separation maneuver, 2.7 ft/s.",
+   "source": "SP4029 Lunar Orbit Phase"
+  },
+  {
+   "get": "101:36:14",
+   "name": "DOI ignition",
+   "phase": "lunar_orbit_predescent",
+   "description": "LM descent engine burn of 30 s targets a 60 x 8.2 n mi orbit (MSC-00171 section 5.1).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "101:36:44",
+   "name": "DOI cutoff",
+   "phase": "lunar_orbit_predescent",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:20:53",
+   "name": "LM landing radar on",
+   "phase": "lunar_orbit_predescent",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:33:05.01",
+   "name": "Powered descent initiation",
+   "phase": "powered_descent",
+   "description": "Descent engine ignition; program P63 (braking phase).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:38:22",
+   "name": "1202 program alarm",
+   "phase": "powered_descent",
+   "description": "Guidance computer executive overflow alarm (meaning of the code, 'no core sets', is UNVERIFIED: from model knowledge). Timeline row; the crew call is at 102:38:26 in the ALSJ transcript.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:38:45",
+   "name": "Landing radar updates enabled",
+   "phase": "powered_descent",
+   "description": "State vector begins to use landing-radar altitude and velocity.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:38:53",
+   "name": "'We're go on that alarm'",
+   "phase": "powered_descent",
+   "description": "Mission Control (CAPCOM Duke) confirms the alarm is not a reason to abort.",
+   "source": "ALSJ_LANDING"
+  },
+  {
+   "get": "102:39:02",
+   "name": "1202 program alarm",
+   "phase": "powered_descent",
+   "description": "Second 1202.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:41:35",
+   "name": "P64 (approach phase)",
+   "phase": "powered_descent",
+   "description": "Program switches to P64 at high gate; pitch-over gives the crew a view of the landing area and the landing point designator is used.",
+   "source": "ALSJ_LANDING"
+  },
+  {
+   "get": "102:42:18",
+   "name": "1201 program alarm",
+   "phase": "powered_descent",
+   "description": "Guidance computer executive overflow alarm (meaning of the code, 'no VAC areas', is UNVERIFIED: from model knowledge).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:42:19",
+   "name": "Landing radar to low scale",
+   "phase": "powered_descent",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:42:43",
+   "name": "1202 program alarm",
+   "phase": "powered_descent",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:42:58",
+   "name": "1202 program alarm",
+   "phase": "powered_descent",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:43:22",
+   "name": "P66 (rate of descent)",
+   "phase": "powered_descent",
+   "description": "Armstrong selects attitude hold / rate-of-descent mode and flies manually past a boulder field near a large crater toward a clear area.",
+   "source": "ALSJ_LANDING"
+  },
+  {
+   "get": "102:45:02",
+   "name": "'60 seconds'",
+   "phase": "powered_descent",
+   "description": "CAPCOM call: 60 s of descent propellant to the bingo/low-level limit.",
+   "source": "ALSJ_LANDING"
+  },
+  {
+   "get": "102:45:31",
+   "name": "'30 seconds'",
+   "phase": "powered_descent",
+   "description": "CAPCOM call: 30 s to the limit.",
+   "source": "ALSJ_LANDING"
+  },
+  {
+   "get": "102:45:39.9",
+   "name": "Lunar landing",
+   "phase": "powered_descent",
+   "description": "Touchdown at Tranquility Base (Aldrin calls 'contact light' at 102:45:40 in the ALSJ transcript).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "102:45:41.40",
+   "name": "Descent engine cutoff",
+   "phase": "powered_descent",
+   "description": "Powered descent duration 756.39 s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "104:40:00",
+   "name": "Decision to proceed with EVA",
+   "phase": "lunar_surface",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "109:07:33",
+   "name": "EVA start (hatch open)",
+   "phase": "lunar_surface",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "109:24:15",
+   "name": "First step on the lunar surface",
+   "phase": "lunar_surface",
+   "description": "Armstrong steps onto the surface.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "111:39:13",
+   "name": "EVA end (hatch closed)",
+   "phase": "lunar_surface",
+   "description": "EVA duration 2 h 31 min 40 s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "124:22:00.79",
+   "name": "LM lunar liftoff",
+   "phase": "lm_ascent",
+   "description": "Ascent engine ignition; descent stage remains as the launch platform.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "124:29:15.67",
+   "name": "LM orbit insertion",
+   "phase": "lm_ascent",
+   "description": "Ascent stage in a 48.0 x 9.4 n mi orbit after 434.88 s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "125:19:35",
+   "name": "CSI ignition",
+   "phase": "rendezvous",
+   "description": "Coelliptic sequence initiation, 51.5 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "126:17:49.6",
+   "name": "CDH ignition",
+   "phase": "rendezvous",
+   "description": "Constant differential height maneuver, 19.9 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "127:03:51.8",
+   "name": "TPI ignition",
+   "phase": "rendezvous",
+   "description": "Terminal phase initiation, 25.3 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "127:18:30.8",
+   "name": "LM midcourse correction 1",
+   "phase": "rendezvous",
+   "description": "1.0 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "127:33:30.8",
+   "name": "LM midcourse correction 2",
+   "phase": "rendezvous",
+   "description": "1.5 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "127:36:57.3",
+   "name": "LM begins braking",
+   "phase": "rendezvous",
+   "description": "",
+   "source": "SP4029 Lunar Orbit Phase"
+  },
+  {
+   "get": "127:52:05.3",
+   "name": "LM begins stationkeeping",
+   "phase": "rendezvous",
+   "description": "",
+   "source": "SP4029 Lunar Orbit Phase"
+  },
+  {
+   "get": "128:03:00",
+   "name": "CSM/LM docked",
+   "phase": "rendezvous",
+   "description": "Eagle's ascent stage docks with Columbia.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "130:09:31.2",
+   "name": "LM ascent stage jettisoned",
+   "phase": "lunar_orbit_postdocking",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "130:30:01.0",
+   "name": "CSM final separation burn",
+   "phase": "lunar_orbit_postdocking",
+   "description": "2.2 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "135:23:42.28",
+   "name": "TEI ignition",
+   "phase": "tei",
+   "description": "SPS transearth injection behind the Moon.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "135:26:13.69",
+   "name": "TEI cutoff",
+   "phase": "tei",
+   "description": "Duration 151.41 s, 3279.0 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "150:29:57.4",
+   "name": "Transearth midcourse correction",
+   "phase": "transearth_coast",
+   "description": "SPS burn 10.0 s, 4.8 ft/s.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "194:49:12.7",
+   "name": "CM/SM separation",
+   "phase": "transearth_coast",
+   "description": "Command module separates from the service module before entry.",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "195:03:05.7",
+   "name": "Entry interface",
+   "phase": "entry",
+   "description": "400,000 ft; 36,194 ft/s; flight-path angle -6.48 deg (70-FM-30 best estimate).",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "195:12:06.9",
+   "name": "Drogue parachutes deployed",
+   "phase": "entry",
+   "description": "",
+   "source": "SP4029 Timeline"
+  },
+  {
+   "get": "195:18:35",
+   "name": "Splashdown",
+   "phase": "entry",
+   "description": "Pacific Ocean, 13.30 N 169.15 W, 1.7 n mi from target; recovered by USS Hornet.",
+   "source": "SP4029 Timeline"
+  }
+ ]
+}
