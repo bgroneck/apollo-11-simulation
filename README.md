@@ -2,9 +2,10 @@
 
 Work in progress. Phase 1 provides the shared simulation core: 3-DOF
 point-mass dynamics, an RK4 closed-loop simulator, a vehicle model,
-metrics, JSON scenarios, and a trivial baseline guidance law. The Apollo
-(P63/P64) and convex guidance laws and the comparison report come in later
-phases.
+metrics, JSON scenarios, and a trivial baseline guidance law. Phase 2A adds
+a reconstructed Apollo braking/approach guidance (target-referenced quartic
+guidance, `docs/apollo_guidance.md`). The convex guidance law and the
+comparison report come in later phases.
 
 ## Setup and run (from a clean checkout)
 
@@ -12,6 +13,7 @@ phases.
 python3 -m pip install -r requirements.txt   # numpy, pytest
 python3 -m pytest -q                         # run all tests
 python3 scripts/run_baseline.py              # fly the baseline on lm_pdi_nominal, print metrics JSON
+python3 scripts/run_apollo.py                # fly the Apollo-style guidance, print targets, events, metrics JSON
 ```
 
 ## Layout
@@ -23,8 +25,10 @@ python3 scripts/run_baseline.py              # fly the baseline on lm_pdi_nomina
 - `descent/metrics.py`: metric definitions
 - `descent/scenarios/`: JSON scenarios and loader
 - `descent/guidance/baseline.py`: trivial baseline guidance
+- `descent/guidance/apollo.py`, `apollo_targets.py`: Apollo-style P63/P64 guidance and its target design
 - `docs/`: `CONVENTIONS.md` (frames, units, metric definitions),
-  `ASSUMPTIONS.md`, `SOURCES.md` (including all UNVERIFIED values)
+  `ASSUMPTIONS.md`, `SOURCES.md` (including all UNVERIFIED values),
+  `apollo_guidance.md` (derivation of the Apollo-style law)
 
 ## Limitations (Phase 1)
 

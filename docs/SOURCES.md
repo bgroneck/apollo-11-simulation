@@ -27,3 +27,17 @@ section/equation number when it is).
 | Apollo guidance cycle | 2 s | [UNVERIFIED: from model knowledge] | `lm_pdi_nominal.json` `guidance_period_s` |
 | Glide-slope angle and region | 5° within 10 km of the site | Modelling decision (docs/ASSUMPTIONS.md item 9); 10 km approach-phase scale [UNVERIFIED: from model knowledge] | `lm_pdi_nominal.json` `constraints` |
 | Rocket equation, constant-thrust closed form | `v = v0 + ve ln(m0/m) u + g t`; `r = r0 + v0 t + g t²/2 + ve u [t − (m/ṁ) ln(m0/m)]` | Derived in `tests/test_dynamics.py` docstring (standard result) | `tests/test_dynamics.py` |
+
+### Apollo-style guidance (Phase 2A)
+
+| Item | Value or equation | Source | Where used |
+|---|---|---|---|
+| Target-referenced quartic guidance structure (targets R, V, A, J, S; time-to-go from downrange jerk; quadratic acceleration command with lead time) | eq. 1 to 7 of `docs/apollo_guidance.md` | Klumpp, "Apollo Lunar Descent Guidance", Automatica 1974 [UNVERIFIED: from model knowledge; paper not uploaded, no equation numbers checked]. Equations derived independently in apollo_guidance.md sections 3 to 5 | `descent/guidance/apollo.py`, `apollo_targets.py` |
+| Phase structure P63 (braking), P64 (approach), P65/P66 (terminal) and switching on time-to-go | apollo_guidance.md section 7 | [UNVERIFIED: from model knowledge]; terminal phase simplified | `descent/guidance/apollo.py` |
+| Throttle scheme: fixed full thrust, or throttled below the avoided band | apollo_guidance.md section 6 | [UNVERIFIED: from model knowledge]; simplified | `ThrottleLogic` |
+| High gate state | (−7700, 0, 2300) m, (140, 0, −40) m/s in frame L | Design choice loosely based on recalled Apollo high-gate figures (~7,500 ft altitude, ~16° line of sight) [UNVERIFIED: from model knowledge] | `ApolloDesign` |
+| Approach duration | 110 s | Design choice consistent with the high-gate state; recalled P64 duration of about 2 min [UNVERIFIED: from model knowledge] | `ApolloDesign` |
+| Approach target | 30 m above site, (0, 0, −1) m/s | Design choice | `ApolloDesign` |
+| Braking / approach phase-end lead | 60 s / 6 s before target time | Design choice | `ApolloDesign` |
+| Braking reference throttle at PDI / at high gate | 0.92 / 0.50 | Design choice (section 8) | `ApolloDesign` |
+| Terminal descent rate, time constant | 1.0 m/s, 4 s | Design choice | `ApolloGuidance` |
