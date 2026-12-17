@@ -1,0 +1,41 @@
+{
+  "name": "lm_pdi_nominal",
+  "_note": "LM-like descent from powered-descent initiation to touchdown on a spherical, rotating Moon. Every numeric value is UNVERIFIED (from model knowledge) or a modelling choice; see docs/SOURCES.md. Frame L: origin at the landing site, x downrange (approach direction), y crossrange, z up at the site.",
+  "gravity": {
+    "model": "spherical_moon",
+    "mu_m3ps2": 4.9028e12,
+    "radius_m": 1737400.0,
+    "rotation_radps": 2.6617e-6,
+    "site_latitude_deg": 0.0,
+    "approach_azimuth_deg": 270.0
+  },
+  "vehicle": {
+    "max_thrust_N": 45040.0,
+    "min_throttle": 0.10,
+    "forbidden_throttle_band": [0.65, 0.925],
+    "isp_s": 311.0,
+    "usable_propellant_kg": 8200.0,
+    "thrust_scale": 1.0
+  },
+  "initial": {
+    "downrange_arc_m": -480000.0,
+    "altitude_m": 15240.0,
+    "horizontal_speed_mps": 1690.0,
+    "vertical_speed_mps": 0.0,
+    "mass_kg": 15100.0
+  },
+  "target": {
+    "position_m": [0.0, 0.0, 0.0],
+    "velocity_mps": [0.0, 0.0, 0.0]
+  },
+  "constraints": {
+    "glide_slope_deg": 5.0,
+    "glide_slope_range_m": 10000.0
+  },
+  "timing": {
+    "guidance_period_s": 2.0,
+    "integration_step_s": 0.1,
+    "t_max_s": 1500.0
+  },
+  "ground_z_m": 0.0
+}
