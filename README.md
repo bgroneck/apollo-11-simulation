@@ -42,6 +42,26 @@ python3 scripts/run_apollo.py [--no-band-avoid]
 python3 scripts/run_convex.py [--pointing-deg=VALUE]
 ```
 
+## Apollo 11 mission, launch to splashdown: quick start
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q                         # every test (about 2.5 min on 2 cores; MISSION_FULL=1 adds the 5 min full chain)
+python3 scripts/run_mission.py               # simulate pad -> splashdown (about 5 min) -> results/mission.json.gz
+python3 scripts/make_mission_report.py       # report/mission/ (per-phase results vs. history, hand-offs, budgets)
+python3 scripts/make_mission_html.py         # interactive/mission.html from the data file (about 2 s)
+```
+
+- Walkthrough: open [`interactive/mission.html`](interactive/mission.html) in a browser
+  (double-click; no server or network needed). See "Mission walkthrough" below.
+- Lander minigame: open [`interactive/lander_game.html`](interactive/lander_game.html).
+- Report: [`report/mission/index.md`](report/mission/index.md).
+
+`results/mission.json.gz` and both HTML pages are committed, so the pages
+work without running anything. After a new simulation run, regenerate the
+report and the walkthrough; `tests/test_mission_html.py` fails while the
+committed walkthrough is out of date with the data file.
+
 ## Full mission framework
 
 `mission/` is the framework for a launch-to-splashdown simulation of an
@@ -219,3 +239,44 @@ python3 -m pytest -q tests/test_lander_game_parity.py   # needs node on PATH (ab
   rotational dynamics), landing limits and scoring, difficulty levels, the
   1201/1202 alarm display events and the 60/30 s propellant call-outs. The
   in-game tables list which values are UNVERIFIED.
+
+## Mission walkthrough (`interactive/mission.html`)
+
+One self-contained HTML file (about 1.7 MB: the mission data, three.js r147
+and Natural Earth coastlines are inlined); it makes no network requests.
+Built by `scripts/make_mission_html.py` from `results/mission.json.gz`
+(schema 1.1), `interactive/src/mission_template.html` (layout and script),
+`interactive/src/mission_panels.html` (history and GNC text per phase) and
+`interactive/vendor/` (three.js, MIT licence; Natural Earth 1:110m land,
+public domain). It runs no simulation.
+
+- Timeline across the whole mission with play/pause, automatic speed (each
+  phase in about a minute, slower during burns), phase and event stepping,
+  and historical (above) and simulated (below) event ticks.
+- Figure 1, 3D: Earth (coastlines, rotating), Moon (oriented with the
+  simulation's lunar frame), Sun lighting, every vehicle's path, enlarged
+  vehicle models with engine plumes during burns, parachutes in entry,
+  labels. Frames: Earth-centred inertial, Earth-Moon rotating,
+  Moon-centred inertial; an automatic camera picks one per phase.
+- Figure 2, per-phase close-up: Saturn ascent profile, ground track,
+  rotating-frame coast plan, Moon-centred orbit plane with day/night and
+  Earth direction, powered descent with P63/P64/P66 segments, LM ascent,
+  rendezvous in the CSM's LVLH frame, entry with bank-angle dial and
+  ground track. Figure 3: time histories of the guidance channels.
+- Side panels: History (with source ids), GNC (guidance law, navigation,
+  control, equations, how the AGC/LVDC ran them), Simulation vs history
+  (burns, targeting errors, hand-offs), Events, About (all sources).
+  Labels distinguish HISTORICAL, SIMULATION, RECONSTRUCTED and UNVERIFIED.
+- `#t=<GET seconds>` in the URL opens the page at that time.
+
+```bash
+python3 scripts/make_mission_html.py                 # rebuild after changing the data file or the src/ files
+python3 -m pytest -q tests/test_mission_html.py      # build, data fidelity, no-network checks, script syntax (node) (about 2 s)
+```
+
+Limitations: the 3D view needs WebGL (the rest of the page works without
+it); vehicle attitude is illustrative outside Saturn ascent, powered
+descent and LM ascent; the Moon's surface markings are approximate, not a
+map; display choices are listed as W1-W6 in `docs/ASSUMPTIONS.md` and the
+page-only UNVERIFIED statements in `docs/SOURCES.md` ("Mission walkthrough").
+Checked in headless Chromium only (not Firefox, Safari or a phone).

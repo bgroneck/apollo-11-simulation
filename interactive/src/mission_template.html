@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apollo 11 mission walkthrough: history, GNC and this project's simulation</title>
+<style>
+body { font-family: Georgia, "Times New Roman", serif; color: #111; background: #fff; margin: 0 auto; max-width: 1500px; padding: 0.6em 1em 2em; line-height: 1.4; }
+h1 { font-size: 1.4em; margin: 0.2em 0; }
+h2 { font-size: 1.1em; margin: 0.9em 0 0.3em; }
+h3 { font-size: 1.0em; margin: 0.8em 0 0.2em; }
+p { margin: 0.35em 0; }
+p.note, .small { font-size: 0.88em; color: #333; }
+code, .eq { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+.eq { display: block; white-space: pre-wrap; background: #f6f6f6; border: 1px solid #ddd; padding: 0.35em 0.5em; margin: 0.35em 0; }
+a { color: #1a4f8b; }
+.tag { display: inline-block; font-family: Arial, Helvetica, sans-serif; font-size: 0.72em; font-weight: bold; letter-spacing: 0.04em; padding: 0 0.35em; border: 1px solid; margin-right: 0.3em; vertical-align: 1px; }
+.tag.hist { color: #7a1010; border-color: #7a1010; }
+.tag.sim { color: #0b4a8a; border-color: #0b4a8a; }
+.tag.unv { color: #6a4b00; border-color: #6a4b00; }
+.tag.recon { color: #2f5d2f; border-color: #2f5d2f; }
+.box-hist { border-left: 4px solid #7a1010; padding-left: 0.6em; }
+.box-sim { border-left: 4px solid #0b4a8a; padding-left: 0.6em; }
+#topbar { display: flex; flex-wrap: wrap; gap: 0.4em 0.9em; align-items: center; margin: 0.5em 0 0.2em; font-size: 0.95em; }
+#topbar button, #topbar select, .viewbar button, .viewbar select { font: inherit; font-size: 0.9em; }
+#clock { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 1.0em; }
+#phaseName { font-weight: bold; }
+#timeline { width: 100%; height: 92px; display: block; border: 1px solid #999; cursor: pointer; touch-action: none; }
+#phaseSlider { width: 100%; }
+#tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid #666; padding: 2px 5px; font-size: 0.8em; display: none; z-index: 10; max-width: 360px; }
+.grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 14px; margin-top: 0.6em; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+.viewbar { display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; align-items: center; font-size: 0.9em; margin: 0.25em 0; }
+#view3dWrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid #999; overflow: hidden; touch-action: none; }
+#view3d { width: 100%; height: 100%; display: block; }
+#labels { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.lbl { position: absolute; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; white-space: nowrap; transform: translate(6px, -50%); }
+.lbl.veh { color: #ffe9a8; }
+.lbl.site { color: #ffb0b0; transform: translate(6px, 40%); }
+.lbl::before { content: ""; position: absolute; left: -6px; top: 50%; width: 4px; height: 1px; background: currentColor; }
+#hud { position: absolute; left: 6px; bottom: 4px; color: #ddd; font-family: Arial, Helvetica, sans-serif; font-size: 11px; pointer-events: none; }
+#hudTop { position: absolute; left: 6px; top: 4px; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; pointer-events: none; }
+#nowebgl { display: none; color: #fff; padding: 2em; }
+canvas.plot { width: 100%; display: block; border: 1px solid #999; background: #fff; touch-action: none; }
+figure { margin: 0.6em 0; }
+figcaption { font-size: 0.85em; color: #333; margin-top: 0.2em; }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid #999; margin-top: 0.2em; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 0.92em; background: #fff; border: 1px solid #999; border-bottom: none; padding: 0.2em 0.7em; margin-right: -1px; cursor: pointer; }
+.tabs button.on { background: #eee; font-weight: bold; }
+#side { font-size: 0.93em; }
+#sidePane { max-height: 1100px; overflow-y: auto; padding-right: 0.4em; }
+.panel { display: none; }
+.panel.on { display: block; }
+table { border-collapse: collapse; font-size: 0.86em; margin: 0.4em 0; }
+th, td { border: 1px solid #aaa; padding: 1px 6px; text-align: right; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+td.l, th.l { text-align: left; }
+ul.ev { list-style: none; padding: 0; margin: 0.3em 0; }
+ul.ev li { padding: 2px 4px; border-bottom: 1px solid #eee; cursor: pointer; }
+ul.ev li:hover { background: #f3f3f3; }
+ul.ev li.past { color: #111; }
+ul.ev li.future { color: #777; }
+ul.ev li.cur { background: #fff6d6; }
+.evt { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 0.85em; margin-right: 0.4em; }
+.src { font-size: 0.8em; color: #555; }
+#banner { font-size: 0.95em; margin: 0.3em 0; padding: 0.3em 0.6em; border: 1px solid #bbb; background: #fafafa; min-height: 1.4em; }
+footer { margin-top: 2em; font-size: 0.85em; color: #333; border-top: 1px solid #ccc; padding-top: 0.6em; }
+.sources li { margin-bottom: 0.2em; }
+</style>
+</head>
+<body>
+<h1>Apollo 11, launch to splashdown: an interactive walkthrough</h1>
+<p class="note">Apollo 11 (Saturn V SA-506, CSM-107 <i>Columbia</i>, LM-5 <i>Eagle</i>; Neil Armstrong, commander; Michael Collins, command module pilot;
+Edwin "Buzz" Aldrin, lunar module pilot) flew 16 to 24 July 1969 <span class="src">[SP4029]</span>.
+This page plays back <b>this project's simulation</b> of the whole mission next to the <b>historical record</b>.
+Labels: <span class="tag hist">HISTORICAL</span> facts from the cited sources;
+<span class="tag sim">SIMULATION</span> output of this project's models (3-DOF point masses, perfect navigation, simplified or reconstructed guidance);
+<span class="tag recon">RECONSTRUCTED</span> an algorithm rebuilt here from a source description; <span class="tag unv">UNVERIFIED</span> from general knowledge, not checked against a source.
+The lander minigame is a separate page: <a href="lander_game.html">lander_game.html</a>.</p>
+
+<div id="topbar">
+  <button id="btnPlay" title="Space">Play</button>
+  <label>Speed <select id="speed">
+    <option value="auto" selected>auto (each phase in about a minute; slower during burns)</option>
+    <option value="1">1x real time</option><option value="10">10x</option><option value="100">100x</option>
+    <option value="1000">1,000x</option><option value="10000">10,000x</option></select></label>
+  <button id="btnPrevPh" title="previous phase">&lt; phase</button><button id="btnNextPh" title="next phase">phase &gt;</button>
+  <button id="btnPrevEv" title="previous event">&lt; event</button><button id="btnNextEv" title="next event">event &gt;</button>
+  <span id="clock">GET 000:00:00</span>
+  <span id="utc" class="small"></span>
+  <span id="phaseName"></span>
+</div>
+<canvas id="timeline" aria-label="mission timeline"></canvas>
+<p class="small" style="margin:0.1em 0">Timeline: phases are drawn with widths that grow with the square root of their duration so short phases stay reachable.
+Ticks above the bar: <span class="tag hist">HISTORICAL</span> events at their historical GET. Ticks below: <span class="tag sim">SIMULATION</span> events. Orange bars: simulated engine burns. Click or drag to move; the slider below moves within the current phase.</p>
+<input type="range" id="phaseSlider" min="0" max="1000" value="0" aria-label="time within phase">
+<div id="banner"></div>
+
+<div class="grid">
+<div id="main">
+  <div class="viewbar">
+    <b>3D view</b>
+    <label><input type="checkbox" id="autoView" checked> automatic camera</label>
+    <label>Frame <select id="frameSel">
+      <option value="E">Earth-centred inertial</option>
+      <option value="R">Earth-Moon rotating</option>
+      <option value="M">Moon-centred inertial</option></select></label>
+    <label>Centre on <select id="focusSel">
+      <option value="veh">spacecraft</option><option value="earth">Earth</option><option value="moon">Moon</option><option value="sys">Earth-Moon midpoint</option></select></label>
+    <label>Paths <select id="pathSel"><option value="all">whole mission</option><option value="phase">current phase</option></select></label>
+    <label><input type="checkbox" id="showLabels" checked> labels</label>
+    <button id="btnResetView">reset camera</button>
+  </div>
+  <div id="view3dWrap">
+    <canvas id="view3d"></canvas>
+    <div id="labels"></div>
+    <div id="hudTop"></div>
+    <div id="hud"></div>
+    <div id="nowebgl">The 3D view needs WebGL, which this browser did not provide. The 2D close-ups and panels below still work.</div>
+  </div>
+  <figcaption id="cap3d">Figure 1. 3D view. Drag to rotate, wheel or pinch to zoom.</figcaption>
+
+  <figure>
+    <canvas id="close" class="plot" height="430"></canvas>
+    <figcaption id="capClose"></figcaption>
+  </figure>
+  <figure>
+    <canvas id="charts" class="plot" height="420"></canvas>
+    <figcaption id="capCharts"></figcaption>
+  </figure>
+</div>
+
+<div id="side">
+  <div class="tabs" id="tabs">
+    <button data-tab="history" class="on">History</button>
+    <button data-tab="gnc">GNC</button>
+    <button data-tab="results">Simulation vs history</button>
+    <button data-tab="events">Events</button>
+    <button data-tab="about">About this page</button>
+  </div>
+  <div id="sidePane">
+    <div id="tab-history" class="tabpane"></div>
+    <div id="tab-gnc" class="tabpane" style="display:none"></div>
+    <div id="tab-results" class="tabpane" style="display:none"></div>
+    <div id="tab-events" class="tabpane" style="display:none"></div>
+    <div id="tab-about" class="tabpane" style="display:none"></div>
+  </div>
+</div>
+</div>
+
+<div id="panelStore" style="display:none">
+<!--@@PANELS@@-->
+</div>
+
+<footer>
+  <p>Generated by <code>scripts/make_mission_html.py</code> from <code>results/mission.json.gz</code>
+  (data file written by commit @@DATA_COMMIT@@ at @@DATA_CREATED@@). One self-contained file; it makes no network requests.
+  3D rendering: three.js r147 (MIT licence), inlined. Coastlines: Natural Earth 1:110m land (public domain).</p>
+</footer>
+<div id="tip"></div>
+
+<script>
+/*@@THREE_JS@@*/
+</script>
+<script>
+/*@@MISSION_DATA@@*/
+/*@@LAND@@*/
+</script>
+<script>
+"use strict";
+// ======================================================================
+// Units in this script: km, km/s, s (GET), degrees for display angles.
+// Frames: ECI (Earth-centred, J2000 axes, z = pole), MCI (Moon-centred,
+// ECI axes), Earth-Moon rotating (x to the Moon, z along the Moon's orbital
+// angular momentum). three.js is y-up, so the 3D scene maps (x, y, z) ->
+// (x, z, -y) once, in the root group.
+// ======================================================================
+
+const DEG = Math.PI / 180;
+const EPOCH_MS = Date.UTC(1969, 6, 16, 13, 32, 0);
+const PH = MD.phases;
+const T_START = 0;
+const T_END = PH[PH.length - 1].t1;
+const RE = MD.R.earth, RM = MD.R.moon;
+
+const VEH = {
+  "SATURN":    {name: "Saturn V / S-IVB stack", c3: 0xf0f0f0, c2: "#444"},
+  "S-IVB":     {name: "S-IVB (spent)", c3: 0x9a9a9a, c2: "#888"},
+  "CSM_LM":    {name: "Columbia + Eagle (CSM/LM)", c3: 0xc792ea, c2: "#7b3fa0"},
+  "CSM":       {name: "Columbia (CSM)", c3: 0x6fb3ff, c2: "#1f5fbf"},
+  "LM":        {name: "Eagle (LM)", c3: 0xffc24a, c2: "#b37400"},
+  "LM_AS":     {name: "Eagle ascent stage", c3: 0xff7a45, c2: "#c03800"},
+  "CSM_LM_AS": {name: "Columbia + Eagle ascent stage", c3: 0x5fe0c8, c2: "#16857a"},
+  "CM":        {name: "Columbia (command module)", c3: 0x9fd0ff, c2: "#0b3d7a"},
+};
+// Which vehicle the camera follows, by phase (first one present wins).
+const FOCUS_ORDER = {
+  launch_ascent: ["SATURN"], earth_parking_orbit: ["SATURN"], tli: ["SATURN"],
+  translunar_coast: ["CSM_LM", "SATURN"], lunar_orbit_insertion: ["CSM_LM"],
+  lunar_orbit_predescent: ["LM", "CSM_LM"], powered_descent: ["LM"], lunar_surface: ["LM"],
+  lm_ascent: ["LM_AS"], rendezvous: ["LM_AS", "CSM_LM_AS"], lunar_orbit_postdocking: ["CSM_LM_AS", "CSM"],
+  tei: ["CSM"], transearth_coast: ["CSM", "CM"], entry: ["CM"],
+};
+// Automatic camera per phase: frame, centre, distance (km), elevation (deg).
+const DIRECTOR = {
+  launch_ascent: ["E", "veh", 2600, 18], earth_parking_orbit: ["E", "earth", 26000, 30], tli: ["E", "earth", 42000, 35],
+  translunar_coast: ["R", "sys", 620000, 70], lunar_orbit_insertion: ["M", "moon", 9500, 30],
+  lunar_orbit_predescent: ["M", "moon", 8000, 28], powered_descent: ["M", "veh", 520, 20], lunar_surface: ["M", "moon", 8000, 25],
+  lm_ascent: ["M", "veh", 700, 20], rendezvous: ["M", "veh", 1400, 35], lunar_orbit_postdocking: ["M", "moon", 8000, 28],
+  tei: ["M", "moon", 13000, 30], transearth_coast: ["R", "sys", 620000, 70], entry: ["E", "veh", 3200, 22],
+};
+// Real seconds the automatic speed spends on each phase.
+const AUTO_SECONDS = {
+  launch_ascent: 60, earth_parking_orbit: 25, tli: 25, translunar_coast: 45, lunar_orbit_insertion: 30,
+  lunar_orbit_predescent: 35, powered_descent: 90, lunar_surface: 30, lm_ascent: 45, rendezvous: 50,
+  lunar_orbit_postdocking: 25, tei: 20, transearth_coast: 40, entry: 60,
+};
+
+// ---------------------------------------------------------------- small helpers
+function pad(n, w) { let s = String(Math.floor(Math.abs(n))); while (s.length < w) s = "0" + s; return s; }
+function fmtGET(t, withSec = true) {
+  const neg = t < 0; t = Math.abs(t);
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = Math.floor(t % 60);
+  return (neg ? "-" : "") + pad(h, 3) + ":" + pad(m, 2) + (withSec ? ":" + pad(s, 2) : "");
+}
+function fmtUTC(t) {
+  const d = new Date(EPOCH_MS + t * 1000);
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+  return d.getUTCDate() + " " + mon + " " + d.getUTCFullYear() + " " + pad(d.getUTCHours(), 2) + ":" + pad(d.getUTCMinutes(), 2) + ":" + pad(d.getUTCSeconds(), 2) + " UTC";
+}
+function fmtNum(x, nd = 0) { if (x === null || x === undefined || !isFinite(x)) return "n/a"; if (Math.abs(x) < 0.5 * Math.pow(10, -nd)) x = 0; return x.toLocaleString("en-US", {minimumFractionDigits: nd, maximumFractionDigits: nd}); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+// Index i with a[i] <= x < a[i+1] in a sorted array (clamped).
+function bsearch(a, x) {
+  let lo = 0, hi = a.length - 1;
+  if (x <= a[0]) return 0;
+  if (x >= a[hi]) return hi - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (a[mid] <= x) lo = mid; else hi = mid; }
+  return lo;
+}
+// Linear interpolation of series y(t) at time x (NaN outside or on nulls).
+function interp(ts, ys, x) {
+  if (!ts.length || x < ts[0] || x > ts[ts.length - 1]) return NaN;
+  const i = Math.min(bsearch(ts, x), ts.length - 2);
+  const y0 = ys[i], y1 = ys[i + 1];
+  if (y0 === null || y1 === null) return y0 === null ? (y1 === null ? NaN : y1) : y0;
+  const f = (x - ts[i]) / ((ts[i + 1] - ts[i]) || 1);
+  return y0 + f * (y1 - y0);
+}
+const V3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => Math.hypot(a[0], a[1], a[2]),
+  unit: a => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; },
+};
+function matVec(R, v) { return [V3.dot(R[0], v), V3.dot(R[1], v), V3.dot(R[2], v)]; }
+
+// ---------------------------------------------------------------- bodies (tabulated in the data file build)
+const B = MD.bodies;
+function bodyIndex(t) { return clamp(Math.floor((t - B.t0) / B.dt), 0, B.n - 2); }
+// Moon position (ECI km): 4-point Lagrange interpolation of the table.
+function moonAt(t) {
+  const i0 = clamp(Math.floor((t - B.t0) / B.dt) - 1, 0, B.n - 4);
+  const out = [0, 0, 0];
+  for (let j = 0; j < 4; j++) {
+    let L = 1; const tj = B.t0 + (i0 + j) * B.dt;
+    for (let k = 0; k < 4; k++) if (k !== j) { const tk = B.t0 + (i0 + k) * B.dt; L *= (t - tk) / (tj - tk); }
+    for (let c = 0; c < 3; c++) out[c] += L * B.moon[3 * (i0 + j) + c];
+  }
+  return out;
+}
+function moonVelAt(t) { return V3.mul(V3.sub(moonAt(t + 30), moonAt(t - 30)), 1 / 60); }
+function sunAt(t) {
+  const i = bodyIndex(t), f = (t - (B.t0 + i * B.dt)) / B.dt;
+  const a = B.sun.slice(3 * i, 3 * i + 3), b = B.sun.slice(3 * i + 3, 3 * i + 6);
+  return V3.unit(V3.add(V3.mul(a, 1 - f), V3.mul(b, f)));
+}
+function eraAt(t) { const i = bodyIndex(t), f = (t - (B.t0 + i * B.dt)) / B.dt; return B.era[i] * (1 - f) + B.era[i + 1] * f; }
+// MCI -> MCMF matrix (rows), linearly interpolated and re-orthonormalised.
+function moonMatAt(t) {
+  const i = bodyIndex(t), f = (t - (B.t0 + i * B.dt)) / B.dt;
+  const m = [];
+  for (let k = 0; k < 9; k++) m.push(B.mm[9 * i + k] * (1 - f) + B.mm[9 * i + 9 + k] * f);
+  const r0 = V3.unit([m[0], m[1], m[2]]);
+  let r1 = [m[3], m[4], m[5]]; r1 = V3.unit(V3.sub(r1, V3.mul(r0, V3.dot(r0, r1))));
+  return [r0, r1, V3.cross(r0, r1)];
+}
+// Earth-Moon rotating frame at t: rows of the ECI -> rotating matrix.
+function rotFrame(t) {
+  const m = moonAt(t), v = moonVelAt(t);
+  const x = V3.unit(m), z = V3.unit(V3.cross(m, v)), y = V3.cross(z, x);
+  return [x, y, z];
+}
+// Frame transform of an ECI point at time t into the display frame mode.
+function toFrame(mode, t, eci) {
+  if (mode === "E") return eci;
+  if (mode === "M") return V3.sub(eci, moonAt(t));
+  return matVec(rotFrame(t), eci);
+}
+function frameRot(mode, t) { return mode === "R" ? rotFrame(t) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; }
+
+// ---------------------------------------------------------------- tracks
+// Each track: vehicle v, phase ph, times t (s), positions in ECI/MCI/rotating (km).
+const TRACKS = MD.tracks.map(tr => {
+  const n = tr.t.length, eci = new Float64Array(3 * n), mci = new Float64Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    const p = [tr.x[3 * i], tr.x[3 * i + 1], tr.x[3 * i + 2]], m = moonAt(tr.t[i]);
+    const e = tr.p === "M" ? V3.add(p, m) : p, c = tr.p === "M" ? p : V3.sub(p, m);
+    for (let k = 0; k < 3; k++) { eci[3 * i + k] = e[k]; mci[3 * i + k] = c[k]; }
+  }
+  const rot = new Float64Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    const r = matVec(rotFrame(tr.t[i]), [eci[3 * i], eci[3 * i + 1], eci[3 * i + 2]]);
+    rot[3 * i] = r[0]; rot[3 * i + 1] = r[1]; rot[3 * i + 2] = r[2];
+  }
+  return {v: tr.v, ph: tr.ph, t: tr.t, t0: tr.t[0], t1: tr.t[n - 1], n, E: eci, M: mci, R: rot};
+});
+// Tracks of a vehicle that cover time t (the last one wins at a shared boundary).
+function trackAt(v, t) {
+  let best = null;
+  for (const tr of TRACKS) if (tr.v === v && t >= tr.t0 && t <= tr.t1) best = tr;
+  return best;
+}
+function trackPoint(tr, key, t) {
+  const i = Math.min(bsearch(tr.t, t), tr.n - 2), f = clamp((t - tr.t[i]) / ((tr.t[i + 1] - tr.t[i]) || 1), 0, 1);
+  const a = tr[key];
+  return [a[3 * i] + f * (a[3 * i + 3] - a[3 * i]), a[3 * i + 1] + f * (a[3 * i + 4] - a[3 * i + 1]), a[3 * i + 2] + f * (a[3 * i + 5] - a[3 * i + 2])];
+}
+// Inertial velocity (km/s) in ECI or MCI by central difference over the samples.
+function trackVel(tr, key, t) {
+  const h = Math.max(1, Math.min(20, (tr.t1 - tr.t0) / 4));
+  const a = trackPoint(tr, key, clamp(t - h, tr.t0, tr.t1)), b = trackPoint(tr, key, clamp(t + h, tr.t0, tr.t1));
+  const dt = clamp(t + h, tr.t0, tr.t1) - clamp(t - h, tr.t0, tr.t1);
+  return dt > 0 ? V3.mul(V3.sub(b, a), 1 / dt) : [0, 0, 0];
+}
+function vehiclesAt(t) {
+  const out = [];
+  for (const v of Object.keys(VEH)) { const tr = trackAt(v, t); if (tr) out.push({v, tr}); }
+  return out;
+}
+function phaseIndexAt(t) { for (let i = PH.length - 1; i >= 0; i--) if (t >= PH[i].t0) return i; return 0; }
+function burnsAt(t) { return MD.burns.filter(b => t >= b.t0 && t <= b.t1 && b.t1 > b.t0 && b.dv > 0); }
+function focusVehicle(t) {
+  const ph = PH[phaseIndexAt(t)].id;
+  for (const v of (FOCUS_ORDER[ph] || [])) if (trackAt(v, t)) return v;
+  const list = vehiclesAt(t); return list.length ? list[0].v : null;
+}
+const EVH = MD.events.historical.slice().sort((a, b) => a.t - b.t);
+const EVS = MD.events.simulated.slice().sort((a, b) => a.t - b.t);
+function simEvent(namePart, phase) { return EVS.find(e => (!phase || e.ph === phase) && e.n.indexOf(namePart) >= 0); }
+function histEvent(namePart, phase) { return EVH.find(e => (!phase || e.ph === phase) && e.n.indexOf(namePart) >= 0); }
+
+// ---------------------------------------------------------------- state
+const S = {
+  t: 0, playing: false, speed: "auto", mode: "E", focus: "veh", path: "all", labels: true, auto: true,
+  cam: {az: 30, el: 20, dist: 3000}, phaseIdx: -1, tab: "history", lastFrame: 0,
+};
+
+// ======================================================================
+// 3D view (three.js)
+// ======================================================================
+const view3d = (() => {
+  const canvas = document.getElementById("view3d");
+  const wrap = document.getElementById("view3dWrap");
+  const labelsDiv = document.getElementById("labels");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas, antialias: true, logarithmicDepthBuffer: true}); }
+  catch (e) { document.getElementById("nowebgl").style.display = "block"; canvas.style.display = "none"; return {update() {}, ok: false}; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.001, 5e7);
+  const root = new THREE.Group();                    // maps frame (x, y, z) -> three (x, z, -y)
+  root.matrixAutoUpdate = false;
+  root.matrix.set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
+  scene.add(root);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.10));
+  const sunLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  scene.add(sunLight); scene.add(sunLight.target);
+
+  // Seeded generator for decorative content (stars, craters).
+  function lcg(seed) { let s = seed >>> 0; return () => ((s = (1664525 * s + 1013904223) >>> 0) / 4294967296); }
+
+  // Unit sphere with latitude/longitude UVs; body x toward longitude 0, z north.
+  function latLonSphere(nLat, nLon) {
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= nLat; i++) {
+      const lat = -Math.PI / 2 + Math.PI * i / nLat;
+      for (let j = 0; j <= nLon; j++) {
+        const lon = -Math.PI + 2 * Math.PI * j / nLon;
+        pos.push(Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat));
+        uv.push(j / nLon, i / nLat);
+      }
+    }
+    for (let i = 0; i < nLat; i++) for (let j = 0; j < nLon; j++) {
+      const a = i * (nLon + 1) + j, b = a + nLon + 1;
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  }
+  function equirect(w, h, draw) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    const X = lon => (lon + 180) / 360 * w, Y = lat => (90 - lat) / 180 * h;
+    draw(ctx, X, Y, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+  // Earth: Natural Earth land polygons on a blue ocean, with a 30-degree grid.
+  const earthTex = equirect(2048, 1024, (ctx, X, Y, w, h) => {
+    ctx.fillStyle = "#1b3c6e"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#6f8a4a";
+    for (const poly of LAND) {
+      ctx.beginPath();
+      for (let k = 0; k < poly.length; k += 2) { const x = X(poly[k]), y = Y(poly[k + 1]); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#e8eef2"; ctx.fillRect(0, Y(-72), w, h - Y(-72));   // Antarctic ice (drawn over the land outline)
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1;
+    for (let lon = -180; lon <= 180; lon += 30) { ctx.beginPath(); ctx.moveTo(X(lon), 0); ctx.lineTo(X(lon), h); ctx.stroke(); }
+    for (let lat = -60; lat <= 60; lat += 30) { ctx.beginPath(); ctx.moveTo(0, Y(lat)); ctx.lineTo(w, Y(lat)); ctx.stroke(); }
+  });
+  // Moon: grey highland with darker maria at approximate positions (illustrative, not a map) and seeded craters.
+  const MARIA = [ // [lat, lon, radius deg, name]  [UNVERIFIED: approximate centres and sizes from model knowledge]
+    [32.8, -15.6, 17, "Imbrium"], [18.4, -57.4, 22, "Procellarum"], [5, -40, 15, ""], [28.0, 17.5, 10, "Serenitatis"],
+    [8.5, 31.4, 13, "Tranquillitatis"], [17.0, 59.1, 8, "Crisium"], [-7.8, 51.3, 10, "Fecunditatis"], [-15.2, 35.5, 5.5, "Nectaris"],
+    [-21.3, -16.6, 10, "Nubium"], [-24.4, -38.6, 6, "Humorum"], [56.0, 1.4, 6, "Frigoris"], [56, -30, 6, ""], [13.3, 3.6, 4, "Vaporum"],
+    [-10, -23, 6, "Cognitum"], [7.5, -30.9, 7, "Insularum"]];
+  const moonTex = equirect(2048, 1024, (ctx, X, Y, w, h) => {
+    ctx.fillStyle = "#a3a29c"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#6b6a66";
+    for (const [lat, lon, r] of MARIA) {
+      ctx.beginPath(); ctx.ellipse(X(lon), Y(lat), r / Math.cos(lat * DEG) * w / 360, r * h / 180, 0, 0, 2 * Math.PI); ctx.fill();
+    }
+    const rnd = lcg(19690720);
+    for (let k = 0; k < 900; k++) {
+      const lat = Math.asin(2 * rnd() - 1) / DEG, lon = 360 * rnd() - 180, r = 0.15 + 1.6 * Math.pow(rnd(), 3);
+      const rx = r / Math.cos(lat * DEG) * w / 360, ry = r * h / 180;
+      ctx.strokeStyle = "rgba(220,220,215,0.35)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(X(lon), Y(lat), rx, ry, 0, 0, 2 * Math.PI); ctx.stroke();
+    }
+  });
+  const earth = new THREE.Mesh(latLonSphere(64, 128), new THREE.MeshLambertMaterial({map: earthTex}));
+  const moon = new THREE.Mesh(latLonSphere(48, 96), new THREE.MeshLambertMaterial({map: moonTex}));
+  earth.matrixAutoUpdate = false; moon.matrixAutoUpdate = false;
+  root.add(earth); root.add(moon);
+  // Surface markers (children of the bodies; positions in body-fixed units of radius).
+  function surfaceMarker(parent, latDeg, lonDeg, color, size) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({color}));
+    const la = latDeg * DEG, lo = lonDeg * DEG;
+    m.position.set(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la));
+    parent.add(m); markers.push({m, R: parent === moon ? RM : RE}); return m;
+  }
+  const markers = [];
+  const site = MD.sites.landing_site, padS = MD.sites.launch_pad, splash = MD.sites.splashdown_target;
+  const siteMark = surfaceMarker(moon, site.lat_deg, site.lon_deg, 0xff3030, 0.006);
+  const padMark = surfaceMarker(earth, padS.lat_geocentric_deg, padS.lon_deg, 0xff3030, 0.004);
+  const splashMark = surfaceMarker(earth, splash.lat_deg, splash.lon_deg, 0xff3030, 0.004);
+
+  // Stars: seeded random directions, drawn around the camera so they never move with zoom.
+  const stars = (() => {
+    const rnd = lcg(1969), p = [];
+    for (let k = 0; k < 2500; k++) {
+      const z = 2 * rnd() - 1, a = 2 * Math.PI * rnd(), s = Math.sqrt(1 - z * z);
+      p.push(s * Math.cos(a), s * Math.sin(a), z);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({color: 0xbbbbbb, size: 1.2, sizeAttenuation: false}));
+    scene.add(pts); return pts;
+  })();
+
+  // Trajectory lines: one dim full line and one bright "flown" line per track, per frame mode.
+  const lineGroup = new THREE.Group(); root.add(lineGroup);
+  // The dim and flown lines have separate geometries (each has its own draw range) sharing one position buffer per mode.
+  const lines = TRACKS.map(tr => {
+    const attr = {}; for (const k of ["E", "M", "R"]) attr[k] = new THREE.Float32BufferAttribute(Float32Array.from(tr[k]), 3);
+    const gDim = new THREE.BufferGeometry(), gFl = new THREE.BufferGeometry();
+    gDim.setAttribute("position", attr.E); gFl.setAttribute("position", attr.E);
+    const col = VEH[tr.v] ? VEH[tr.v].c3 : 0xffffff;
+    const dim = new THREE.Line(gDim, new THREE.LineBasicMaterial({color: col, transparent: true, opacity: 0.28}));
+    const fl = new THREE.Line(gFl, new THREE.LineBasicMaterial({color: col}));
+    dim.frustumCulled = false; fl.frustumCulled = false;
+    lineGroup.add(dim); lineGroup.add(fl);
+    return {tr, gDim, gFl, attr, dim, fl, mode: "E"};
+  });
+  // The Moon's own path (ECI mode only), from the body table.
+  const moonPath = (() => {
+    const p = []; for (let i = 0; i < B.n; i++) p.push(B.moon[3 * i], B.moon[3 * i + 1], B.moon[3 * i + 2]);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    const l = new THREE.Line(g, new THREE.LineDashedMaterial({color: 0x888888, dashSize: 4000, gapSize: 4000}));
+    l.computeLineDistances(); l.frustumCulled = false; root.add(l); return l;
+  })();
+
+  // ---------------- vehicle models (unit length ~1; +Y is the thrust/nose axis, origin at the engine end)
+  const matW = new THREE.MeshLambertMaterial({color: 0xf2f2f2}), matG = new THREE.MeshLambertMaterial({color: 0xb5b9bd});
+  const matD = new THREE.MeshLambertMaterial({color: 0x333333}), matGold = new THREE.MeshLambertMaterial({color: 0xd4a52a});
+  const matAS = new THREE.MeshLambertMaterial({color: 0xa7a7a7});
+  function cyl(r, h, mat, y) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), mat); m.position.y = y + h / 2; return m; }
+  function cone(r0, r1, h, mat, y) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 20), mat); m.position.y = y + h / 2; return m; }
+  function csm(y0) {
+    const g = new THREE.Group();
+    g.add(cone(0.10, 0.06, 0.12, matD, y0));                  // SPS bell
+    g.add(cyl(0.2, 0.42, matG, y0 + 0.12));                  // service module
+    g.add(cone(0.2, 0.0, 0.28, matW, y0 + 0.54));            // command module
+    return g;
+  }
+  function lmAscent(y0, inverted) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.30), matAS); body.position.y = 0.13; g.add(body);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.2, 12), matAS); tank.rotation.z = Math.PI / 2; tank.position.set(0, 0.1, -0.18); g.add(tank);
+    g.add(cone(0.05, 0.03, 0.06, matD, -0.06));
+    if (inverted) { g.rotation.z = Math.PI; g.position.y = y0 + 0.26; } else g.position.y = y0;
+    return g;
+  }
+  function lmFull(y0, inverted) {
+    const g = new THREE.Group();
+    const ds = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.2, 8), matGold); ds.position.y = 0.2; g.add(ds);
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 + Math.PI / 4, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 6), matG);
+      leg.position.set(0.3 * Math.cos(a), 0.12, 0.3 * Math.sin(a)); leg.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); g.add(leg);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), matG); foot.position.set(0.38 * Math.cos(a), 0, 0.38 * Math.sin(a)); g.add(foot);
+    }
+    g.add(cone(0.07, 0.04, 0.1, matD, 0.0));
+    const as = lmAscent(0.3, false); g.add(as);
+    if (inverted) { g.rotation.z = Math.PI; g.position.y = y0 + 0.58; } else g.position.y = y0;
+    return g;
+  }
+  function saturn(stage) {   // stage 0: full stack, 1: S-II and up, 2: S-IVB and up
+    const g = new THREE.Group(); let y = 0;
+    if (stage === 0) { g.add(cone(0.11, 0.08, 0.05, matD, -0.05)); g.add(cyl(0.11, 0.42, matW, y)); g.add(cyl(0.111, 0.06, matD, y + 0.12)); y += 0.42; }
+    if (stage <= 1) { g.add(cyl(0.11, 0.25, matW, y)); g.add(cyl(0.111, 0.03, matD, y + 0.2)); y += 0.25; }
+    g.add(cone(0.11, 0.07, 0.04, matW, y)); y += 0.04;
+    g.add(cyl(0.07, 0.17, matW, y)); g.add(cyl(0.071, 0.03, matD, y + 0.02)); y += 0.17;
+    g.add(cone(0.07, 0.07, 0.1, matG, y)); y += 0.1;                 // SLA (LM inside)
+    g.add(cone(0.07, 0.0, 0.1, matW, y)); y += 0.1;                  // CM with boost cover
+    if (stage === 0) g.add(cyl(0.006, 0.12, matD, y));               // launch escape tower
+    g.scale.setScalar(1.0 / (y + 0.1));
+    if (stage === 0) g.position.y = 0.05 / (y + 0.1);
+    return g;
+  }
+  function sivb() { const g = new THREE.Group(); g.add(cone(0.07, 0.04, 0.06, matD, -0.06)); g.add(cyl(0.12, 0.6, matW, 0)); g.add(cyl(0.121, 0.08, matD, 0.05)); return g; }
+  function cm() {
+    const g = new THREE.Group();
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 24), new THREE.MeshLambertMaterial({color: 0x6b4a2a})); shield.position.y = 0.02; g.add(shield);
+    g.add(cone(0.3, 0.02, 0.4, matW, 0.04));
+    return g;
+  }
+  function chute(r, h) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({color: 0xff7f50, side: THREE.DoubleSide}));
+    m.position.y = h; return m;
+  }
+  const MODELS = {
+    "SATURN": (() => { const g = new THREE.Group(); g.userData.st = [saturn(0), saturn(1), saturn(2)]; g.userData.st.forEach(s => g.add(s)); return g; })(),
+    "S-IVB": sivb(),
+    "CSM_LM": (() => { const g = new THREE.Group(); g.add(csm(0)); g.add(lmFull(0.82, true)); g.scale.setScalar(0.75); return g; })(),
+    "CSM": csm(0),
+    "LM": lmFull(0, false),
+    "LM_AS": lmAscent(0.06, false),
+    "CSM_LM_AS": (() => { const g = new THREE.Group(); g.add(csm(0)); g.add(lmAscent(0.82, true)); g.scale.setScalar(0.8); return g; })(),
+    "CM": (() => { const g = new THREE.Group(); g.add(cm()); g.userData.drogue = chute(0.25, 1.1); g.userData.main = chute(0.7, 1.6); g.add(g.userData.drogue); g.add(g.userData.main); return g; })(),
+  };
+  const plumeMat = new THREE.MeshBasicMaterial({color: 0xffa040, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false});
+  // Plume: wide end at the nozzle (origin), tapering to a point 1 unit along -Y.
+  const plumeGeo = new THREE.ConeGeometry(0.16, 1, 18, 1, true); plumeGeo.rotateX(Math.PI); plumeGeo.translate(0, -0.5, 0);
+  const vehGroups = {};
+  for (const v of Object.keys(MODELS)) {
+    const holder = new THREE.Group(); holder.matrixAutoUpdate = false;
+    const inner = MODELS[v]; holder.add(inner);
+    const plume = new THREE.Mesh(plumeGeo, plumeMat); plume.visible = false; holder.add(plume);
+    holder.visible = false; root.add(holder);
+    vehGroups[v] = {holder, inner, plume};
+  }
+  // A descent stage left at Tranquility Base after liftoff (drawn at the site; not a tracked vehicle).
+  const dsLeft = (() => {
+    const g = new THREE.Group(); const ds = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.2, 8), matGold); ds.position.y = 0.2; g.add(ds);
+    const h = new THREE.Group(); h.matrixAutoUpdate = false; h.add(g); h.visible = false; root.add(h); return h;
+  })();
+
+  // ---------------- labels
+  const labelEls = {};
+  function label(key, text, cls) {
+    let el = labelEls[key];
+    if (!el) { el = document.createElement("div"); el.className = "lbl " + (cls || ""); labelsDiv.appendChild(el); labelEls[key] = el; }
+    if (el.textContent !== text) el.textContent = text;
+    el.dataset.used = "1"; return el;
+  }
+
+  // ---------------- camera input
+  let drag = null, pinch = null;
+  canvas.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id || pinch) return;
+    S.cam.az -= (e.clientX - drag.x) * 0.3; S.cam.el = clamp(S.cam.el + (e.clientY - drag.y) * 0.3, -89, 89);
+    drag.x = e.clientX; drag.y = e.clientY; requestDraw();
+  });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  canvas.addEventListener("wheel", e => { e.preventDefault(); S.cam.dist *= Math.exp(e.deltaY * 0.0015); S.cam.dist = clamp(S.cam.dist, 0.05, 3e6); requestDraw(); }, {passive: false});
+  canvas.addEventListener("touchstart", e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, {passive: true});
+  canvas.addEventListener("touchmove", e => {
+    if (e.touches.length === 2 && pinch) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      S.cam.dist = clamp(S.cam.dist * pinch / d, 0.05, 3e6); pinch = d; requestDraw();
+    }
+  }, {passive: true});
+  canvas.addEventListener("touchend", () => { pinch = null; }, {passive: true});
+
+  // ---------------- per-frame update
+  function setMatrix(obj, R, pos, scale) {    // R rows: body axes -> frame, i.e. columns are body axes in the frame
+    obj.matrix.set(R[0][0] * scale, R[0][1] * scale, R[0][2] * scale, pos[0],
+                   R[1][0] * scale, R[1][1] * scale, R[1][2] * scale, pos[1],
+                   R[2][0] * scale, R[2][1] * scale, R[2][2] * scale, pos[2], 0, 0, 0, 1);
+    obj.matrixWorldNeedsUpdate = true;
+  }
+  function mul3(A, Bm) { const out = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) out[i][j] += A[i][k] * Bm[k][j]; return out; }
+  function transpose(A) { return [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]]; }
+  // Rotation whose body +Y axis points along f (frame coordinates); body z chosen near 'up'.
+  function aimY(f, up) {
+    const y = V3.unit(f); let x = V3.cross(y, up); if (V3.norm(x) < 1e-6) x = V3.cross(y, [1, 0, 0]); if (V3.norm(x) < 1e-6) x = V3.cross(y, [0, 1, 0]);
+    x = V3.unit(x); const z = V3.cross(x, y);
+    return [[x[0], y[0], z[0]], [x[1], y[1], z[1]], [x[2], y[2], z[2]]];
+  }
+  // Frame -> three world (for camera and projection).
+  function toWorld(p) { return new THREE.Vector3(p[0], p[2], -p[1]); }
+
+  // Thrust (nose) direction of a vehicle at t, ECI or MCI per its primary, plus the throttle for the plume.
+  function attitude(v, tr, t) {
+    const nearMoon = V3.norm(trackPoint(tr, "M", t)) < 70000;
+    const key = nearMoon ? "M" : "E";
+    const r = trackPoint(tr, key, t), vel = trackVel(tr, key, t);
+    const up = V3.unit(r), vh = V3.sub(vel, V3.mul(up, V3.dot(vel, up)));
+    const vhU = V3.norm(vh) > 1e-6 ? V3.unit(vh) : null;
+    const ph = PH[phaseIndexAt(t)].id, C = MD.close;
+    let fwd = V3.norm(vel) > 0 ? V3.unit(vel) : up, thr = 0, source = "illustrative";
+    const burn = burnsAt(t).find(b => b.veh === v);
+    if (burn) { fwd = V3.mul(V3.unit(vel), burn.dir); thr = 1; }
+    if (v === "SATURN" && ph === "launch_ascent") {
+      const el = interp(C.launch_ascent.t, C.launch_ascent.elev, t), acc = interp(C.launch_ascent.t, C.launch_ascent.acc, t);
+      if (isFinite(el) && vhU) { fwd = V3.add(V3.mul(up, Math.sin(el * DEG)), V3.mul(vhU, Math.cos(el * DEG))); source = "sim"; } else if (t < 15) fwd = up;
+      thr = acc > 0.05 ? 1 : 0;
+    }
+    if (v === "LM" && ph === "powered_descent") {
+      const p = interp(C.powered_descent.t, C.powered_descent.pitch, t), f = interp(C.powered_descent.t, C.powered_descent.thr, t);
+      if (isFinite(p) && vhU) { fwd = V3.add(V3.mul(up, Math.cos(p * DEG)), V3.mul(vhU, -Math.sin(p * DEG))); source = "sim"; }
+      thr = isFinite(f) ? f : 0;
+      if (t >= PH[phaseIndexAt(t)].t1 - 0.5) thr = 0;
+    }
+    if (v === "LM" && ph === "lunar_surface") { fwd = up; thr = 0; }
+    if (v === "LM_AS" && ph === "lm_ascent") {
+      const p = interp(C.lm_ascent.t, C.lm_ascent.pitch, t);
+      fwd = (isFinite(p) && vhU && V3.norm(vh) > 0.02) ? V3.add(V3.mul(up, Math.sin(p * DEG)), V3.mul(vhU, Math.cos(p * DEG))) : up;
+      thr = 1; source = "sim";
+    }
+    if (v === "CM" && ph === "entry") { fwd = V3.mul(V3.unit(vel), -1); thr = 0; }
+    return {fwd, thr, key, r, up};
+  }
+
+  let lastMode = null;
+  function update() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) {
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    const t = S.t, mode = S.mode, R = frameRot(mode, t);
+    // Bodies.
+    const earthPos = toFrame(mode, t, [0, 0, 0]), moonEci = moonAt(t), moonPos = toFrame(mode, t, moonEci);
+    const ca = Math.cos(eraAt(t)), sa = Math.sin(eraAt(t));
+    setMatrix(earth, mul3(R, [[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]), earthPos, RE);
+    setMatrix(moon, mul3(R, transpose(moonMatAt(t))), moonPos, RM);
+    const sun = matVec(R, sunAt(t));
+    sunLight.position.copy(toWorld(sun).multiplyScalar(1e6)); sunLight.target.position.set(0, 0, 0);
+    moonPath.visible = mode === "E";
+    // Lines.
+    const curPh = PH[phaseIndexAt(t)].id;
+    for (const L of lines) {
+      if (L.mode !== mode) { L.gDim.setAttribute("position", L.attr[mode]); L.gFl.setAttribute("position", L.attr[mode]); L.mode = mode; }
+      const tr = L.tr, show = S.path === "all" || tr.ph === curPh;
+      L.dim.visible = show;
+      const k = t < tr.t0 ? 0 : (t >= tr.t1 ? tr.n : bsearch(tr.t, t) + 2);
+      L.fl.visible = show && k > 1; L.gFl.setDrawRange(0, k);
+    }
+    // Vehicles.
+    const present = vehiclesAt(t), presentSet = new Set(present.map(p => p.v));
+    const fv = focusVehicle(t);
+    let focusPos = null;
+    // Camera target.
+    for (const v of Object.keys(vehGroups)) vehGroups[v].holder.visible = false;
+    const vehInfo = [];
+    for (const {v, tr} of present) {
+      const g = vehGroups[v]; if (!g) continue;
+      const att = attitude(v, tr, t);
+      const eci = trackPoint(tr, "E", t), pos = mode === "M" ? trackPoint(tr, "M", t) : (mode === "R" ? matVec(R, eci) : eci);
+      const fwdF = mode === "R" ? matVec(R, att.fwd) : att.fwd, upF = mode === "R" ? matVec(R, att.up) : att.up;
+      vehInfo.push({v, pos, fwdF, upF, att});
+      if (v === fv) focusPos = pos;
+    }
+    // Camera.
+    let target = [0, 0, 0];
+    if (S.focus === "veh" && focusPos) target = focusPos;
+    else if (S.focus === "moon") target = moonPos;
+    else if (S.focus === "earth") target = earthPos;
+    else if (S.focus === "sys") target = V3.mul(V3.add(earthPos, moonPos), 0.5);
+    const az = S.cam.az * DEG, el = S.cam.el * DEG;
+    // Camera offset in frame coordinates: z is up in every frame.
+    const off = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+    const camPos = V3.add(target, V3.mul(off, S.cam.dist));
+    camera.position.copy(toWorld(camPos)); camera.up.set(0, 1, 0); camera.lookAt(toWorld(target));
+    camera.near = Math.max(0.0005, S.cam.dist * 1e-4); camera.far = 5e7; camera.updateProjectionMatrix();
+    for (const mk of markers) mk.m.scale.setScalar(clamp(S.cam.dist * 0.004 / mk.R / 0.006, 0.02, 1.5));
+    stars.position.copy(camera.position); stars.scale.setScalar(Math.max(1e5, S.cam.dist * 50));
+    // Vehicle models at constant apparent size (enlarged; not to scale).
+    for (const info of vehInfo) {
+      const g = vehGroups[info.v];
+      const d = V3.norm(V3.sub(info.pos, camPos));
+      const scale = d * 0.07 * (info.v === "SATURN" ? 1.6 : 1);
+      setMatrix(g.holder, aimY(info.fwdF, info.upF), info.pos, scale);
+      g.holder.visible = true;
+      g.plume.visible = info.att.thr > 0.01;
+      g.plume.scale.set(1, 0.4 + 1.4 * info.att.thr, 1);
+      if (info.v === "SATURN") {
+        const st = t < 162 ? 0 : (t < 549 ? 1 : 2);
+        g.inner.userData.st.forEach((s, k) => { s.visible = k === st; });
+      }
+      if (info.v === "CM") {
+        const dro = simEvent("Drogue", "entry"), mn = simEvent("Main parachutes", "entry");
+        g.inner.userData.drogue.visible = !!dro && t >= dro.t && (!mn || t < mn.t);
+        g.inner.userData.main.visible = !!mn && t >= mn.t;
+      }
+    }
+    // Descent stage left on the surface after LM liftoff.
+    const lift = PH.find(p => p.id === "lm_ascent");
+    dsLeft.visible = lift && t >= lift.t0;
+    if (dsLeft.visible) {
+      const la = site.lat_deg * DEG, lo = site.lon_deg * DEG, sf = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+      const Mt = transpose(moonMatAt(t)), up = matVec(R, matVec(Mt, sf));
+      const pos = V3.add(moonPos, V3.mul(up, RM));
+      setMatrix(dsLeft, aimY(up, [0, 0, 1]), pos, V3.norm(V3.sub(pos, camPos)) * 0.03);
+    }
+    renderer.render(scene, camera);
+
+    // Labels.
+    for (const k in labelEls) labelEls[k].dataset.used = "0";
+    const W = w, H = h;
+    function place(key, text, p, cls, occluders) {
+      if (!S.labels) return;
+      const v = toWorld(p).project(camera);
+      if (v.z > 1 || v.x < -1.05 || v.x > 1.05 || v.y < -1.05 || v.y > 1.05) return;
+      for (const [c, r] of occluders || []) if (segmentHitsSphere(camPos, p, c, r)) return;
+      const el = label(key, text, cls); el.style.left = ((v.x + 1) / 2 * W) + "px"; el.style.top = ((1 - v.y) / 2 * H) + "px";
+    }
+    const occ = [[earthPos, RE * 0.995], [moonPos, RM * 0.995]];
+    place("earth", "Earth", V3.add(earthPos, V3.mul(matVec(R, [0, 0, 1]), RE * 1.05)), "", [[moonPos, RM]]);
+    place("moon", "Moon", V3.add(moonPos, V3.mul(matVec(R, [0, 0, 1]), RM * 1.08)), "", [[earthPos, RE]]);
+    const moonFixed = transpose(moonMatAt(t));
+    if (S.cam.dist < 30000 && (mode === "M" || S.focus === "moon")) {
+      const la = site.lat_deg * DEG, lo = site.lon_deg * DEG;
+      const sp = V3.add(moonPos, V3.mul(matVec(R, matVec(moonFixed, [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)])), RM));
+      if (!(lift && t >= lift.t0)) place("site", "Tranquility Base", sp, "site", occ);
+    }
+    if (S.cam.dist < 60000 && (curPh === "launch_ascent" || curPh === "earth_parking_orbit" || curPh === "entry")) {
+      const E = [[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]];
+      const ll = (la, lo) => V3.add(earthPos, V3.mul(matVec(R, matVec(E, [Math.cos(la * DEG) * Math.cos(lo * DEG), Math.cos(la * DEG) * Math.sin(lo * DEG), Math.sin(la * DEG)])), RE));
+      if (curPh !== "entry") place("pad", "Launch Complex 39A", ll(padS.lat_geocentric_deg, padS.lon_deg), "site", occ);
+      else place("splash", "Splashdown target", ll(splash.lat_deg, splash.lon_deg), "site", occ);
+    }
+    for (const info of vehInfo) place("v_" + info.v, VEH[info.v].name, info.pos, "veh", occ);
+    if (curPh === "lunar_surface" || (lift && t >= lift.t0 && curPh !== "transearth_coast" && curPh !== "entry" && S.cam.dist < 20000)) {
+      if (dsLeft.visible) place("ds", "Tranquility Base: Eagle descent stage", V3.add(moonPos, V3.mul(matVec(R, matVec(moonFixed, (() => { const la = site.lat_deg * DEG, lo = site.lon_deg * DEG; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; })())), RM)), "site", occ);
+    }
+    place("sun", "direction of the Sun", V3.add(camPos, V3.mul(sun, S.cam.dist * 100)), "", []);
+    for (const k in labelEls) labelEls[k].style.display = labelEls[k].dataset.used === "1" ? "block" : "none";
+
+    // HUD text.
+    const fr = {E: "Earth-centred inertial frame", R: "Earth-Moon rotating frame (x toward the Moon)", M: "Moon-centred inertial frame"}[mode];
+    let hudTop = fr;
+    if (fv) {
+      const tr = trackAt(fv, t);
+      const rE = V3.norm(trackPoint(tr, "E", t)), rM = V3.norm(trackPoint(tr, "M", t));
+      const vE = V3.norm(trackVel(tr, "E", t)), vM = V3.norm(trackVel(tr, "M", t));
+      hudTop += " | " + VEH[fv].name + ": " + (rM < 70000
+        ? "altitude above the Moon " + fmtNum(rM - RM, rM - RM < 100 ? 2 : 0) + " km, speed " + fmtNum(vM * 1000, 0) + " m/s (Moon-relative)"
+        : "altitude above the Earth " + fmtNum(rE - RE, 0) + " km, speed " + fmtNum(vE, 3) + " km/s (inertial)");
+    }
+    document.getElementById("hudTop").textContent = hudTop;
+    document.getElementById("hud").textContent = "Earth, Moon and paths to scale; spacecraft drawn enlarged. Attitude follows the simulated thrust direction in Saturn ascent, powered descent and LM ascent; elsewhere it is illustrative. Moon surface shading illustrative.";
+  }
+  function segmentHitsSphere(a, b, c, r) {
+    const d = V3.sub(b, a), f = V3.sub(a, c), L = V3.dot(d, d);
+    if (L === 0) return false;
+    const tc = clamp(-V3.dot(f, d) / L, 0, 1), p = V3.add(a, V3.mul(d, tc));
+    return V3.norm(V3.sub(p, c)) < r && tc < 0.999;
+  }
+  return {update, ok: true};
+})();
+
+// ======================================================================
+// 2D drawing helpers (white background, plain axes)
+// ======================================================================
+function setupCanvas(cv, cssH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth;
+  const h = cssH || cv.clientHeight || Number(cv.getAttribute("height"));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px"; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+const FONT = "12px Arial, Helvetica, sans-serif";
+function niceStep(range, n) {
+  const raw = range / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+const TIME_STEPS = [1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600, 900, 1200, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+function timeStep(range, n) { for (const s of TIME_STEPS) if (range / s <= n) return s; return 86400 * Math.ceil(range / n / 86400); }
+// Generic axes box. map = {x(v), y(v)}; returns map. opts: x0,x1,y0,y1,xlab,ylab,xtime,title
+function axes(ctx, rect, o) {
+  const {x, y, w, h} = rect;
+  const X = v => x + (v - o.x0) / (o.x1 - o.x0) * w, Y = v => y + h - (v - o.y0) / (o.y1 - o.y0) * h;
+  ctx.font = FONT; ctx.lineWidth = 1;
+  ctx.strokeStyle = "#e3e3e3"; ctx.fillStyle = "#222";
+  const xlo = Math.min(o.x0, o.x1), xhi = Math.max(o.x0, o.x1);   // axes may run right-to-left
+  const xs = o.xtime ? timeStep(xhi - xlo, Math.max(2, w / 90)) : niceStep(xhi - xlo, Math.max(2, w / 80));
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let v = Math.ceil(xlo / xs) * xs; v <= xhi + 1e-9; v += xs) {
+    const px = X(v); ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + h); ctx.stroke();
+    ctx.fillText(o.xtime ? fmtGET(v, xs < 60) : fmtNum(v, xs < 1 ? (xs < 0.1 ? 2 : 1) : 0), px, y + h + 3);
+  }
+  const ys = niceStep(o.y1 - o.y0, Math.max(2, h / 40));
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let v = Math.ceil(o.y0 / ys) * ys; v <= o.y1 + 1e-9; v += ys) {
+    const py = Y(v); ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + w, py); ctx.stroke();
+    ctx.fillText(fmtNum(v, ys < 1 ? (ys < 0.1 ? 2 : 1) : 0), x - 4, py);
+  }
+  ctx.strokeStyle = "#555"; ctx.strokeRect(x, y, w, h);
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; if (o.xlab) ctx.fillText(o.xlab, x + w / 2, y + h + 17);
+  if (o.ylab) { ctx.save(); ctx.translate(x - 44, y + h / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "middle"; ctx.fillText(o.ylab, 0, 0); ctx.restore(); }
+  if (o.title) { ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.font = "bold " + FONT; ctx.fillText(o.title, x, y - 3); ctx.font = FONT; }
+  return {X, Y, rect, o};
+}
+function polyline(ctx, m, xs, ys, color, width, dash, upto) {
+  ctx.save(); ctx.beginPath(); ctx.rect(m.rect.x, m.rect.y, m.rect.w, m.rect.h); ctx.clip();
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1.5; ctx.setLineDash(dash || []);
+  ctx.beginPath(); let pen = false;
+  const n = upto === undefined ? xs.length : Math.min(upto, xs.length);
+  for (let i = 0; i < n; i++) {
+    const a = xs[i], b = ys[i];
+    if (a === null || b === null || !isFinite(a) || !isFinite(b)) { pen = false; continue; }
+    const px = m.X(a), py = m.Y(b); if (pen) ctx.lineTo(px, py); else ctx.moveTo(px, py); pen = true;
+  }
+  ctx.stroke(); ctx.restore();
+}
+// Legend: right-aligned above the box, or left-aligned from (at.x, at.y) when given.
+function legend(ctx, rect, items, at) {
+  ctx.font = FONT; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  if (at) {
+    items.filter(it => it[0]).forEach((it, i) => {
+      const y = at.y + 15 * i;
+      ctx.strokeStyle = it[1]; ctx.lineWidth = 2; ctx.setLineDash(it[2] || []); ctx.beginPath(); ctx.moveTo(at.x, y); ctx.lineTo(at.x + 18, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#222"; ctx.fillText(it[0], at.x + 21, y);
+    });
+    return;
+  }
+  let x = rect.x + rect.w; const y = rect.y - 9;
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (!items[i][0]) continue;
+    const it = items[i], tw = ctx.measureText(it[0]).width; x -= tw + 26;
+    ctx.strokeStyle = it[1]; ctx.lineWidth = 2; ctx.setLineDash(it[2] || []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#222"; ctx.fillText(it[0], x + 21, y);
+  }
+}
+function rangeOf(arrs, padFrac = 0.05) {
+  let lo = Infinity, hi = -Infinity;
+  for (const a of arrs) for (const v of a) if (v !== null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (!isFinite(lo)) return [0, 1];
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const p = (hi - lo) * padFrac; return [lo - p, hi + p];
+}
+// Vertical time markers for events of a phase (historical dashed red, simulated dotted blue).
+function eventMarks(ctx, m, t0, t1, phaseId, opts = {}) {
+  const shift = opts.histShift || 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(m.rect.x, m.rect.y, m.rect.w, m.rect.h); ctx.clip(); ctx.lineWidth = 1;
+  for (const e of EVH) if (e.ph === phaseId || opts.anyPhase) {
+    const tt = e.t + shift; if (tt < t0 || tt > t1) continue;
+    if (opts.histFilter && !opts.histFilter(e)) continue;
+    ctx.strokeStyle = "#a02020"; ctx.setLineDash([4, 3]); const px = m.X(tt);
+    ctx.beginPath(); ctx.moveTo(px, m.rect.y); ctx.lineTo(px, m.rect.y + m.rect.h); ctx.stroke();
+  }
+  if (!opts.noSim) for (const e of EVS) if (e.ph === phaseId) {
+    if (e.t < t0 || e.t > t1) continue;
+    ctx.strokeStyle = "#2060b0"; ctx.setLineDash([1, 3]); const px = m.X(e.t);
+    ctx.beginPath(); ctx.moveTo(px, m.rect.y); ctx.lineTo(px, m.rect.y + m.rect.h); ctx.stroke();
+  }
+  ctx.restore();
+}
+function cursorLine(ctx, m, t) {
+  if (t < m.o.x0 || t > m.o.x1) return;
+  ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+  const px = m.X(t); ctx.beginPath(); ctx.moveTo(px, m.rect.y); ctx.lineTo(px, m.rect.y + m.rect.h); ctx.stroke();
+}
+function dot(ctx, x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } }
+function textAt(ctx, s, x, y, align, color, bold) { ctx.font = (bold ? "bold " : "") + FONT; ctx.fillStyle = color || "#222"; ctx.textAlign = align || "left"; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); }
+function idxAt(ts, t) { if (t <= ts[0]) return 0; if (t >= ts[ts.length - 1]) return ts.length; return bsearch(ts, t) + 1; }
+
+// Icons drawn in 2D: (x, y) is the engine end; angle a (rad) is the nose direction measured from screen-up, clockwise.
+function icon2d(ctx, kind, x, y, a, size, throttle) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = size;
+  if (throttle > 0.01) {   // plume
+    ctx.fillStyle = "rgba(255,140,0,0.75)"; ctx.beginPath(); ctx.moveTo(-0.22 * s, 0); ctx.lineTo(0.22 * s, 0); ctx.lineTo(0, (0.5 + 1.3 * throttle) * s); ctx.closePath(); ctx.fill();
+  }
+  ctx.lineWidth = 1; ctx.strokeStyle = "#222";
+  if (kind === "LM" || kind === "LM_AS") {
+    if (kind === "LM") {
+      ctx.fillStyle = "#d4a52a"; ctx.fillRect(-0.32 * s, -0.42 * s, 0.64 * s, 0.3 * s); ctx.strokeRect(-0.32 * s, -0.42 * s, 0.64 * s, 0.3 * s);
+      ctx.beginPath(); ctx.moveTo(-0.3 * s, -0.2 * s); ctx.lineTo(-0.55 * s, 0.05 * s); ctx.moveTo(0.3 * s, -0.2 * s); ctx.lineTo(0.55 * s, 0.05 * s); ctx.stroke();
+      ctx.fillStyle = "#555"; ctx.fillRect(-0.12 * s, -0.12 * s, 0.24 * s, 0.12 * s);
+      ctx.fillStyle = "#b0b0b0"; ctx.fillRect(-0.25 * s, -0.78 * s, 0.5 * s, 0.36 * s); ctx.strokeRect(-0.25 * s, -0.78 * s, 0.5 * s, 0.36 * s);
+    } else {
+      ctx.fillStyle = "#555"; ctx.fillRect(-0.08 * s, -0.1 * s, 0.16 * s, 0.1 * s);
+      ctx.fillStyle = "#b0b0b0"; ctx.fillRect(-0.25 * s, -0.46 * s, 0.5 * s, 0.36 * s); ctx.strokeRect(-0.25 * s, -0.46 * s, 0.5 * s, 0.36 * s);
+    }
+  } else if (kind === "SATURN") {
+    ctx.fillStyle = "#f4f4f4"; ctx.fillRect(-0.09 * s, -1.6 * s, 0.18 * s, 1.6 * s); ctx.strokeRect(-0.09 * s, -1.6 * s, 0.18 * s, 1.6 * s);
+    ctx.fillStyle = "#222"; ctx.fillRect(-0.09 * s, -0.55 * s, 0.18 * s, 0.06 * s); ctx.fillRect(-0.09 * s, -1.05 * s, 0.18 * s, 0.05 * s);
+    ctx.beginPath(); ctx.moveTo(-0.07 * s, -1.6 * s); ctx.lineTo(0.07 * s, -1.6 * s); ctx.lineTo(0, -1.8 * s); ctx.closePath(); ctx.fillStyle = "#ddd"; ctx.fill(); ctx.stroke();
+  } else if (kind === "CM") {
+    ctx.beginPath(); ctx.moveTo(-0.45 * s, 0); ctx.lineTo(0.45 * s, 0); ctx.lineTo(0.05 * s, -0.6 * s); ctx.lineTo(-0.05 * s, -0.6 * s); ctx.closePath();
+    ctx.fillStyle = "#e8e8e8"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(-0.47 * s, -0.02 * s, 0.94 * s, 0.08 * s);
+  } else {  // CSM and docked stacks
+    ctx.fillStyle = "#c0c4c8"; ctx.fillRect(-0.2 * s, -0.6 * s, 0.4 * s, 0.6 * s); ctx.strokeRect(-0.2 * s, -0.6 * s, 0.4 * s, 0.6 * s);
+    ctx.beginPath(); ctx.moveTo(-0.2 * s, -0.6 * s); ctx.lineTo(0.2 * s, -0.6 * s); ctx.lineTo(0, -0.95 * s); ctx.closePath(); ctx.fillStyle = "#eee"; ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ======================================================================
+// Close-up views per phase (Figure 2) and charts (Figure 3)
+// ======================================================================
+const closeCv = document.getElementById("close"), chartCv = document.getElementById("charts");
+let chartMaps = [];   // for click-to-seek on charts: [{m, t0, t1}]
+
+function stripCharts(phase, specs, opts = {}) {
+  const {ctx, w, h} = setupCanvas(chartCv, specs.length * 130 + 30);
+  chartMaps = [];
+  const left = 64, right = 14, top = 22, gap = 40, ch = (h - top - 30 - gap * (specs.length - 1)) / specs.length;
+  const t0 = opts.t0 !== undefined ? opts.t0 : phase.t0, t1 = opts.t1 !== undefined ? opts.t1 : phase.t1;
+  specs.forEach((sp, k) => {
+    const rect = {x: left, y: top + k * (ch + gap), w: w - left - right, h: ch};
+    // y range from the samples inside the plotted time window only.
+    const yr = sp.yr || rangeOf(sp.series.map(s => s.y.filter((v, i) => s.t[i] >= t0 && s.t[i] <= t1)));
+    const m = axes(ctx, rect, {x0: t0, x1: t1, y0: yr[0], y1: yr[1], xtime: true, ylab: sp.ylab, xlab: k === specs.length - 1 ? "GET (hhh:mm:ss)" : ""});
+    if (sp.bands) for (const b of sp.bands) { ctx.fillStyle = b.color; const ya = m.Y(Math.min(b.y1, yr[1])), yb = m.Y(Math.max(b.y0, yr[0])); if (yb > ya) ctx.fillRect(rect.x, ya, rect.w, yb - ya); }
+    if (sp.tbands) for (const b of sp.tbands) { ctx.fillStyle = b.color; const xa = m.X(Math.max(b.t0, t0)), xb = m.X(Math.min(b.t1, t1)); if (xb > xa) { ctx.fillRect(xa, rect.y, xb - xa, rect.h); if (b.label) textAt(ctx, b.label, xa + 3, rect.y + 9, "left", "#555"); } }
+    eventMarks(ctx, m, t0, t1, phase.id, opts.marks || {});
+    for (const s of sp.series) polyline(ctx, m, s.t, s.y, s.color, s.width || 1.5, s.dash);
+    legend(ctx, rect, sp.series.map(s => [s.name, s.color, s.dash]));
+    cursorLine(ctx, m, S.t);
+    chartMaps.push({m, t0, t1});
+  });
+}
+function lerpClose(c, key, t) { return interp(c.t, c[key], t); }
+
+const CLOSE = {};
+// ---- Saturn V ascent: altitude vs downrange
+CLOSE.launch = (phase) => {
+  const c = MD.close.launch_ascent, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  const m = axes(ctx, rect, {x0: 0, x1: Math.max(...c.down) * 1.03, y0: 0, y1: Math.max(...c.alt) * 1.12, xlab: "downrange from the pad (km, along the ground)", ylab: "altitude (km)", title: "Saturn V ascent profile (SIMULATION)"});
+  const k = idxAt(c.t, S.t);
+  polyline(ctx, m, c.down, c.alt, "#aaa", 1.5, [5, 4]);
+  polyline(ctx, m, c.down, c.alt, "#222", 2.2, null, k);
+  // Simulated staging events on the curve.
+  for (const e of EVS) if (e.ph === "launch_ascent" && e.t > 0) {
+    const x = lerpClose(c, "down", e.t), y = lerpClose(c, "alt", e.t); if (!isFinite(x)) continue;
+    dot(ctx, m.X(x), m.Y(y), 3, e.t <= S.t ? "#2060b0" : "#fff", "#2060b0");
+  }
+  const x = lerpClose(c, "down", S.t), y = lerpClose(c, "alt", S.t), el = lerpClose(c, "elev", S.t), acc = lerpClose(c, "acc", S.t);
+  if (isFinite(x)) {
+    // Nose direction on the plot: scale the elevation by the plot's aspect so the icon follows the drawn curve.
+    const sx = rect.w / (m.o.x1 - m.o.x0), sy = rect.h / (m.o.y1 - m.o.y0), e = isFinite(el) ? el : 90;
+    const ang = Math.atan2(Math.cos(e * DEG) * sx, Math.sin(e * DEG) * sy);
+    icon2d(ctx, "SATURN", m.X(x), m.Y(y), ang, 26, acc > 0.05 ? 1 : 0);
+    const ev = EVS.filter(q => q.ph === "launch_ascent" && q.t <= S.t).pop();
+    textAt(ctx, "altitude " + fmtNum(y, 1) + " km, speed " + fmtNum(lerpClose(c, "speed", S.t), 3) + " km/s, thrust acceleration " + fmtNum(acc, 2) + " g, Mach " + fmtNum(lerpClose(c, "mach", S.t), 1), rect.x + 8, rect.y + 12);
+    if (ev) textAt(ctx, "last simulated event: " + ev.n + " (" + fmtGET(ev.t) + ")", rect.x + 8, rect.y + 28, "left", "#2060b0");
+  }
+  textAt(ctx, "Vertical scale is stretched; dots: simulated events (filled once passed).", rect.x + 8, rect.y + rect.h - 10, "left", "#555");
+  stripCharts(phase, [
+    {ylab: "km, km/s", series: [{name: "altitude / 100 km", t: c.t, y: c.alt.map(v => v / 100), color: "#1f77b4"}, {name: "inertial speed (km/s)", t: c.t, y: c.speed, color: "#d62728"}]},
+    {ylab: "g", series: [{name: "thrust acceleration (g)", t: c.t, y: c.acc, color: "#2ca02c"}]},
+    {ylab: "kPa, Mach", series: [{name: "dynamic pressure (kPa)", t: c.t, y: c.q, color: "#9467bd"}, {name: "Mach number", t: c.t, y: c.mach, color: "#ff7f0e"}]},
+  ], {t0: 0, t1: phase.t1, marks: {}});
+  return "Figure 2. Saturn V ascent in this project's simulation: altitude against ground distance from Launch Complex 39A. The rocket icon points along the simulated thrust direction (scaled to the plot's stretched axes). Dashed grey: rest of the simulated path.";
+};
+// ---- Ground track on a world map
+function worldMap(ctx, rect, lon0, lon1, lat0, lat1) {
+  const m = axes(ctx, rect, {x0: lon0, x1: lon1, y0: lat0, y1: lat1, xlab: "longitude (deg, east positive)", ylab: "latitude (deg)"});
+  ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+  ctx.fillStyle = "#eef3f8"; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  ctx.fillStyle = "#d9dccd"; ctx.strokeStyle = "#9a9d8a"; ctx.lineWidth = 0.7;
+  for (const poly of LAND) {
+    for (const shift of [-360, 0, 360]) {
+      ctx.beginPath();
+      for (let k = 0; k < poly.length; k += 2) { const x = m.X(poly[k] + shift), y = m.Y(poly[k + 1]); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore(); ctx.strokeStyle = "#555"; ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+  return m;
+}
+// Draw a lon/lat track, breaking at the date line.
+function trackLL(ctx, m, lon, lat, color, width, dash, from, to) {
+  ctx.save(); ctx.beginPath(); ctx.rect(m.rect.x, m.rect.y, m.rect.w, m.rect.h); ctx.clip();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+  let prev = null;
+  for (let i = from; i < to; i++) {
+    const x = m.X(lon[i]), y = m.Y(lat[i]);
+    if (prev === null || Math.abs(lon[i] - prev) > 180) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    prev = lon[i];
+  }
+  ctx.stroke(); ctx.restore();
+}
+CLOSE.groundtrack = (phase) => {
+  const c = MD.close.groundtrack, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  const m = worldMap(ctx, rect, -180, 180, -60, 60);
+  textAt(ctx, "Ground track of the Saturn V / S-IVB stack, liftoff to one hour after TLI cutoff (SIMULATION)", rect.x, rect.y - 12, "left", "#222", true);
+  const k = idxAt(c.t, S.t), tli = PH.find(p => p.id === "tli");
+  trackLL(ctx, m, c.lon, c.lat, "#999", 1, [4, 3], 0, c.t.length);
+  trackLL(ctx, m, c.lon, c.lat, "#222", 2, null, 0, k);
+  const i0 = idxAt(c.t, tli.t0), i1 = idxAt(c.t, tli.t1);
+  trackLL(ctx, m, c.lon, c.lat, "#ff8c00", 4, null, i0, Math.min(k, i1));
+  dot(ctx, m.X(c.pad.lon), m.Y(c.pad.lat), 4, "#c00"); textAt(ctx, "LC-39A", m.X(c.pad.lon) + 6, m.Y(c.pad.lat) + 8, "left", "#900");
+  const lat = lerpClose(c, "lat", S.t), lon = lerpClose(c, "lon", S.t), hh = lerpClose(c, "h", S.t);
+  if (isFinite(lat)) {
+    let lo = lon; const j = Math.min(bsearch(c.t, S.t), c.t.length - 2); if (Math.abs(c.lon[j + 1] - c.lon[j]) > 180) lo = c.lon[j];
+    dot(ctx, m.X(lo), m.Y(lat), 5, "#222", "#fff");
+    textAt(ctx, "height " + fmtNum(hh, 0) + " km", m.X(lo) + 8, m.Y(lat) - 10);
+  }
+  textAt(ctx, "orange: TLI burn (S-IVB second burn)", rect.x + 8, rect.y + rect.h - 12, "left", "#b35c00");
+  const T = c.tli;
+  const isTLI = phase.id === "tli";
+  stripCharts(phase, isTLI ? [
+    {ylab: "km", series: [{name: "altitude (km)", t: T.t, y: T.alt, color: "#1f77b4"}]},
+    {ylab: "km/s", series: [{name: "inertial speed (km/s)", t: T.t, y: T.speed, color: "#d62728"}]},
+    {ylab: "t", series: [{name: "stack mass (t)", t: T.t, y: T.mass, color: "#2ca02c"}]},
+  ] : [
+    {ylab: "km", series: [{name: "height above the WGS-84 ellipsoid (km)", t: c.t, y: c.h, color: "#1f77b4"}]},
+    {ylab: "deg", series: [{name: "latitude (deg)", t: c.t, y: c.lat, color: "#9467bd"}]},
+  ]);
+  return "Figure 2. Ground track (latitude and longitude under the vehicle) of the simulated Saturn V/S-IVB stack on Natural Earth coastlines. The parking orbit was inclined 32.5 deg [SP4029]; TLI was made over the Pacific [SP4029 Timeline: ignition GET 002:44:16]. Dashed: rest of the track shown.";
+};
+// ---- Cislunar coasts: Earth-Moon rotating plan view
+CLOSE.coast = (phase) => {
+  const c = MD.close[phase.id], {ctx, w, h} = setupCanvas(closeCv, 430);
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  // Plan view in the Earth-Moon rotating frame (x toward the Moon at each instant).
+  const dMoon = V3.norm(moonAt(S.t));
+  const asp = rect.w / rect.h, xspan = 520000, yspan = xspan / asp / 2;
+  const x0 = -60000, m = axes(ctx, rect, {x0: x0 / 1000, x1: (x0 + xspan) / 1000, y0: -yspan / 1000, y1: yspan / 1000, xlab: "x toward the Moon (1000 km)", ylab: "y (1000 km)", title: "Plan view in the Earth-Moon rotating frame (SIMULATION)"});
+  const tracks = TRACKS.filter(tr => tr.ph === phase.id || (phase.id === "translunar_coast" && tr.ph === "tli") || (phase.id === "transearth_coast" && (tr.ph === "tei" || tr.ph === "entry")));
+  for (const tr of tracks) {
+    const xs = [], ys = []; for (let i = 0; i < tr.n; i++) { xs.push(tr.R[3 * i] / 1000); ys.push(tr.R[3 * i + 1] / 1000); }
+    const col = VEH[tr.v].c2;
+    polyline(ctx, m, xs, ys, col, 1, [3, 3]);
+    polyline(ctx, m, xs, ys, col, 2.2, null, idxAt(tr.t, S.t));
+  }
+  // Earth and Moon to scale, with their names.
+  const sc = rect.w / (xspan / 1000);
+  dot(ctx, m.X(0), m.Y(0), Math.max(3, RE / 1000 * sc), "#2b5aa0"); textAt(ctx, "Earth", m.X(0), m.Y(0) + 16, "center");
+  dot(ctx, m.X(dMoon / 1000), m.Y(0), Math.max(2, RM / 1000 * sc), "#999"); textAt(ctx, "Moon (now)", m.X(dMoon / 1000), m.Y(0) + 14, "center");
+  const fv = focusVehicle(S.t);
+  if (fv) {
+    const tr = trackAt(fv, S.t), p = trackPoint(tr, "R", S.t);
+    dot(ctx, m.X(p[0] / 1000), m.Y(p[1] / 1000), 5, VEH[fv].c2, "#000");
+    textAt(ctx, VEH[fv].name, m.X(p[0] / 1000) + 8, m.Y(p[1] / 1000) - 10);
+    const rE = lerpClose(c, "rE", S.t), vE = lerpClose(c, "vE", S.t), rM = lerpClose(c, "rM", S.t);
+    textAt(ctx, "distance from Earth " + fmtNum(rE, 0) + " km, from the Moon " + fmtNum(rM, 0) + " km, speed " + fmtNum(vE, 3) + " km/s (Earth-centred inertial)", rect.x + 8, rect.y + 12);
+  }
+  textAt(ctx, "Bodies to scale. In this frame the Moon stays on the x axis, so the path shows the loop around the Moon's far side.", rect.x + 8, rect.y + rect.h - 10, "left", "#555");
+  stripCharts(phase, [
+    {ylab: "1000 km", series: [{name: "distance from Earth centre", t: c.t, y: c.rE.map(v => v / 1000), color: "#1f77b4"}, {name: "distance from Moon centre", t: c.t, y: c.rM.map(v => v / 1000), color: "#7f7f7f"}]},
+    {ylab: "km/s", series: [{name: "speed relative to Earth (inertial)", t: c.t, y: c.vE, color: "#d62728"}]},
+  ]);
+  return "Figure 2. " + (phase.id === "translunar_coast" ? "Translunar" : "Transearth") + " coast in the Earth-Moon rotating frame. Solid: flown so far; dashed: remainder. Vertical lines in Figure 3: dashed red historical events, dotted blue simulated events (midcourse corrections, separations).";
+};
+// ---- Lunar orbit phases: Moon-centred plan view with exaggerated altitude
+CLOSE.lunar = (phase) => {
+  const basis = MD.close[phase.id], {ctx, w, h} = setupCanvas(closeCv, 430);
+  const K = 4;                                       // altitude exaggeration
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  const half = RM + K * 400, asp = rect.w / rect.h;
+  const m = axes(ctx, rect, {x0: -half * asp, x1: half * asp, y0: -half, y1: half, xlab: "km (in the reference orbit plane; altitude drawn x" + K + ")", ylab: "km", title: "Moon-centred view of the orbit plane (SIMULATION)"});
+  const proj = (p) => {
+    const a = V3.dot(p, basis.e1), b = V3.dot(p, basis.e2), r = Math.hypot(a, b) || 1, R2 = RM + K * (Math.hypot(a, b, V3.dot(p, basis.e3)) - RM);
+    return [a / r * R2, b / r * R2];
+  };
+  // Day/night: Sun direction projected in the plane; Earth direction.
+  const sun = sunAt(S.t), eDir = V3.mul(V3.unit(moonAt(S.t)), -1);
+  const sa = Math.atan2(V3.dot(sun, basis.e2), V3.dot(sun, basis.e1));
+  ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+  const cx = m.X(0), cy = m.Y(0), pr = m.X(RM) - m.X(0);
+  ctx.fillStyle = "#555"; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#c9c9c4"; ctx.beginPath(); ctx.arc(cx, cy, pr, -sa - Math.PI / 2, -sa + Math.PI / 2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  const arrow = (dir, label, col) => {
+    const a = V3.dot(dir, basis.e1), b = V3.dot(dir, basis.e2), n = Math.hypot(a, b) || 1;
+    const x1 = m.X(a / n * (RM + K * 340)), y1 = m.Y(b / n * (RM + K * 340)), x2 = m.X(a / n * (RM + K * 395)), y2 = m.Y(b / n * (RM + K * 395));
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    textAt(ctx, label, x2 + (a > 0 ? 4 : -4), y2, a > 0 ? "left" : "right", col);
+  };
+  arrow(sun, "to Sun", "#b07a00"); arrow(eDir, "to Earth", "#2b5aa0");
+  const tracks = TRACKS.filter(tr => tr.ph === phase.id);
+  for (const tr of tracks) {
+    const xs = [], ys = []; for (let i = 0; i < tr.n; i++) { const q = proj([tr.M[3 * i], tr.M[3 * i + 1], tr.M[3 * i + 2]]); xs.push(q[0]); ys.push(q[1]); }
+    const k = idxAt(tr.t, S.t);
+    polyline(ctx, m, xs, ys, VEH[tr.v].c2, 1, [3, 3]);
+    const from = Math.max(0, k - 400);   // last part of the flown path, so repeated orbits stay readable
+    polyline(ctx, m, xs.slice(from, k), ys.slice(from, k), VEH[tr.v].c2, 2.2);
+  }
+  // Landing site (projected; it is close to the reference plane by design).
+  const la = MD.sites.landing_site.lat_deg * DEG, lo = MD.sites.landing_site.lon_deg * DEG;
+  const sp = matVec(transpose3(moonMatAt(S.t)), [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]);
+  const sq = proj(V3.mul(sp, RM)); dot(ctx, m.X(sq[0]), m.Y(sq[1]), 3.5, "#c00"); textAt(ctx, "Tranquility Base", m.X(sq[0]) + 6, m.Y(sq[1]) + 9, "left", "#900");
+  for (const {v, tr} of vehiclesAt(S.t)) {
+    const p = trackPoint(tr, "M", S.t); if (V3.norm(p) > 70000) continue;
+    const q = proj(p), vel = trackVel(tr, "M", S.t), q2 = proj(V3.add(p, V3.mul(vel, 30)));
+    const ang = Math.atan2(m.X(q2[0]) - m.X(q[0]), -(m.Y(q2[1]) - m.Y(q[1])));
+    const burn = burnsAt(S.t).find(b => b.veh === v);
+    icon2d(ctx, v, m.X(q[0]), m.Y(q[1]), burn ? (burn.dir > 0 ? ang : ang + Math.PI) : ang, 16, burn ? 1 : 0);
+    textAt(ctx, VEH[v].name + "  h = " + fmtNum(V3.norm(p) - RM, 1) + " km", m.X(q[0]) + 12, m.Y(q[1]) - 12, "left", VEH[v].c2);
+  }
+  textAt(ctx, "Light grey: sunlit half (Sun direction projected in this plane).", rect.x + 8, rect.y + rect.h - 10, "left", "#555");
+  // Charts: altitude of each vehicle.
+  const series = [], cols = {};
+  for (const tr of tracks) {
+    const hs = []; for (let i = 0; i < tr.n; i++) hs.push(Math.hypot(tr.M[3 * i], tr.M[3 * i + 1], tr.M[3 * i + 2]) - RM);
+    series.push({name: VEH[tr.v].name, t: tr.t, y: hs, color: VEH[tr.v].c2});
+  }
+  // One legend entry per vehicle.
+  const seen = new Set(), uniq = series.map(s => { const dup = seen.has(s.name); seen.add(s.name); return dup ? Object.assign({}, s, {name: ""}) : s; });
+  const yr = rangeOf(series.map(s => s.y.filter(v => v < 400)));
+  stripCharts(phase, [{ylab: "altitude above R_moon (km)", series: uniq.map(s => Object.assign({}, s, {y: s.y.map(v => v < 400 ? v : null)})), yr: [Math.min(0, yr[0]), yr[1]]}]);
+  return "Figure 2. " + phase.title + ". Moon-centred view looking down on the orbit plane at the start of the phase, altitude exaggerated " + K + " times. Solid: the most recent part of each simulated path; dashed: the rest of the phase. Arrows: directions to the Sun and the Earth now. Orbits are retrograde (east to west over the site), as Apollo's were.";
+};
+function transpose3(A) { return [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]]; }
+// ---- Powered descent
+CLOSE.descent = (phase) => {
+  const c = MD.close.powered_descent, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const hp = PH.find(p => p.id === "powered_descent");
+  const hPDI = histEvent("Powered descent initiation"), shift = phase.t0 - (hPDI ? hPDI.t : phase.t0);
+  const left = {x: 64, y: 24, w: (w - 110) * 0.58, h: h - 70}, right = {x: 64 + (w - 110) * 0.58 + 46, y: 24, w: (w - 110) * 0.42, h: h - 70};
+  const rng = c.range.map(v => v / 1000), alt = c.alt.map(v => v / 1000);
+  const m1 = axes(ctx, left, {x0: Math.max(...rng) * 1.02, x1: -2, y0: 0, y1: 16.5, xlab: "range to the landing site (km)", ylab: "altitude (km)", title: "Whole descent (SIMULATION)"});
+  // Program bands along the path.
+  const k = idxAt(c.t, S.t);
+  const progCol = ["#1f77b4", "#2ca02c", "#d62728"], progName = ["P63-like braking", "P64-like approach", "P66-like terminal descent"];
+  for (let p = 0; p < 3; p++) {
+    const xs = rng.map((v, i) => c.prog[i] === p ? v : null), ys = alt.map((v, i) => c.prog[i] === p ? v : null);
+    polyline(ctx, m1, xs, ys, progCol[p], 1, [3, 3]); polyline(ctx, m1, xs, ys, progCol[p], 2.5, null, k);
+  }
+  legend(ctx, left, progName.map((n, i) => [n, progCol[i]]), {x: left.x + 10, y: left.y + left.h - 130});
+  const m2 = axes(ctx, right, {x0: 8, x1: -0.3, y0: 0, y1: 2.6, xlab: "range to the landing site (km)", ylab: "", title: "Approach and landing (zoom)"});
+  for (let p = 0; p < 3; p++) {
+    const xs = rng.map((v, i) => c.prog[i] === p ? v : null), ys = alt.map((v, i) => c.prog[i] === p ? v : null);
+    polyline(ctx, m2, xs, ys, progCol[p], 1, [3, 3]); polyline(ctx, m2, xs, ys, progCol[p], 2.5, null, k);
+  }
+  dot(ctx, m2.X(0), m2.Y(0), 4, "#c00"); textAt(ctx, "target", m2.X(0), m2.Y(0) - 10, "center", "#900");
+  const r = lerpClose(c, "range", S.t) / 1000, a = lerpClose(c, "alt", S.t) / 1000, pitch = lerpClose(c, "pitch", S.t), thr = lerpClose(c, "thr", S.t);
+  if (isFinite(r)) {
+    const end = S.t >= phase.t1 - 0.5;
+    // Thrust axis tilted back against the direction of travel (toward the left of these reversed-x plots).
+    // Motion is to the right on these plots (range decreases); the thrust axis leans back, to the left.
+    for (const [m, sz] of [[m1, 22], [m2, 26]]) icon2d(ctx, "LM", m.X(r), m.Y(a), isFinite(pitch) ? -pitch * DEG : 0, sz, end ? 0 : thr);
+    const prog = Math.round(lerpClose(c, "prog", S.t));
+    const yb = left.y + left.h - 76;
+    textAt(ctx, (end ? "TOUCHDOWN  " : progName[prog] + "  ") + "alt " + fmtNum(a * 1000, 0) + " m, range " + fmtNum(r, 2) + " km", left.x + 8, yb, "left", "#111", true);
+    textAt(ctx, "throttle " + fmtNum(100 * thr, 0) + " %, thrust " + fmtNum(pitch, 0) + " deg from vertical", left.x + 8, yb + 15);
+    textAt(ctx, "vertical speed " + fmtNum(lerpClose(c, "vz", S.t), 1) + " m/s, horizontal " + fmtNum(lerpClose(c, "vh", S.t), 1) + " m/s", left.x + 8, yb + 30);
+    textAt(ctx, "LM mass " + fmtNum(lerpClose(c, "mass", S.t), 0) + " kg, " + fmtNum(S.t - phase.t0, 0) + " s since PDI (Apollo 11: 756 s to engine stop)", left.x + 8, yb + 45);
+  }
+  // Historical alarms and calls, re-timed by time since PDI (historical PDI -> simulated PDI).
+  const hist = EVH.filter(e => e.ph === "powered_descent");
+  const histNow = hist.filter(e => e.t + shift <= S.t).pop();
+  if (histNow) textAt(ctx, "HISTORICAL, same time after PDI: " + histNow.n + " (GET " + fmtGET(histNow.t) + ")", left.x + 8, left.y + left.h - 14, "left", "#7a1010", true);
+  const tb = [];
+  for (let i = 1; i < c.t.length; i++) if (c.prog[i] !== c.prog[i - 1]) tb.push(c.t[i]);
+  const bands = [{t0: phase.t0, t1: tb[0] || phase.t1, color: "rgba(31,119,180,0.06)", label: "P63"}, {t0: tb[0] || phase.t1, t1: tb[1] || phase.t1, color: "rgba(44,160,44,0.08)", label: "P64"}, {t0: tb[1] || phase.t1, t1: phase.t1, color: "rgba(214,39,40,0.08)", label: "P66"}];
+  stripCharts(phase, [
+    {ylab: "throttle (%)", yr: [0, 105], bands: [{y0: 65, y1: 92.5, color: "rgba(0,0,0,0.07)"}], tbands: bands,
+     series: [{name: "throttle", t: c.t, y: c.thr.map(v => v * 100), color: "#111"}, {name: "guidance demand", t: c.t, y: c.thrd.map(v => v * 100), color: "#ff7f0e", dash: [4, 3]}]},
+    {ylab: "deg", tbands: bands, series: [{name: "thrust angle from vertical (deg)", t: c.t, y: c.pitch, color: "#9467bd"}]},
+    {ylab: "km, m/s", tbands: bands, series: [{name: "altitude (km)", t: c.t, y: alt, color: "#1f77b4"}, {name: "vertical speed / 10 (m/s)", t: c.t, y: c.vz.map(v => v / 10), color: "#d62728"}]},
+  ], {marks: {histShift: shift}});
+  return "Figure 2. Powered descent in this project's simulation (reconstructed P63/P64-style guidance, simplified terminal phase), in the landing-site frame. The LM icon is tilted by the simulated thrust angle; plume length follows the throttle. Figure 3: grey band = the 65-92.5 % throttle region the descent engine avoided; dashed red lines = Apollo 11's alarms, program changes and fuel calls, shifted from the historical PDI (GET " + (hPDI ? fmtGET(hPDI.t) : "n/a") + ") to the simulated PDI so they line up by time since ignition. The simulated descent is " + fmtNum(phase.t1 - phase.t0, 0) + " s long, the real one 756 s, so late events fall after simulated touchdown.";
+};
+// ---- LM ascent
+CLOSE.ascent = (phase) => {
+  const c = MD.close.lm_ascent, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  const m = axes(ctx, rect, {x0: 0, x1: Math.max(...c.down) * 1.03, y0: 0, y1: Math.max(...c.alt) * 1.25, xlab: "downrange over the surface (km)", ylab: "altitude (km)", title: "LM ascent stage powered ascent (SIMULATION)"});
+  const k = idxAt(c.t, S.t);
+  polyline(ctx, m, c.down, c.alt, "#aaa", 1.5, [4, 3]); polyline(ctx, m, c.down, c.alt, VEH.LM_AS.c2, 2.4, null, k);
+  const x = lerpClose(c, "down", S.t), y = lerpClose(c, "alt", S.t), p = lerpClose(c, "pitch", S.t);
+  if (isFinite(x)) {
+    const sx = rect.w / (m.o.x1 - m.o.x0), sy = rect.h / (m.o.y1 - m.o.y0), e = isFinite(p) ? p : 90;
+    icon2d(ctx, "LM_AS", m.X(x), m.Y(y), Math.atan2(Math.cos(e * DEG) * sx, Math.sin(e * DEG) * sy), 24, S.t < phase.t1 - 0.5 ? 1 : 0);
+    textAt(ctx, "altitude " + fmtNum(y, 2) + " km, radial rate " + fmtNum(lerpClose(c, "vr", S.t), 1) + " m/s, horizontal " + fmtNum(lerpClose(c, "vh", S.t), 0) + " m/s, thrust " + fmtNum(p, 0) + " deg above horizontal", rect.x + 8, rect.y + 12);
+  }
+  dot(ctx, m.X(0), m.Y(0), 4, "#c00"); textAt(ctx, "Tranquility Base", m.X(0) + 6, m.Y(0) - 10, "left", "#900");
+  textAt(ctx, "Vertical scale stretched. The icon points along the simulated thrust direction.", rect.x + 8, rect.y + 28, "left", "#555");
+  stripCharts(phase, [
+    {ylab: "km", series: [{name: "altitude (km)", t: c.t, y: c.alt, color: "#1f77b4"}]},
+    {ylab: "m/s", series: [{name: "horizontal velocity", t: c.t, y: c.vh, color: "#d62728"}, {name: "radial velocity x 10", t: c.t, y: c.vr.map(v => v * 10), color: "#2ca02c"}]},
+    {ylab: "deg", series: [{name: "thrust above horizontal (deg)", t: c.t, y: c.pitch, color: "#9467bd"}]},
+  ]);
+  return "Figure 2. LM ascent from Tranquility Base to orbit insertion in this project's simulation: vertical rise, then pitch-over and a guided climb to the insertion target (reconstructed from the description in TN D-6846). Historical liftoff was at GET 124:22:00.8 [SP4029]; the simulated liftoff time is chosen by the rendezvous planner.";
+};
+// ---- Rendezvous in LVLH
+CLOSE.rendezvous = (phase) => {
+  const c = MD.close.rendezvous, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const rect = {x: 64, y: 24, w: w - 84, h: h - 70};
+  const k = idxAt(c.t, S.t);
+  // Zoom out early (hundreds of km behind), zoom in for the terminal phase.
+  const rNow = lerpClose(c, "range", S.t);
+  const span = clamp((isFinite(rNow) ? rNow : 500) * 1.4, 4, 520);
+  const asp = rect.w / rect.h;
+  const along = lerpClose(c, "along", S.t), rad = lerpClose(c, "rad", S.t);
+  const cxv = isFinite(along) ? along / 2 : 0, cyv = isFinite(rad) ? rad / 2 : 0;
+  const m = axes(ctx, rect, {x0: cxv - span * asp / 2, x1: cxv + span * asp / 2, y0: cyv - span / 2, y1: cyv + span / 2, xlab: "along-track position relative to the CSM (km, + ahead)", ylab: "radial (km, + up)", title: "Eagle relative to Columbia (LVLH frame, SIMULATION)"});
+  polyline(ctx, m, c.along, c.rad, "#aaa", 1, [4, 3]); polyline(ctx, m, c.along, c.rad, VEH.LM_AS.c2, 2.2, null, k);
+  for (const b of MD.burns) if (b.ph === "rendezvous" && b.dv > 0.05) {
+    const x = lerpClose(c, "along", b.t0), y = lerpClose(c, "rad", b.t0); if (!isFinite(x)) continue;
+    dot(ctx, m.X(x), m.Y(y), 4, b.t0 <= S.t ? "#ff8c00" : "#fff", "#b35c00"); textAt(ctx, b.name, m.X(x) + 6, m.Y(y) + 10, "left", "#b35c00");
+  }
+  icon2d(ctx, "CSM", m.X(0), m.Y(0), -Math.PI / 2, 18, 0); textAt(ctx, "Columbia (CSM)", m.X(0) + 10, m.Y(0) - 14, "left", VEH.CSM.c2);
+  if (isFinite(along)) {
+    const burn = burnsAt(S.t).find(b => b.veh === "LM_AS");
+    icon2d(ctx, "LM_AS", m.X(along), m.Y(rad), Math.PI / 2, 18, burn ? 1 : 0);
+    textAt(ctx, "range " + fmtNum(rNow, rNow < 10 ? 2 : 0) + " km, range rate " + fmtNum(lerpClose(c, "rdot", S.t), 1) + " m/s, elevation of the CSM above the LM horizon " + fmtNum(lerpClose(c, "elev", S.t), 1) + " deg", rect.x + 8, rect.y + 12);
+  }
+  textAt(ctx, "The view rescales with range. Orange dots: simulated burns (CSI, CDH, TPI, corrections, braking).", rect.x + 8, rect.y + rect.h - 10, "left", "#555");
+  stripCharts(phase, [
+    {ylab: "km", series: [{name: "range (km)", t: c.t, y: c.range, color: "#1f77b4"}]},
+    {ylab: "m/s", series: [{name: "range rate (m/s)", t: c.t, y: c.rdot, color: "#d62728"}]},
+    {ylab: "deg", bands: [{y0: 26.3, y1: 26.9, color: "rgba(255,140,0,0.4)"}], series: [{name: "elevation angle (deg); TPI at 26.6 deg", t: c.t, y: c.elev, color: "#9467bd"}]},
+  ]);
+  return "Figure 2. Rendezvous in the CSM-centred local-vertical/local-horizontal frame: the LM starts below and behind Columbia, raises its orbit with CSI, makes it coelliptic 15 n mi below with CDH, and starts the intercept with TPI when the CSM is 26.6 deg above its horizon [FG, PK]. This is the concentric (coelliptic) sequence Apollo 11 flew [SP4029].";
+};
+// ---- Entry
+CLOSE.entry = (phase) => {
+  const c = MD.close.entry, {ctx, w, h} = setupCanvas(closeCv, 430);
+  const left = {x: 64, y: 24, w: (w - 110) * 0.6, h: h - 70}, right = {x: 64 + (w - 110) * 0.6 + 46, y: 24, w: (w - 110) * 0.4, h: (h - 70) * 0.62};
+  const m = axes(ctx, left, {x0: Math.max(...c.rtg) * 1.02, x1: -20, y0: 0, y1: 130, xlab: "range to the splashdown target (km)", ylab: "altitude (km)", title: "Entry: altitude against range to go (SIMULATION)"});
+  const k = idxAt(c.t, S.t);
+  polyline(ctx, m, c.rtg, c.alt, "#aaa", 1, [4, 3]); polyline(ctx, m, c.rtg, c.alt, VEH.CM.c2, 2.4, null, k);
+  for (const e of EVS) if (e.ph === "entry") { const x = lerpClose(c, "rtg", e.t), y = lerpClose(c, "alt", e.t); if (isFinite(x)) dot(ctx, m.X(x), m.Y(y), 3, e.t <= S.t ? "#2060b0" : "#fff", "#2060b0"); }
+  const x = lerpClose(c, "rtg", S.t), y = lerpClose(c, "alt", S.t);
+  if (isFinite(x)) {
+    icon2d(ctx, "CM", m.X(x), m.Y(y), -Math.PI / 2 - 0.35, 16, 0);
+    const ev = EVS.filter(q => q.ph === "entry" && q.t <= S.t).pop();
+    textAt(ctx, "altitude " + fmtNum(y, 1) + " km, Earth-relative speed " + fmtNum(lerpClose(c, "v", S.t), 3) + " km/s, load " + fmtNum(lerpClose(c, "g", S.t), 2) + " g", left.x + 8, left.y + 12);
+    if (ev) textAt(ctx, "last simulated event: " + ev.n, left.x + 8, left.y + 28, "left", "#2060b0");
+  }
+  // Bank-angle dial: lift vector direction seen from behind the CM.
+  const bank = lerpClose(c, "bank", S.t), bankc = lerpClose(c, "bankc", S.t);
+  const dc = {x: right.x + right.w * 0.3, y: right.y + right.h * 0.55}, rr = Math.min(right.w * 0.25, right.h * 0.38);
+  textAt(ctx, "Bank angle (lift vector, view from behind)", right.x, right.y - 4, "left", "#111", true);
+  ctx.strokeStyle = "#555"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(dc.x, dc.y, rr, 0, 2 * Math.PI); ctx.stroke();
+  textAt(ctx, "lift up", dc.x, dc.y - rr - 8, "center", "#555"); textAt(ctx, "lift down", dc.x, dc.y + rr + 8, "center", "#555");
+  const arrowB = (b, col, wd, dash) => { if (!isFinite(b)) return; ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(dc.x, dc.y); ctx.lineTo(dc.x + rr * Math.sin(b * DEG), dc.y - rr * Math.cos(b * DEG)); ctx.stroke(); ctx.setLineDash([]); };
+  arrowB(bankc, "#ff7f0e", 2, [4, 3]); arrowB(bank, "#111", 3);
+  textAt(ctx, "actual " + fmtNum(bank, 0) + " deg", dc.x + rr + 10, dc.y - 8, "left", "#111");
+  textAt(ctx, "commanded " + fmtNum(bankc, 0) + " deg", dc.x + rr + 10, dc.y + 8, "left", "#b35c00");
+  textAt(ctx, "commanded L/D " + fmtNum(lerpClose(c, "ld", S.t), 2), dc.x + rr + 10, dc.y + 24, "left", "#333");
+  // Ground track inset near the splashdown point.
+  const inset = {x: right.x, y: right.y + right.h + 34, w: right.w, h: h - 70 - right.h - 34 + 24 - 24};
+  // The entry crosses the date line, so longitudes are shown on 0..360 deg east.
+  const E360 = v => (v < 0 ? v + 360 : v), lonE = c.lon.map(E360), tl = E360(c.target.lon), al = E360(c.actual.lon);
+  const mm = worldMap(ctx, inset, Math.min(...lonE) - 1, Math.max(...lonE, tl) + 1, Math.min(...c.lat, c.target.lat) - 2, Math.max(...c.lat, c.target.lat) + 2);
+  mm.rect && textAt(ctx, "ground track (longitude east, 0-360 deg)", inset.x, inset.y - 8, "left", "#333");
+  trackLL(ctx, mm, lonE, c.lat, "#999", 1, [3, 3], 0, lonE.length); trackLL(ctx, mm, lonE, c.lat, VEH.CM.c2, 2, null, 0, k);
+  dot(ctx, mm.X(tl), mm.Y(c.target.lat), 4, "#c00"); dot(ctx, mm.X(al), mm.Y(c.actual.lat), 3, "#7a1010");
+  textAt(ctx, "target / Apollo 11 splash", mm.X(tl) - 6, mm.Y(c.target.lat) + 12, "right", "#900");
+  stripCharts(phase, [
+    {ylab: "g", series: [{name: "sensed load (g)", t: c.t, y: c.g, color: "#d62728"}]},
+    {ylab: "deg", series: [{name: "bank angle (deg)", t: c.t, y: c.bank, color: "#111"}, {name: "bank command (deg)", t: c.t, y: c.bankc, color: "#ff7f0e", dash: [4, 3]}]},
+    {ylab: "km", series: [{name: "altitude (km)", t: c.t, y: c.alt, color: "#1f77b4"}]},
+  ]);
+  return "Figure 2. Command module entry with the reconstructed Apollo 11 entry guidance (Colossus 2A) in this project's simulation. Left: altitude against range to the target; dots: simulated events (0.05 g, up-control, final phase, roll reversals, parachutes). Upper right: bank angle; the CM steers by rolling its offset lift vector. Lower right: ground track near the target (13.32 N, 169.17 W [70FM30]) and the historical splashdown (13.30 N, 169.15 W [SP4029]).";
+};
+
+// ======================================================================
+// Timeline (piecewise mapping so short phases are reachable)
+// ======================================================================
+const TL = (() => {
+  const cv = document.getElementById("timeline");
+  const durs = PH.map(p => Math.max(1, p.t1 - p.t0)), raw = durs.map(d => Math.sqrt(d));
+  let wts = raw.map(r => r / raw.reduce((a, b) => a + b, 0)); wts = wts.map(x => Math.max(x, 0.035)); const sw = wts.reduce((a, b) => a + b, 0); wts = wts.map(x => x / sw);
+  const U = [0]; for (const x of wts) U.push(U[U.length - 1] + x);
+  function tToU(t) { const i = phaseIndexAt(clamp(t, T_START, T_END)); const p = PH[i]; return U[i] + (U[i + 1] - U[i]) * clamp((t - p.t0) / (p.t1 - p.t0), 0, 1); }
+  function uToT(u) { u = clamp(u, 0, 1); let i = 0; while (i < PH.length - 1 && u > U[i + 1]) i++; const p = PH[i]; return p.t0 + (p.t1 - p.t0) * (u - U[i]) / (U[i + 1] - U[i]); }
+  const short = {launch_ascent: "Launch", earth_parking_orbit: "Earth orbit", tli: "TLI", translunar_coast: "Translunar coast", lunar_orbit_insertion: "LOI",
+    lunar_orbit_predescent: "Lunar orbit, DOI", powered_descent: "Descent", lunar_surface: "On the surface", lm_ascent: "Ascent", rendezvous: "Rendezvous",
+    lunar_orbit_postdocking: "Docked", tei: "TEI", transearth_coast: "Transearth coast", entry: "Entry"};
+  function draw() {
+    const {ctx, w, h} = setupCanvas(cv, 92), X = u => 4 + u * (w - 8), y0 = 34, y1 = 58;
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    PH.forEach((p, i) => {
+      ctx.fillStyle = i === S.phaseIdx ? "#f1e7c4" : (i % 2 ? "#f2f2f2" : "#e4e4e4"); ctx.fillRect(X(U[i]), y0, X(U[i + 1]) - X(U[i]), y1 - y0);
+      ctx.strokeStyle = "#999"; ctx.strokeRect(X(U[i]), y0, X(U[i + 1]) - X(U[i]), y1 - y0);
+      ctx.save(); ctx.beginPath(); ctx.rect(X(U[i]) + 1, y0, X(U[i + 1]) - X(U[i]) - 2, y1 - y0); ctx.clip();
+      ctx.fillStyle = "#222"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(short[p.id] || p.id, (X(U[i]) + X(U[i + 1])) / 2, (y0 + y1) / 2); ctx.restore();
+    });
+    for (const b of MD.burns) if (b.t1 > b.t0 && b.dv > 0) { ctx.fillStyle = "#ff8c00"; const a = X(tToU(b.t0)), c = X(tToU(b.t1)); ctx.fillRect(a, y1 - 5, Math.max(2, c - a), 5); }
+    ctx.strokeStyle = "#7a1010"; ctx.lineWidth = 1;
+    for (const e of EVH) { const x = X(tToU(e.t)); ctx.beginPath(); ctx.moveTo(x, 14); ctx.lineTo(x, y0); ctx.stroke(); }
+    ctx.strokeStyle = "#2060b0";
+    for (const e of EVS) { const x = X(tToU(e.t)); ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + 18); ctx.stroke(); }
+    ctx.fillStyle = "#7a1010"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("historical events", 6, 1);
+    ctx.fillStyle = "#2060b0"; ctx.textBaseline = "bottom"; ctx.fillText("simulated events", 6, h - 1);
+    const xc = X(tToU(S.t)); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xc, 10); ctx.lineTo(xc, h - 12); ctx.stroke();
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.moveTo(xc - 5, 10); ctx.lineTo(xc + 5, 10); ctx.lineTo(xc, 17); ctx.closePath(); ctx.fill();
+  }
+  function uFromEvent(e) { const r = cv.getBoundingClientRect(); return (e.clientX - r.left - 4) / (r.width - 8); }
+  let dragging = false;
+  cv.addEventListener("pointerdown", e => { dragging = true; cv.setPointerCapture(e.pointerId); setTime(uToT(uFromEvent(e))); });
+  cv.addEventListener("pointermove", e => {
+    if (dragging) setTime(uToT(uFromEvent(e)));
+    const r = cv.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left, tip = document.getElementById("tip");
+    const list = y < 34 ? EVH : (y > 58 ? EVS : []);
+    let best = null, bd = 6;
+    for (const ev of list) { const d = Math.abs(4 + tToU(ev.t) * (r.width - 8) - x); if (d < bd) { bd = d; best = ev; } }
+    if (best) { tip.style.display = "block"; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; tip.textContent = (y < 34 ? "HISTORICAL " : "SIMULATION ") + fmtGET(best.t) + "  " + best.n; }
+    else tip.style.display = "none";
+  });
+  cv.addEventListener("pointerup", () => { dragging = false; });
+  cv.addEventListener("pointerleave", () => { document.getElementById("tip").style.display = "none"; });
+  return {draw, tToU, uToT};
+})();
+
+// ======================================================================
+// Side panels
+// ======================================================================
+function panelHTML(phaseId, kind) {
+  const el = document.querySelector('#panelStore section[data-phase="' + phaseId + '"][data-kind="' + kind + '"]');
+  return el ? el.innerHTML : "<p>No text for this phase.</p>";
+}
+function eventsHTML(phase) {
+  const li = (e, kind) => '<li data-t="' + e.t + '" class="' + (e.t <= S.t ? "past" : "future") + '"><span class="tag ' + kind + '">' + (kind === "hist" ? "HIST" : "SIM") + '</span><span class="evt">' + fmtGET(e.t) + "</span>" + esc(e.n)
+    + (e.d ? ' <span class="small">' + esc(e.d) + "</span>" : "") + (e.src ? ' <span class="src">[' + esc(e.src) + "]</span>" : "") + "</li>";
+  const h = EVH.filter(e => e.ph === phase.id), s = EVS.filter(e => e.ph === phase.id);
+  return "<h2>Events in this phase</h2><p class='small'>Click an event to move there. Historical events sit at their historical GET; the simulation's timing differs by up to a few minutes (see the Simulation vs history tab).</p>"
+    + "<h3><span class='tag hist'>HISTORICAL</span> Apollo 11</h3><ul class='ev'>" + (h.map(e => li(e, "hist")).join("") || "<li>none listed</li>") + "</ul>"
+    + "<h3><span class='tag sim'>SIMULATION</span> this project's run</h3><ul class='ev'>" + (s.map(e => li(e, "sim")).join("") || "<li>none</li>") + "</ul>";
+}
+function resultsHTML(phase) {
+  const sb = MD.summary.burns.filter(b => b.phase_id === phase.id);
+  let html = "<h2>Simulation vs history: " + esc(phase.title) + "</h2>";
+  html += "<p class='small'><span class='tag sim'>SIMULATION</span> GET " + fmtGET(phase.t0) + " to " + fmtGET(phase.t1) + " (" + fmtNum((phase.t1 - phase.t0) / 3600, 2) + " h)."
+    + (phase.h0 !== null && phase.h0 !== undefined ? " <span class='tag hist'>HISTORICAL</span> events in this phase span GET " + fmtGET(phase.h0) + " to " + fmtGET(phase.h1) + "." : "") + "</p>";
+  if (sb.length) {
+    html += "<table><tr><th>Burn</th><th>ignition GET sim / hist</th><th>duration (s) sim / hist</th><th>&Delta;v (m/s) sim / hist</th><th>propellant (kg) sim / hist</th></tr>";
+    for (const b of sb) html += "<tr><td>" + esc(b.name) + "</td><td>" + fmtGET(b.get_ignition_s) + " / " + (b.hist_get_ignition_s !== null ? fmtGET(b.hist_get_ignition_s) : "n/a") + "</td><td>" + fmtNum(b.duration_s, 1) + " / " + fmtNum(b.hist_duration_s, 1)
+      + "</td><td>" + fmtNum(b.dv_mps, 1) + " / " + fmtNum(b.hist_dv_mps, 1) + "</td><td>" + fmtNum(b.propellant_kg, 0) + " / " + fmtNum(b.hist_propellant_kg, 0) + "</td></tr>";
+    html += "</table><p class='small'>Historical values from SP-4029 (&Delta;v converted from ft/s, propellant = weight before minus weight after); n/a where SP-4029 gives no value. Simulated &Delta;v is the achieved inertial velocity change.</p>";
+  }
+  // Metrics that the phase reported with a historical counterpart (key with "_hist").
+  const mt = phase.metrics || {}, pairs = [];
+  for (const k in mt) if (k.indexOf("_hist") >= 0) { const base = k.replace("_hist", ""); if (base in mt) pairs.push([base, mt[base], mt[k]]); }
+  if (pairs.length) {
+    html += "<h3>Phase metrics with a historical value</h3><table><tr><th>metric (unit in the name)</th><th>simulation</th><th>history</th></tr>";
+    for (const [k, a, b] of pairs) html += "<tr><td class='l'>" + esc(k.replace(/_/g, " ")) + "</td><td>" + fmtNum(a, Math.abs(a) < 100 ? 3 : 1) + "</td><td>" + fmtNum(b, Math.abs(b) < 100 ? 3 : 1) + "</td></tr>";
+    html += "</table>";
+  }
+  const te = phase.target_errors || {};
+  if (Object.keys(te).length) {
+    html += "<h3>Targeting errors at the end of the phase (SIMULATION)</h3><table>";
+    for (const k in te) html += "<tr><td class='l'>" + esc(k.replace(/_/g, " ")) + "</td><td>" + fmtNum(te[k], Math.abs(te[k]) < 10 ? 3 : 1) + "</td></tr>";
+    html += "</table>";
+  }
+  const me = phase.mass_end_kg || {};
+  if (Object.keys(me).length) {
+    html += "<h3>Masses at the end of the phase (SIMULATION, kg)</h3><table>";
+    for (const k in me) html += "<tr><td class='l'>" + esc(VEH[k] ? VEH[k].name : k) + "</td><td>" + fmtNum(me[k], 0) + "</td></tr>";
+    html += "</table>";
+  }
+  const hs = MD.summary.handoffs.filter(x => x.from === phase.id);
+  if (hs.length) {
+    html += "<h3>Hand-off to the next phase</h3><table><tr><th>to</th><th>position (m)</th><th>velocity (m/s)</th><th>mass (kg)</th></tr>";
+    for (const x of hs) html += "<tr><td>" + esc(x.to) + "</td><td>" + fmtNum(x.position_m, 3) + "</td><td>" + fmtNum(x.velocity_mps, 4) + "</td><td>" + fmtNum(x.mass_kg, 3) + "</td></tr>";
+    html += "</table><p class='small'>Largest difference between this phase's end state and the next phase's start state over all vehicles.</p>";
+  }
+  if (phase.solver && phase.solver[0] !== null && phase.solver[0] !== undefined) html += "<p class='small'>Solver log entries: " + phase.solver[0] + ", failures: " + phase.solver[1] + ".</p>";
+  if (phase.notes) html += "<h3>Model notes from the simulation</h3><p class='small'>" + esc(phase.notes) + "</p>";
+  return html;
+}
+function renderSide(force) {
+  const phase = PH[S.phaseIdx];
+  if (force) {
+    document.getElementById("tab-history").innerHTML = panelHTML(phase.id, "history");
+    document.getElementById("tab-gnc").innerHTML = panelHTML(phase.id, "gnc");
+    document.getElementById("tab-results").innerHTML = resultsHTML(phase);
+    document.getElementById("tab-about").innerHTML = panelHTML("all", "about");
+  }
+  document.getElementById("tab-events").innerHTML = eventsHTML(phase);
+  // Mark the most recent event in the events list.
+  const lis = [...document.querySelectorAll("#tab-events li[data-t]")];
+  let cur = null; for (const li of lis) if (Number(li.dataset.t) <= S.t) cur = li;
+  if (cur) cur.classList.add("cur");
+}
+document.getElementById("sidePane").addEventListener("click", e => {
+  const li = e.target.closest("li[data-t]"); if (li) setTime(Number(li.dataset.t));
+  const a = e.target.closest("[data-goto]"); if (a) { e.preventDefault(); setTime(Number(a.dataset.goto)); }
+});
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  S.tab = b.dataset.tab;
+  for (const x of document.querySelectorAll("#tabs button")) x.classList.toggle("on", x === b);
+  for (const k of ["history", "gnc", "results", "events", "about"]) document.getElementById("tab-" + k).style.display = k === S.tab ? "block" : "none";
+});
+
+// ======================================================================
+// Banner: the latest historical event within the last stretch of time
+// ======================================================================
+function bannerText() {
+  const ph = PH[S.phaseIdx];
+  const lastH = EVH.filter(e => e.t <= S.t).pop(), lastS = EVS.filter(e => e.t <= S.t).pop();
+  let html = "";
+  if (lastH) html += "<span class='tag hist'>HISTORICAL</span> " + fmtGET(lastH.t) + " " + esc(lastH.n) + (lastH.d ? ": <span class='small'>" + esc(lastH.d) + "</span>" : "") + " <span class='src'>[" + esc(lastH.src) + "]</span>";
+  if (lastS) html += "<br><span class='tag sim'>SIMULATION</span> " + fmtGET(lastS.t) + " " + esc(lastS.n) + (lastS.d ? ": <span class='small'>" + esc(lastS.d) + "</span>" : "");
+  const burns = burnsAt(S.t);
+  if (burns.length) html += "<br><b>Engine burning (simulation):</b> " + burns.map(b => esc(b.name) + " (" + esc(b.eng) + ", " + fmtNum(S.t - b.t0, 0) + " of " + fmtNum(b.t1 - b.t0, 0) + " s)").join("; ");
+  return html;
+}
+
+// ======================================================================
+// Main update loop
+// ======================================================================
+let drawQueued = false, lastSideT = -1e9;
+function requestDraw() { if (!drawQueued) { drawQueued = true; requestAnimationFrame(frame); } }
+function applyDirector(force) {
+  const ph = PH[S.phaseIdx], d = DIRECTOR[ph.id];
+  if (!d || (!S.auto && !force)) return;
+  S.mode = d[0]; S.focus = d[1]; S.cam.dist = d[2]; S.cam.el = d[3];
+  // Azimuth: look from the sunlit side, 35 deg off the Sun line.
+  const sun = matVec(frameRot(S.mode, S.t), sunAt(S.t));
+  S.cam.az = Math.atan2(sun[1], sun[0]) / DEG - 35;
+  document.getElementById("frameSel").value = S.mode; document.getElementById("focusSel").value = S.focus;
+}
+function setTime(t) {
+  S.t = clamp(t, T_START, T_END);
+  const pi = phaseIndexAt(S.t);
+  if (pi !== S.phaseIdx) { S.phaseIdx = pi; applyDirector(false); renderSide(true); lastSideT = S.t; }
+  requestDraw();
+}
+function frame(now) {
+  drawQueued = false;
+  if (S.playing) {
+    const dt = Math.min(0.1, (now - (S.lastFrame || now)) / 1000);
+    let rate;
+    if (S.speed === "auto") {
+      const ph = PH[S.phaseIdx]; rate = Math.max(1, (ph.t1 - ph.t0) / (AUTO_SECONDS[ph.id] || 40));
+      const b = burnsAt(S.t); if (b.length) rate = Math.min(rate, Math.max(1, Math.min(...b.map(x => (x.t1 - x.t0) / 12))));
+    } else rate = Number(S.speed);
+    const nt = S.t + rate * dt;
+    if (nt >= T_END) { S.playing = false; document.getElementById("btnPlay").textContent = "Play"; }
+    setTime(nt);
+  }
+  S.lastFrame = now;
+  const ph = PH[S.phaseIdx];
+  document.getElementById("clock").textContent = "GET " + fmtGET(S.t);
+  document.getElementById("utc").textContent = fmtUTC(S.t);
+  document.getElementById("phaseName").textContent = "Phase " + (S.phaseIdx + 1) + " of " + PH.length + ": " + ph.title;
+  const sl = document.getElementById("phaseSlider"); if (document.activeElement !== sl) sl.value = Math.round(1000 * (S.t - ph.t0) / (ph.t1 - ph.t0));
+  TL.draw();
+  view3d.update();
+  const cap = CLOSE[ph.view](ph);
+  document.getElementById("capClose").textContent = cap;
+  document.getElementById("capCharts").textContent = "Figure 3. Time histories for this phase from the simulation. Black vertical line: current time. Dashed red: historical events" + (ph.view === "descent" ? " (shifted to the simulated PDI)" : " at their historical GET") + "; dotted blue: simulated events. Click a chart to move in time.";
+  document.getElementById("banner").innerHTML = bannerText();
+  if (Math.abs(S.t - lastSideT) > (ph.t1 - ph.t0) / 200 || !S.playing) { renderSide(false); lastSideT = S.t; }
+  if (S.playing) requestDraw();
+}
+
+// Controls.
+document.getElementById("btnPlay").addEventListener("click", () => {
+  S.playing = !S.playing; if (S.playing && S.t >= T_END) setTime(0);
+  document.getElementById("btnPlay").textContent = S.playing ? "Pause" : "Play"; S.lastFrame = 0; requestDraw();
+});
+document.getElementById("speed").addEventListener("change", e => { S.speed = e.target.value; });
+document.getElementById("btnNextPh").addEventListener("click", () => setTime(PH[Math.min(PH.length - 1, S.phaseIdx + 1)].t0 + (S.phaseIdx + 1 < PH.length ? 0.01 : 0)));
+document.getElementById("btnPrevPh").addEventListener("click", () => { const ph = PH[S.phaseIdx]; setTime(S.t - ph.t0 > 5 ? ph.t0 + 0.01 : PH[Math.max(0, S.phaseIdx - 1)].t0 + 0.01); });
+const ALL_EV = EVH.concat(EVS).map(e => e.t).sort((a, b) => a - b);
+document.getElementById("btnNextEv").addEventListener("click", () => { const n = ALL_EV.find(x => x > S.t + 0.5); if (n !== undefined) setTime(n + 0.01); });
+document.getElementById("btnPrevEv").addEventListener("click", () => { const p = ALL_EV.filter(x => x < S.t - 0.5).pop(); if (p !== undefined) setTime(p + 0.01); });
+document.getElementById("phaseSlider").addEventListener("input", e => { const ph = PH[S.phaseIdx]; setTime(ph.t0 + (ph.t1 - ph.t0) * Number(e.target.value) / 1000 - (Number(e.target.value) === 1000 ? 0.01 : 0)); });
+document.getElementById("autoView").addEventListener("change", e => { S.auto = e.target.checked; if (S.auto) applyDirector(true); requestDraw(); });
+document.getElementById("frameSel").addEventListener("change", e => { S.mode = e.target.value; S.auto = false; document.getElementById("autoView").checked = false; requestDraw(); });
+document.getElementById("focusSel").addEventListener("change", e => { S.focus = e.target.value; S.auto = false; document.getElementById("autoView").checked = false; requestDraw(); });
+document.getElementById("pathSel").addEventListener("change", e => { S.path = e.target.value; requestDraw(); });
+document.getElementById("showLabels").addEventListener("change", e => { S.labels = e.target.checked; requestDraw(); });
+document.getElementById("btnResetView").addEventListener("click", () => { applyDirector(true); requestDraw(); });
+chartCv.addEventListener("pointerdown", e => {
+  const r = chartCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const c of chartMaps) { const R = c.m.rect; if (x >= R.x && x <= R.x + R.w && y >= R.y - 5 && y <= R.y + R.h + 5) { setTime(c.t0 + (x - R.x) / R.w * (c.t1 - c.t0)); return; } }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  if (e.key === "ArrowRight") document.getElementById("btnNextEv").click();
+  if (e.key === "ArrowLeft") document.getElementById("btnPrevEv").click();
+});
+window.addEventListener("resize", requestDraw);
+
+// Start: a hash like #t=369500 opens at that GET (useful for links and checks).
+(function start() {
+  const m = /t=(-?[0-9.]+)/.exec(location.hash);
+  setTime(m ? Number(m[1]) : 0);
+  if (S.phaseIdx === phaseIndexAt(S.t)) { applyDirector(true); renderSide(true); }
+  requestDraw();
+})();
+</script>
+</body>
+</html>

@@ -381,3 +381,14 @@ P5. **No crew or executive modelling**: no 1201/1202 alarms, no manual P66 or la
     redesignation, no landing radar. Historical events are shown alongside, labelled historical.
 P6. **Historical propellant per burn** = difference of SP-4029 printed weights before and after the
     maneuver, which includes any RCS and consumables used in between.
+
+## Mission walkthrough (`interactive/mission.html`, mission Phase 4)
+
+Display choices only; none of them changes simulation output.
+
+- W1. Tracks entirely within 70,000 km of the Moon are stored Moon-centred, the rest Earth-centred, in km rounded to 0.1 km.
+- W2. Between stored samples, coast paths are drawn with cubic Hermite interpolation from the stored positions and velocities, densified until each chord sweeps at most 3° about the Earth or the Moon. The current position is linear between those points.
+- W3. Moon, Sun, Earth rotation angle and Moon orientation are tabulated every 1,200 s with the simulation's own ephemeris and frame functions; the page interpolates the Moon with 4-point Lagrange (error below 0.5 km, `tests/test_mission_html.py`), the rest linearly.
+- W4. Spacecraft are drawn enlarged at a constant apparent size. Attitude follows the simulated thrust direction in Saturn ascent (thrust elevation channel), powered descent (thrust angle from vertical) and LM ascent (thrust angle above horizontal); in other burns the vehicle points along or against its velocity according to the sign of the burn's velocity change, and during coasts along the velocity. These attitudes are illustrative.
+- W5. In the descent close-up, historical events are shifted by (simulated PDI − historical PDI) so they line up by time since ignition. Everywhere else historical events are at their historical GET.
+- W6. The lunar-orbit close-up exaggerates altitude 4 times; the coast close-up uses the Earth-Moon rotating frame (x toward the Moon, z along the Moon's orbital angular momentum).
