@@ -238,7 +238,9 @@ class MinFuelProblem:
         """Solve once. Returns a Plan (check plan.ok). Inputs documented on the class."""
         self._set_params(r0, v0, m0, t_rel, a_ext, surface_normal, surface_offset, glide_mask)
         try:
-            self.problem.solve(solver=SOLVER, **SOLVER_OPTS)
+            # SCIPY canonicalisation backend: the default C++ backend does not support
+            # this parameterised problem and would warn on every solve before falling back.
+            self.problem.solve(solver=SOLVER, canon_backend=cp.SCIPY_CANON_BACKEND, **SOLVER_OPTS)
             status = self.problem.status
         except cp.SolverError as exc:  # counted as a failure by the caller
             status = f"solver_error: {exc}"
