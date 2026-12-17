@@ -276,3 +276,55 @@ E9. **Other vehicles at EI.** Any vehicle other than the CM in the start
 E10. **Target.** 13.32° N, 169.17° W on the WGS-84 ellipsoid (70-FM-30),
     rotated with the Earth by the guidance's own time-to-go estimate, as in
     the flight program.
+
+## Mission 2B (lunar surface, LM ascent, rendezvous, post-docking, TEI)
+
+Derivation and equations: `docs/derivation_2B_lm_ascent_rendezvous_tei.md`.
+
+MB1. **LM fixed on the surface** at its touchdown point in MCMF (no surface
+    dynamics). The descent stage is left there at liftoff and no longer tracked.
+MB2. **Perfect navigation** for every guidance and targeting computation:
+    the true state and the simulation's own gravity models are used (no
+    rendezvous radar, sextant or ground-tracking errors).
+MB3. **Ascent guidance is a reconstruction** from the TN D-6846 description
+    (vertical rise to 40 ft/s, then linear-acceleration guidance with
+    t_go from velocity to be gained), not the LUMINARY code. Steering is
+    frozen for the last 4 s. Guidance cycle 2 s, RK4 step 0.2 s.
+MB4. **Liftoff time** is chosen so that Δh at CDH is 15 n mi and TPI falls
+    9,276.1 s after insertion (the Apollo 11 interval). The historical
+    choice also involved lighting at TPI, which is not modelled.
+MB5. **Engine values** (APS and SPS effective Isp, LM RCS and SM RCS
+    thrust) are derived from SP-4029 Δv, weights and durations, so they
+    include attitude-control propellant and any inconsistency in the
+    printed numbers. RCS Isp 290 s is unverified.
+MB6. **Rendezvous burns** are planned impulsively with two-body conics and
+    flown as constant-thrust, fixed-attitude RCS burns centred on the
+    impulsive time; every maneuver is re-planned from the simulated state.
+MB7. **Terminal braking** uses this project's range-rate schedule from
+    1 n mi and a continuous duty cycle in place of RCS pulses.
+MB8. **Docking** is a momentum-conserving join of two point masses when
+    their centres are 1 m apart; the LM is the active vehicle to the end
+    (historically the CSM performed the final docking).
+MB9. **The CSM is passive** in every 2B phase except its own separation burn
+    and TEI; no CSM rendezvous backup or plane-change burns.
+MB10. **Crew and sample transfer** is not modelled as a mass move: the
+    ascent stage keeps ≈ 250 lb that historically moved to the CSM, and the
+    CSM mass at TEI is correspondingly low. `module_masses()` counts that
+    mass as ascent-stage "propellant", so the ascent stage's remaining
+    propellant after docking (187 kg in the reference run) includes it.
+MB11. **Separation burn direction** (radially upward) is a design choice;
+    SP-4029 gives only its size.
+MB12. **TEI** is a fixed-attitude, in-plane SPS burn; the ignition GET is
+    chosen by geometry against the reconstructed historical departure
+    (`reference.tei_cutoff_state`), and Δv meets the EI flight-path angle
+    and longitude. The EI latitude and time follow from the CSM orbit
+    plane. With the constructed reference CSM orbit the plane is 5.1° from
+    the historical departure plane, so EI is 7.3° farther south and 45 min
+    later than history. SPS thrust 20,500 lbf with the derived Isp gives a
+    burn 4 % longer than SP-4029 prints.
+MB13. **Coast to EI for TEI targeting** uses three legs (20 s Moon-centred,
+    60 s and 5 s Earth-centred); EI is the radial height above WGS-84 equal
+    to 400,000.72 ft (differs from the geodetic height by metres).
+MB14. **The reference CSM orbit is constructed** (`touchdown_state`, M11);
+    the absolute GETs of the 2B results and the TEI geometry change when
+    Phase 3 chains the 2A orbit.

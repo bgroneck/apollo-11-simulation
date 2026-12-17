@@ -137,6 +137,12 @@ from the Virtual AGC transcription on GitHub; the NASA documents through a
 web-fetch tool (text extraction of scans, so table values are approximate).
 Derivation and per-equation citations: `docs/derivation_2C_entry.md`.
 
+## Mission 2B (lunar surface, LM ascent, rendezvous, post-docking, TEI)
+
+Derivation: `docs/derivation_2B_lm_ascent_rendezvous_tei.md`. Documents read
+on 2026-12-17 through a web-fetch tool (text extraction; page numbers as
+extracted).
+
 ### Sources used
 
 | Id | Document | Used for |
@@ -145,6 +151,10 @@ Derivation and per-equation citations: `docs/derivation_2C_entry.md`.
 | 70FM30 | (already listed above) sections 1, 3, 4, 4.1, 5.1.1–5.1.4, 6.1, 6.2, Table I | Apollo 11 L/D 0.282, event times, max g, altitudes, ranges, target and splashdown, comparison values |
 | HILLJE69 | E. R. Hillje, *Entry Aerodynamics at Lunar Return Conditions Obtained from the Flight of Apollo 4 (AS-501)*, NASA, Oct 1969 ([NTRS 19690029435](https://ntrs.nasa.gov/api/citations/19690029435/downloads/19690029435.pdf)), symbols list | CM reference area 129.35 ft² |
 | SP4029 | (already listed above) Selected Mission Weights, Timeline | CM weights at entry, drogue, main deploy, landing; drogue and splashdown GETs |
+
+| TND6846 | F. V. Bennett, *Apollo Experience Report: Mission Planning for Lunar Module Descent and Ascent*, NASA TN D-6846, 1972 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa-tnd-6846pt.1.pdf)), pp. 13–14, fig. 14 | ascent targets and guidance description |
+| FG | MSC, *Mission F and G Lunar Orbit, vol. 1: Techniques*, 1969 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19750065857_mission-f+g-lunar-orbit-vol1-techniques-19690507.pdf)), sec. 2 p. 2-6, sec. 4.10, 4.13, 4.15 | rendezvous planning rules |
+| PK | NASA, *Apollo 11 Press Kit*, 1969 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PressKit.pdf)) | APS and SPS thrust; planned rendezvous (15 n mi, 26.6°) |
 
 ### Values and models
 
@@ -163,3 +173,29 @@ Derivation and per-equation citations: `docs/derivation_2C_entry.md`.
 | Mean Earth radius for distances | 6,371,008.8 m | [UNVERIFIED: from model knowledge] | `phases/entry.py` miss and range metrics |
 | Splashdown target | 13.32° N, 169.17° W | 70FM30 §6.1 | `phases/entry.py` |
 | Historical comparison values | `ENTRY_HISTORY` in `phases/entry.py` | 70FM30 and SP4029, section per value | metrics, derivation §7 |
+
+| APS thrust | 3,500 lbf = 15,568.8 N, constant, not throttleable | PK; TND6846 p. 13 | `lm_ascent.APS_THRUST_N` |
+| APS effective Isp | Δv / (g0 ln(m0/mf)) with SP-4029 ascent Δv 6,070.1 ft/s, 10,776.6 → 5,928.6 lb: 315.7 s | derived from SP4029 | `lm_ascent.APS_ISP_S` |
+| Insertion targets | 60,000 ft altitude, 32.2 ft/s radial rate, 5,535.6 ft/s inertial speed, CSM plane | TND6846 pp. 13–14, fig. 14 | `lm_ascent.insertion_targets` |
+| Vertical rise | until radial rate 40 ft/s | TND6846 p. 13 | `lm_ascent.VERTICAL_RISE_VR_MPS` |
+| Insertion guidance | linear acceleration command (E-guidance form `A = 6Δr/t² − 2Δv/t`), t_go from velocity to be gained | structure: TND6846 p. 13–14; equations: Cherry 1964 [UNVERIFIED: from model knowledge], checked by exact integration (test) | `lm_ascent.AscentGuidance` |
+| Ascent guidance cycle | 2 s | [UNVERIFIED: from model knowledge] | `lm_ascent.GUIDANCE_PERIOD_S` |
+| LM RCS translation thrust | m Δv / Δt of the SP-4029 CSI: 891 N | derived from SP4029 | `rendezvous.LM_RCS_THRUST_N` |
+| LM RCS Isp | 290 s | [UNVERIFIED: from model knowledge] | `rendezvous.LM_RCS_ISP_S` |
+| CSI time | insertion + 51 min | FG sec. 2 p. 2-6 | `rendezvous.CSI_AFTER_INSERTION_S` |
+| CDH time | 180° of LM travel after CSI | FG sec. 2 ("half an LM orbit") | `rendezvous.RendezvousPhase` |
+| Coelliptic Δh | 15 n mi | FG sec. 2; PK | `rendezvous.DELTA_H_M` |
+| TPI elevation angle | 26.6° | FG sec. 2, 4.10; PK | `rendezvous.TPI_ELEVATION_RAD` |
+| TPI transfer | 130° of CSM travel | FG sec. 2 p. 2-6 | `rendezvous.TPI_TRANSFER_RAD` |
+| MCC times | TPI + 15 min, TPI + 30 min | FG sec. 2 p. 2-6 | `rendezvous.MCC_AFTER_TPI_S` |
+| Planned TPI time | insertion + 9,276.1 s (Apollo 11 actual interval) | SP4029 (outcome used as a planning input) | `rendezvous.TPI_AFTER_INSERTION_S` |
+| Coelliptic velocity, time of travel, elevation angle | equations in the derivation doc sec. 3 | standard two-body results [UNVERIFIED: from model knowledge]; unit-tested against Kepler propagation | `rendezvous.py` |
+| Braking law and gates | v_cmd = −clip(R/200 s, 0.15, 9.3 m/s) along the line of sight, from 1 n mi | this project's design (FG sec. 4.15 gives no gate values) | `rendezvous.BrakingLaw` |
+| Jettison and separation times | docking + 2:06:31.2, docking + 2:27:01.0 | SP4029 timeline intervals | `postdocking.py` |
+| Separation burn | 2.2 ft/s, 7.2 s; radial direction | size SP4029; direction this project's choice | `postdocking.py` |
+| SM RCS thrust | m Δv / Δt of the separation burn: 1,567 N | derived from SP4029 | `postdocking.SM_RCS_THRUST_N` |
+| SM RCS Isp | 290 s | [UNVERIFIED: from model knowledge] | `postdocking.SM_RCS_ISP_S` |
+| SPS thrust | 20,500 lbf = 91,188 N | PK | `tei.SPS_THRUST_N` |
+| SPS effective Isp | SP-4029 TEI Δv 3,279 ft/s, 36,965.7 → 26,792.7 lb: 316.6 s | derived from SP4029 | `tei.SPS_ISP_S` |
+| TEI steering | fixed inertial attitude (P40 cross-product steering not modelled) | simplification; P40 description [UNVERIFIED: from model knowledge] | `tei.fly_tei` |
+| TEI targets | EI inertial flight-path angle −6.48°, longitude 171.9603° E | 70FM30 sec. 3 (BET) | `tei.ei_targets` |
