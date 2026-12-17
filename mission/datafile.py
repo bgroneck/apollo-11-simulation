@@ -36,7 +36,7 @@ from mission.contract import PHASES
 from mission.ephemeris import moon_state, sun_state
 
 SCHEMA_NAME = "apollo-mission-data"
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 _ROUND = {"t_s": 3, "r_m": 1, "v_mps": 3, "mass_kg": 3}
 
