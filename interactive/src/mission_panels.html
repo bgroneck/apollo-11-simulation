@@ -1,0 +1,441 @@
+<!--
+Panel text for interactive/mission.html, one <section> per phase and kind.
+data-phase = phase_id from the mission data file; data-kind = history | gnc; plus one "all"/"about" section.
+Conventions: every historical statement carries a source id in [brackets] (list in the "about" section);
+statements from general knowledge carry the UNVERIFIED tag; descriptions of this project's models carry the
+SIMULATION or RECONSTRUCTED tag. Keep the text plain and technical.
+-->
+
+<!-- ================================================================ 1 launch -->
+<section data-phase="launch_ascent" data-kind="history">
+<h2>Launch and ascent to Earth orbit</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Range zero was 13:32:00 UTC on 16 July 1969 (09:32 EDT) at Kennedy Space Center
+Launch Complex 39A <span class="src">[SP4029 Summary]</span>. The crew: Neil A. Armstrong (commander), Michael Collins (command module pilot),
+Edwin E. "Buzz" Aldrin Jr. (lunar module pilot) <span class="src">[SP4029 Summary]</span>.
+The launch vehicle was Saturn V SA-506 carrying CSM-107 <i>Columbia</i> and LM-5 <i>Eagle</i> <span class="src">[SP4029 Summary]</span>.</p>
+<p>Key ascent events <span class="src">[SP4029 Ascent Phase, Timeline]</span>: Mach 1 at 66.3 s, maximum dynamic pressure at 83.0 s,
+S-IC centre engine cutoff at 135 s (to limit acceleration), first-stage cutoff and separation at about 162 s, S-II centre engine cutoff at 461 s,
+S-II cutoff and separation at about 549 s, S-IVB first burn from 552 s to 699 s, and Earth orbit insertion at 709 s (GET 000:11:49)
+into a 100.4 x 98.9 n mi orbit inclined 32.521 deg. The flight azimuth was 72.058 deg <span class="src">[SP4029 Summary]</span>.</p>
+</div>
+<div class="box-sim">
+<p><span class="tag sim">SIMULATION</span> The simulated Saturn V lifts off from the pad state at GET 0 and is steered to the SP-4029 insertion
+state. It reaches orbit about 8 s later than the real vehicle (S-IVB cutoff 706.9 s vs 699.3 s); the plane matches to 0.001 deg and the
+radius to 12 m. Max-Q comes at 75 s (history 83 s) and Mach 1 at 64 s (66 s). The difference in the S-IVB burn is attributed to the generic drag
+table and the J-2 specific impulse, neither of which is from a Saturn source (docs/derivation_2A_ascent.md section 6).</p>
+</div>
+</section>
+
+<section data-phase="launch_ascent" data-kind="gnc">
+<h2>GNC: Saturn V ascent</h2>
+<h3>Who flew the rocket</h3>
+<p><span class="tag hist">HISTORICAL</span> The Saturn V was guided by its own computer in the Instrument Unit, not by the spacecraft's AGC.
+The first stage flew a pre-programmed (open-loop) pitch program; from S-II ignition the upper stages flew the Iterative Guidance Mode (IGM),
+a closed-loop law that recomputes the steering to reach the insertion target <span class="src">[AS506EVAL]</span>.
+<span class="tag unv">UNVERIFIED</span> The Instrument Unit's Launch Vehicle Digital Computer (LVDC) navigated with an inertial platform (ST-124-M)
+and ran guidance about once every 2 s; the crew could monitor but the spacecraft's computer only backed it up.</p>
+<h3>Guidance law (upper stages)</h3>
+<p><span class="tag unv">UNVERIFIED</span> The IGM thrust direction has the "linear tangent" form, optimal for a vacuum, flat-Earth, uniform-gravity problem:</p>
+<span class="eq">tan(pitch) = A + B t        (similarly for yaw)
+u(t) ∝ x̂ + (A + B τ) ŷ + (C + D τ) ẑ,   τ = t - t_ESC</span>
+<p><span class="tag recon">RECONSTRUCTED</span> This project uses that form with x̂ downrange, ŷ radial at the aim point and ẑ the target orbit normal.
+The four coefficients are found by Newton shooting so that, at the cutoff that gives the target speed, the radius, flight-path angle and orbit plane
+match the SP-4029 insertion state. The coefficients are re-solved every 10 s and frozen in the last 40 s, like the IGM's terminal freeze
+(docs/derivation_2A_ascent.md section 4). All 51 solves of the nominal run converged.</p>
+<h3>First stage</h3>
+<p><span class="tag sim">SIMULATION</span> Vertical rise for 12 s, a linear pitch-over by a kick angle toward the 72.058 deg azimuth, then a zero-angle-of-attack gravity turn.
+The single parameter (kick 1.339 deg) is solved so the flight-path angle at first-stage cutoff equals SP-4029's 19.114 deg. This is a simplification of the real tabulated pitch program.</p>
+<h3>Navigation and control</h3>
+<p><span class="tag sim">SIMULATION</span> Perfect navigation (the guidance sees the true state). Point-mass vehicle: thrust direction is commanded directly, with no attitude dynamics,
+engine gimbal or control loop. Fixed-step RK4 at 0.2 s (S-IC) and 0.5 s (upper stages); guidance every 2 s with zero-order hold.</p>
+<h3>Equations of motion</h3>
+<span class="eq">dr/dt = v
+dv/dt = a_grav(r) + a_drag + T u / m        a_grav: Earth point mass + J2 + Moon + Sun
+dm/dt = -mdot
+a_drag = -(1/2) ρ(h) |v_rel| C_D(M) A / m · v_rel,   v_rel = v - ω_E × r</span>
+</section>
+
+<!-- ================================================================ 2 parking orbit -->
+<section data-phase="earth_parking_orbit" data-kind="history">
+<h2>Earth parking orbit</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Apollo 11 coasted for about one and a half revolutions in a 100.4 x 98.9 n mi parking orbit (period 88.18 min)
+while the crew and Mission Control checked out the spacecraft and the S-IVB <span class="src">[SP4029 Earth Orbit Phase]</span>.
+TLI ignition came at GET 002:44:16.2 <span class="src">[SP4029 Timeline]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> The stack coasts 1.73 revolutions in the n-body model (Earth with J2, Moon, Sun) from the simulated insertion to the historical TLI ignition time.
+S-IVB venting and attitude-control thrusting are not modelled.</p></div>
+</section>
+<section data-phase="earth_parking_orbit" data-kind="gnc">
+<h2>GNC: parking orbit</h2>
+<p><span class="tag hist">HISTORICAL</span> Ground tracking by the Manned Space Flight Network was the primary navigation source for Apollo; onboard optical sightings were the backup
+<span class="src">[AFJ_NAV]</span>. Mission Control uplinked state vectors to the spacecraft computer <span class="src">[AFJ_NAV]</span>.</p>
+<p><span class="tag unv">UNVERIFIED</span> In Earth orbit the crew realigned the spacecraft's inertial platform (program P52) with star sightings through the sextant and telescope,
+and the TLI targets were loaded into the Saturn's Instrument Unit from the ground.</p>
+<h3>Model</h3>
+<span class="eq">a = -μ_E r/|r|³ + a_J2(r) + Σ μ_B [ (s_B - r)/|s_B - r|³ - s_B/|s_B|³ ],  B = Moon, Sun
+a_J2 = -(3/2) J2 μ_E R² / r⁵ [ (1 - 5 (r·k)²/r²) r + 2 (r·k) k ]</span>
+<p><span class="tag sim">SIMULATION</span> RK4 with a 10 s step, which keeps the position error against an exact Kepler orbit near 0.1 m per revolution (framework test).
+The Moon and Sun come from analytic ephemerides (ERFA moon98, epv00), checked against JPL Horizons to about 12 km for the Moon.</p>
+</section>
+
+<!-- ================================================================ 3 TLI -->
+<section data-phase="tli" data-kind="history">
+<h2>Translunar injection (TLI)</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> The S-IVB restarted over the Pacific at GET 002:44:16.2 and burned 346.83 s, adding 10,008.1 ft/s (3,050 m/s)
+<span class="src">[SP4029 Timeline]</span>. The post-TLI orbit had C3 of about -1.49 km²/s² and eccentricity 0.975 <span class="src">[AS506EVAL Table 4-2]</span>:
+a long ellipse reaching out to the Moon's distance.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Simulated TLI burns 341.8 s and achieves 3,195 m/s. The in-plane result (C3 -1.474, e 0.9757) matches history closely, but the
+design needs an out-of-plane component of -441 m/s, about twice the historical plane change. This is open finding F1 in the mission report: the root cause
+is not isolated; the leading suspect is the lunar-orbit arrival target (simulated lunar orbit inclination 4.5 deg against about 1.25 deg
+<span class="tag unv">UNVERIFIED</span>).</p></div>
+</section>
+<section data-phase="tli" data-kind="gnc">
+<h2>GNC: TLI</h2>
+<p><span class="tag hist">HISTORICAL</span> TLI was flown by the Saturn's Instrument Unit with the same Iterative Guidance Mode used for the ascent, with targets for the
+translunar ellipse instead of a circular orbit <span class="src">[AS506EVAL]</span>.</p>
+<h3>Targeting in this project</h3>
+<p><span class="tag recon">RECONSTRUCTED</span> Two steps (docs/derivation_2A_translunar.md section 4):</p>
+<ol>
+<li>Impulsive design: an LVLH Δv at mid-burn is solved by Newton shooting through the full n-body coast so that perilune altitude, perilune time and the
+landing site's crossrange at touchdown hit their targets: <span class="eq">g(p) = [ h_p - h_T,  t_p - t_T,  crossrange ] = 0</span></li>
+<li>Flight: the S-IVB flies the linear-tangent law toward the design's conic (energy, eccentricity, plane, perigee direction), with cutoff on specific energy.</li>
+</ol>
+<p>Two solution families exist (passing either side of the Moon). The retrograde-orbit family is chosen, as Apollo's lunar orbits were retrograde.</p>
+</section>
+
+<!-- ================================================================ 4 translunar coast -->
+<section data-phase="translunar_coast" data-kind="history">
+<h2>Translunar coast</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> At GET 003:15:23 Collins separated <i>Columbia</i> from the S-IVB, turned around and docked with <i>Eagle</i>
+at 003:24:03.7; the joined spacecraft then extracted the LM from the S-IVB <span class="src">[SP4029 Timeline]</span>. An SPS evasive manoeuvre at 004:40:01.7
+moved away from the S-IVB, which later used its remaining propellant and APS to go onto a lunar slingshot trajectory <span class="src">[SP4029 Timeline]</span>.</p>
+<p>Only one translunar midcourse correction was needed: an SPS burn of 3.13 s (20.9 ft/s) at GET 026:44:58.6 <span class="src">[SP4029 Timeline]</span>. The planned
+first correction was cancelled <span class="src">[AFJ_NAV]</span>. During the coast Collins made cislunar navigation sightings (P23) and platform alignments (P52),
+used as a backup to ground tracking <span class="src">[AFJ_NAV]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Transposition and docking are events only (no relative motion). The evasive burn is a finite SPS burn
+(direction assumed radial). At each midcourse slot the correction is re-targeted through the full n-body coast to the same arrival targets as TLI; only MCC-2 is executed,
+as on the real flight (3.9 m/s simulated vs 6.4 m/s historical); the others are computed and reported as cancelled.</p></div>
+</section>
+<section data-phase="translunar_coast" data-kind="gnc">
+<h2>GNC: cislunar navigation and midcourse corrections</h2>
+<h3>Navigation</h3>
+<p><span class="tag hist">HISTORICAL</span> The primary method was ground tracking over the radio link; Mission Control kept the reference state vector and uplinked it
+<span class="src">[AFJ_NAV]</span>. The onboard backup was program P23: the CMP measured the angle between a star and the Earth's (or Moon's) horizon with the sextant;
+each mark updated the computer's six-component state vector <span class="src">[AFJ_NAV]</span>.</p>
+<p><span class="tag hist">HISTORICAL</span> Onboard coasting navigation integrated the state with Encke's method (only the deviation from a conic is integrated numerically),
+using a third-order Runge-Kutta-Nystrom scheme, and incorporated each measurement as a linear correction weighted by an error-transition (covariance-type)
+matrix, i.e. a recursive (Kalman-type) update <span class="src">[TND6741 pp. 2-5]</span>:</p>
+<span class="eq">x⁺ = x⁻ + w (q_measured - q_predicted)        w: weighting vector from the error matrix
+Encke:  r = r_conic(t) + δ(t),   δ'' = a_perturbing + (μ/r_c³) r_c - (μ/r³) r</span>
+<h3>Midcourse targeting</h3>
+<p><span class="tag recon">RECONSTRUCTED</span> In this project each correction solves for an LVLH Δv by Newton shooting through the n-body coast to perilune
+(same arrival targets as TLI). Real corrections were computed on the ground and voiced or uplinked to the crew; the SPS burn itself was flown by the CM computer.</p>
+<h3>Coast model</h3>
+<p><span class="tag sim">SIMULATION</span> Restricted n-body (Earth with J2, Moon, Sun), RK4, Earth-centred beyond 66,000 km from the Moon and Moon-centred inside;
+the switch changes only the integration origin, not the physics. Patched conics are not used.</p>
+</section>
+
+<!-- ================================================================ 5 LOI -->
+<section data-phase="lunar_orbit_insertion" data-kind="history">
+<h2>Lunar orbit insertion (LOI)</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> LOI-1 was made behind the Moon, out of radio contact, at GET 075:49:50.4: an SPS burn of 357.53 s (2,917.5 ft/s)
+into a 169.7 x 60.0 n mi orbit <span class="src">[SP4029 Timeline]</span>. Two revolutions later LOI-2, a 16.88 s burn at 080:11:36.8, made the orbit 66.1 x 54.5 n mi
+<span class="src">[SP4029 Timeline]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> LOI-1 876 m/s (history 889 m/s) to an orbit that matches SP-4029's apsides to 0.3 m; LOI-2 42 m/s (history 48 m/s).
+The difference in LOI-2 is consistent with the point-mass Moon: the real orbit had to allow for the uneven lunar gravity field (mascons), which this model does not have.</p></div>
+</section>
+<section data-phase="lunar_orbit_insertion" data-kind="gnc">
+<h2>GNC: LOI with the SPS</h2>
+<p><span class="tag hist">HISTORICAL</span> The burn parameters were computed on the ground from tracking and passed to the crew before loss of signal; the burn behind the Moon
+was executed by the command module computer and the crew without contact with Earth <span class="src">[SP4029 Timeline]</span>.
+<span class="tag unv">UNVERIFIED</span> The CMC flew SPS burns with program P40, which steered the thrust to null the "velocity to be gained" vector (cross-product steering)
+and cut off the engine when it reached zero.</p>
+<span class="eq">v_g = v_required - v          steer so that  d(v_g)/dt ∥ -v_g   (cross-product steering)
+cutoff when |v_g| → 0</span>
+<p><span class="tag sim">SIMULATION</span> Finite SPS burns at the historical ignition times, attitude held in LVLH. LOI-1: three unknowns (LVLH Δv), three targets
+(perilune, apolune, site crossrange); LOI-2: two in-plane unknowns, targets the SP-4029 apsides. The arrival perilune was raised by the 11.1 km the finite burn loses,
+a calibration measured once in this chain (docs/ASSUMPTIONS.md).</p>
+</section>
+
+<!-- ================================================================ 6 predescent -->
+<section data-phase="lunar_orbit_predescent" data-kind="history">
+<h2>Lunar orbit, undocking and descent orbit insertion</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Armstrong and Aldrin entered <i>Eagle</i>; the LM undocked at GET 100:12:00 and Collins made a small separation burn at 100:39:53
+<span class="src">[SP4029 Timeline]</span>. Behind the Moon, the descent engine fired for 30 s at 101:36:14 (DOI), lowering perilune to about 8 n mi ahead of the landing site
+<span class="src">[SP4029 Timeline; MSC00171 section 5.1]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> DOI is targeted so that the next perilune is the descent scenario's PDI point (15.24 km altitude, 480 km uprange) with zero site crossrange
+at the historical landing time. Simulated DOI starts 3 min 49 s later than history and needs 19.9 m/s (history 23.3 m/s). Simulated PDI is at GET 102:35:40, 2 min 35 s after the real one.</p></div>
+</section>
+<section data-phase="lunar_orbit_predescent" data-kind="gnc">
+<h2>GNC: preparing for descent</h2>
+<p><span class="tag hist">HISTORICAL</span> The LM's computer (the LGC, running the Luminary program) and the CM's computer (Colossus) were the same AGC hardware with different software.
+The LM inertial platform could be aligned with its alignment optical telescope; alignments defined the platform orientation (REFSMMAT) from two star sightings,
+accurate enough for a safe landing but marginal for precision landing <span class="src">[TND6741 p. 7]</span>.</p>
+<p><span class="tag sim">SIMULATION</span> DOI: unknowns ignition time, along-track and out-of-plane Δv; targets at the next perilune (altitude, arc to the site, crossrange at PDI + 756.39 s).
+The LM DPS fires at 10 % for 15 s and then 40 % <span class="tag unv">UNVERIFIED</span>.</p>
+</section>
+
+<!-- ================================================================ 7 powered descent -->
+<section data-phase="powered_descent" data-kind="history">
+<h2>Powered descent and landing</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Powered descent initiation (PDI), descent engine ignition in program P63, was at GET 102:33:05 <span class="src">[SP4029 Timeline]</span>.
+The landing radar locked on at 102:38:04 ("We got good lock-on") <span class="src">[ALSJ_LANDING]</span>.</p>
+<p><b>Program alarms.</b> At 102:38:26 Armstrong called "Program Alarm", and at 102:38:30 "It's a 1202" <span class="src">[ALSJ_LANDING]</span>.
+At 102:38:53 CAPCOM Charlie Duke: "We're Go on that alarm"; the guidance officer Steve Bales had judged that the alarm did not endanger the landing
+<span class="src">[ALSJ_LANDING]</span>. A 1201 followed at 102:42:19 and more 1202s later <span class="src">[ALSJ_LANDING; SP4029 Timeline]</span>.</p>
+<p>The alarms meant executive overflow: a 1202 that no "core set" (the 12-word block each scheduled job needs) was free, a 1201 that no VAC area was free; the computer then
+restarted and re-established only its essential jobs (descent steering, display updates), dropping the spurious ones, a recovery MIT had tested extensively
+<span class="src">[ALSJ_ALARMS]</span>. The spurious work came from the rendezvous radar: its switch setting caused jobs that processed radar data that was not really there
+<span class="src">[ALSJ_ALARMS; ALSJ_LANDING]</span>; the radar interface could take up to about 15 % of the computer's time <span class="src">[MIT_EYLES]</span>.
+(The ALSJ commentary describes the switch as in Slew; the MIT article as in auto-track; the checklist had specified the wrong position <span class="src">[ALSJ_LANDING; MIT_EYLES]</span>.)</p>
+<p><b>Approach and manual landing.</b> P64 (approach phase) started at 102:41:35 <span class="src">[ALSJ_LANDING]</span>. The computer was taking <i>Eagle</i> toward a boulder field
+near West crater; at about 102:43:22 Armstrong switched to P66 (rate of descent) and flew on manually, past the boulders, to a clear area
+<span class="src">[ALSJ_LANDING]</span>. Aldrin called altitude and rates. The descent propellant quantity light came on at 102:44:31 with 5.6 % left, starting a 94 s countdown
+to the "Bingo" call; Duke called "60 seconds" at 102:45:02 and "30 seconds" at 102:45:31 <span class="src">[ALSJ_LANDING]</span>.</p>
+<p>"Contact Light" at 102:45:40 (20:17:40 UTC, 20 July 1969), engine stop at 102:45:43 <span class="src">[ALSJ_LANDING]</span>. SP-4029 gives the landing at 20:17:39 UTC
+at 0.67408 N, 23.47297 E in Mare Tranquillitatis, after 756.39 s of powered descent <span class="src">[SP4029 Summary, Timeline]</span>. <i>Eagle</i> landed about 6.6 km (4 miles) long of
+the planned point ("We ended up three miles long", Armstrong) <span class="src">[ALSJ_LANDING]</span>, with about 770 lb of propellant left (100 lb unusable)
+<span class="src">[ALSJ_LANDING via the reference file]</span>. Then: "Houston, Tranquility Base here. The <i>Eagle</i> has landed." <span class="tag unv">UNVERIFIED</span> (quotation not checked in the excerpt read).</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> The simulated LM flies the project's reconstructed P63/P64 guidance and a simplified automatic terminal descent (no pilot, no
+redesignation, no alarms). It lands 688 s after PDI, 5.6 m from its target, with about 826 kg of descent propellant left (Apollo 11: about 349 kg, 770 lb). The difference is expected:
+Armstrong flew a long manual approach past the boulder field, which the automatic simulation does not need to do, and the simulation's targets were designed here, not taken from Luminary.
+The historical alarms and calls are drawn on Figure 3 by time since PDI for orientation only.</p></div>
+<p>Fly this phase yourself in the separate minigame: <a href="lander_game.html">lander_game.html</a> (starts at the P64 high gate, with an optional P64-style guidance cue).</p>
+</section>
+<section data-phase="powered_descent" data-kind="gnc">
+<h2>GNC: Apollo lunar descent guidance</h2>
+<h3>Phases</h3>
+<p><span class="tag hist">HISTORICAL</span> <b>P63 braking</b> from ignition (typically about 492 km slant range) to a terminus near "high gate"; <b>P64 approach</b>, about 146 s,
+pitched so the crew could see the landing area, during which the commander could redesignate the landing site with the hand controller while the LPD angle was shown on the DSKY;
+<b>P66 rate of descent</b>, which nulls horizontal velocity and holds a commanded altitude rate that the commander changes by 1 ft/s (0.3 m/s) per click of the
+rate-of-descent switch <span class="src">[KLUMPP pp. 1-2, 31-33]</span>.</p>
+<h3>Guidance law</h3>
+<p><span class="tag hist">HISTORICAL</span> Target-referenced guidance in a frame whose origin moves with the landing site (it rotates with the Moon) and is re-erected each pass
+<span class="src">[KLUMPP p. 9, p. 21]</span>. Each phase has target position, velocity, acceleration (and jerk, snap) at a target time; T is negative time to that target.
+The explicit commanded acceleration is <span class="src">[KLUMPP eq. 7, p. 16]</span>:</p>
+<span class="eq">a_cmd = 12 (R_T - R)/T² + 6 (V_T + V)/T + A_T</span>
+<p>T comes from a cubic in T (the downrange jerk condition), solved by Newton's method from the previous value <span class="src">[KLUMPP eq. 12, p. 18; p. 21]</span>.
+The flight code evaluated the command at T + LEADTIME (typically 2.2 s) to allow for transport delay <span class="src">[KLUMPP eq. 11, p. 17; glossary]</span>.</p>
+<h3>Throttle</h3>
+<p><span class="tag hist">HISTORICAL</span> The descent engine could run at maximum thrust (about 92.7 %) or be throttled in the 11-65 % region; the 65-93 % band was forbidden.
+Braking ran at maximum thrust with the guidance steering only the direction until the demand fell into the throttleable region <span class="src">[KLUMPP pp. 6-7, 45]</span>.</p>
+<span class="eq">a_T = a_cmd - g,   f_demand = m |a_T| / T_max
+f = 1 (max mode) until f_demand < 0.65, then f = clip(f_demand, f_min, 0.65)</span>
+<h3>Navigation</h3>
+<p><span class="tag hist">HISTORICAL</span> The IMU (accelerometers and gyros on a stable platform) propagated the state during thrusting; the landing radar supplied altitude below about
+10 km and velocity below about 610 m/s, blended into the state vector <span class="src">[KLUMPP p. 4]</span>. Radar updates were enabled at 102:38:45 on Apollo 11 <span class="src">[SP4029 Timeline]</span>.</p>
+<h3>How the LGC ran it</h3>
+<p><span class="tag hist">HISTORICAL</span> Guidance and navigation ran every 2 s (P66's vertical channel every 1 s); the digital autopilot ran 10 times per second <span class="src">[KLUMPP p. 4]</span>.
+Jobs were scheduled by the Executive, each needing a core set (and some a VAC area); when the radar interface stole time, jobs piled up, the Executive ran out of core sets,
+and the restart logic shed the low-priority work. That is what the 1202/1201 alarms were <span class="src">[ALSJ_ALARMS; MIT_EYLES]</span>.
+Allan Klumpp designed the descent guidance equations; Don Eyles programmed them for the LGC <span class="src">[MIT_EYLES]</span>.</p>
+<h3>This project</h3>
+<p><span class="tag recon">RECONSTRUCTED</span> descent/guidance/apollo.py uses the same law (its eq. 7 is Klumpp's eq. 7), a quartic reference, the cubic time-to-go and a two-mode throttle,
+with a 2 s guidance period and zero-order hold. The targets are designed here, the terminal phase is a simplified automatic stand-in for P65/P66, and there is no lead time,
+navigation error, redesignation or crew input (docs/apollo_guidance.md).</p>
+</section>
+
+<!-- ================================================================ 8 surface -->
+<section data-phase="lunar_surface" data-kind="history">
+<h2>On the surface: Tranquility Base</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> The decision to proceed with the EVA early came at GET 104:40 <span class="src">[SP4029 Timeline]</span>. The hatch opened at 109:07:33 and Armstrong
+stepped onto the surface at 109:24:15 <span class="src">[SP4029 Summary, Timeline]</span>. The EVA lasted 2 h 31 min 40 s; the crew went no farther than about 60 m from the LM and collected
+21.55 kg (47.5 lb) of samples <span class="src">[SP4029 Summary]</span>. <i>Eagle</i> stayed on the surface for 21 h 36 min 21 s <span class="src">[SP4029 Summary]</span>,
+while Collins orbited alone in <i>Columbia</i>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> The LM stays fixed to the rotating Moon at the simulated touchdown point; the CSM coasts in the n-body model. The liftoff time is not taken from
+history: the rendezvous planner chooses it so that the coelliptic sequence reaches TPI at the planned time (docs/derivation_2B section 1).</p></div>
+</section>
+<section data-phase="lunar_surface" data-kind="gnc">
+<h2>GNC: on the surface and in orbit</h2>
+<p><span class="tag hist">HISTORICAL</span> The LM platform had to be aligned on the surface for the ascent; the LM alignment optical telescope was much less accurate than the IMU
+<span class="src">[TND6741 p. 7]</span>. <span class="tag unv">UNVERIFIED</span> On the surface the LGC could align using the gravity vector and star sightings (lunar-surface alignment program P57);
+Collins tried to locate <i>Eagle</i> with the CSM sextant on several passes.</p>
+<p><span class="tag sim">SIMULATION</span> The CSM orbit drifts with the Earth's and Sun's perturbations only (point-mass Moon). Figure 2 shows the CSM orbit plane and the site's position in it.</p>
+</section>
+
+<!-- ================================================================ 9 LM ascent -->
+<section data-phase="lm_ascent" data-kind="history">
+<h2>LM ascent from the Moon</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> <i>Eagle</i>'s ascent stage lifted off at GET 124:22:00.8, using the descent stage as a launch platform, and reached a 48.0 x 9.4 n mi orbit after a
+434.88 s burn (6,070 ft/s) <span class="src">[SP4029 Timeline, Lunar Orbit Phase]</span>. The ascent engine was a fixed-thrust, non-throttleable engine of 3,500 lbf
+<span class="src">[TND6846 p. 13; PK]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> The simulated ascent burns 438 s for 1,857 m/s and inserts with errors of centimetres and cm/s against the TN D-6846 targets.
+Its liftoff time differs from history because it is chosen by the rendezvous planner.</p></div>
+</section>
+<section data-phase="lm_ascent" data-kind="gnc">
+<h2>GNC: LM powered ascent</h2>
+<p><span class="tag hist">HISTORICAL</span> The ascent began with a vertical rise; guidance switched to the orbit-insertion phase when the radial rate reached 40 ft/s (about 10 s after liftoff).
+Insertion targets: 60,000 ft altitude, radial rate 32.2 ft/s, horizontal speed giving a total of 5,535.6 ft/s, in the CSM's orbit plane. The guidance computed time-to-go from the
+velocity to be gained, and the acceleration command was a linear function of time <span class="src">[TND6846 pp. 13-14, fig. 14]</span>.</p>
+<span class="eq">a(s) = A + B s   (radial and out-of-plane channels)
+A = 6 Δr / t_go² - 2 Δv / t_go,    B = 6 Δv / t_go² - 12 Δr / t_go³
+t_go = (m / ṁ)(1 - exp(-v_go / (Isp g0)))
+horizontal channel: a_h = sqrt((T/m)² - A_r² - A_y²)</span>
+<p><span class="tag recon">RECONSTRUCTED</span> This "E-guidance"-style form (attribution to Cherry 1964 <span class="tag unv">UNVERIFIED</span>) is rebuilt from the TN D-6846 description;
+it is evaluated every 2 s with zero-order hold, RK4 at 0.2 s, and the last 4 s hold the final direction.</p>
+<p><span class="tag unv">UNVERIFIED</span> On Apollo 11 the abort guidance system (AGS) ran in parallel as a backup that could fly the ascent if the primary system failed.</p>
+</section>
+
+<!-- ================================================================ 10 rendezvous -->
+<section data-phase="rendezvous" data-kind="history">
+<h2>Rendezvous and docking</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Apollo 11 flew the coelliptic (concentric) sequence: CSI at GET 125:19:35 (51.5 ft/s), CDH at 126:17:49.6 (19.9 ft/s), TPI at 127:03:51.8
+(25.3 ft/s), two small midcourse corrections, braking, and docking at 128:03:00 <span class="src">[SP4029 Timeline]</span>. The plan: CSI about 51 min after insertion, CDH half an LM orbit later
+to make the orbits coelliptic 15 n mi apart, and TPI when the CSM is 26.6 deg above the LM's horizon, followed by a 130 deg transfer <span class="src">[FG sec. 2, 4.10; PK]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Each manoeuvre is re-planned from the current simulated state with two-body planning (Lambert for TPI and corrections) and executed as a finite RCS burn in the n-body model.
+CSI 13.2 m/s, CDH 3.9 m/s, TPI 7.5 m/s; total about 34 m/s against 39.8 m/s historically. CDH differs most (the real orbit was perturbed by mascons). The final braking law is this project's own
+design (the historical range/range-rate gates were not in the sources read). Docking is reached when the point masses meet; in reality <i>Columbia</i> made the final docking.</p></div>
+</section>
+<section data-phase="rendezvous" data-kind="gnc">
+<h2>GNC: lunar-orbit rendezvous</h2>
+<h3>Navigation</h3>
+<p><span class="tag hist">HISTORICAL</span> The LM measured the CSM with its rendezvous radar (angles, range and range rate); the CSM tracked the LM with VHF ranging and sextant or
+telescope angles; each computer ran rendezvous navigation and filtered the marks into its state vector. Rendezvous navigation was rated excellent <span class="src">[TND6741 pp. 1, 5-6]</span>.</p>
+<h3>Targeting (as planned, and as reconstructed here)</h3>
+<span class="eq">CSI:  horizontal Δv chosen so that TPI falls at the planned time
+CDH:  after 180 deg of travel, make the LM orbit coelliptic, Δh below the CSM:
+      a_L = a_C - Δh,  e_L = e_C a_C / a_L,  same apse line
+TPI:  when elevation E = asin(ρ̂ · ẑ_L) reaches 26.6 deg,
+      Lambert(r_L(t_TPI), r_C(t_TPI + transfer for 130 deg)) → Δv
+MCC1, MCC2: Lambert to the same intercept, 15 and 30 min after TPI</span>
+<p><span class="src">[FG sec. 2, 4.10, 4.13, 4.15; PK]</span>; equations in docs/derivation_2B_lm_ascent_rendezvous_tei.md section 3.
+<span class="tag unv">UNVERIFIED</span> In the LGC these were the pre-thrust targeting programs P32 (CSI), P33 (CDH) and P34 (TPI), with P35 for the midcourse corrections; the
+CSM computed mirror-image solutions as a backup.</p>
+<p><span class="tag sim">SIMULATION</span> Perfect navigation (no radar or VHF errors), so the simulated midcourse corrections are nearly zero (0.002 and 0.06 m/s) where the real ones were 0.30 and 0.46 m/s.</p>
+</section>
+
+<!-- ================================================================ 11 postdocking -->
+<section data-phase="lunar_orbit_postdocking" data-kind="history">
+<h2>Docked: crew transfer and LM jettison</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> After docking the crew moved into <i>Columbia</i> with the samples; the ascent stage was jettisoned at GET 130:09:31.2 and the CSM made a 2.2 ft/s
+separation burn at 130:30:01 <span class="src">[SP4029 Timeline]</span>. The ascent stage was left in lunar orbit <span class="tag unv">UNVERIFIED</span>: its later fate is not established in the sources read.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Jettison and the separation burn at the historical intervals after docking; the ascent stage is tracked until TEI and then dropped.</p></div>
+</section>
+<section data-phase="lunar_orbit_postdocking" data-kind="gnc">
+<h2>GNC: preparing for TEI</h2>
+<p><span class="tag hist">HISTORICAL</span> Ground tracking refined the CSM state vector for the transearth injection solution, which was uplinked before the burn <span class="src">[AFJ_NAV]</span> (general practice; the TEI uplink itself is not in the excerpt read).</p>
+<p><span class="tag sim">SIMULATION</span> The docked stack coasts in the n-body model. The CSM's lunar orbit plane at TEI is 2.08 deg away from the historical departure plane (inherited through the chain from TLI, finding F1),
+which later costs a large transearth correction (finding F2).</p>
+</section>
+
+<!-- ================================================================ 12 TEI -->
+<section data-phase="tei" data-kind="history">
+<h2>Transearth injection (TEI)</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> TEI was made behind the Moon at GET 135:23:42.3: an SPS burn of 151.41 s, 3,279.0 ft/s (999.4 m/s) <span class="src">[SP4029 Timeline]</span>.
+Like LOI, it was done out of contact with Earth; there was no backup engine for leaving lunar orbit.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Simulated TEI: 995 m/s in 162.5 s. The burn is planned in the CSM orbit plane (the time and radial Δv both rotate the departure asymptote,
+so they are solved separately), targeting the entry-interface flight-path angle and longitude of 70-FM-30.</p></div>
+</section>
+<section data-phase="tei" data-kind="gnc">
+<h2>GNC: TEI</h2>
+<p><span class="tag unv">UNVERIFIED</span> Flown by the CMC with the SPS thrusting program P40 (velocity-to-be-gained steering), from a ground-computed target.</p>
+<p><span class="tag recon">RECONSTRUCTED</span> Targeting in this project: in-plane impulsive solution through the Moon-centred and Earth-centred n-body coast to entry interface,
+then a finite SPS burn with fixed inertial attitude (docs/derivation_2B section 5). SPS thrust 20,500 lbf <span class="src">[PK]</span>; effective Isp 316.6 s derived from SP-4029 masses.</p>
+</section>
+
+<!-- ================================================================ 13 transearth coast -->
+<section data-phase="transearth_coast" data-kind="history">
+<h2>Transearth coast</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> The return took about 60 hours. Only one transearth midcourse correction was needed: a 10.0 s SPS burn of 4.8 ft/s at GET 150:29:57.4
+<span class="src">[SP4029 Timeline]</span>. The command module separated from the service module at 194:49:12.7, shortly before entry <span class="src">[SP4029 Timeline]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> The simulated MCC-5 at the historical time needs 54 m/s instead of 1.5 m/s (finding F2): TEI is planned in-plane from a lunar orbit 2.1 deg off
+the historical departure plane, so the coast must correct the entry latitude. With it, the simulated CM reaches entry interface on the 70-FM-30 flight-path angle.</p></div>
+</section>
+<section data-phase="transearth_coast" data-kind="gnc">
+<h2>GNC: return navigation</h2>
+<p><span class="tag hist">HISTORICAL</span> As on the way out, ground tracking was primary and onboard P23 sightings the backup <span class="src">[AFJ_NAV]</span>. The goal of the corrections is the entry corridor:
+too steep and the deceleration and heating become excessive, too shallow and the CM skips out. Apollo 11's entry flight-path angle was -6.48 deg at 400,000 ft <span class="src">[70FM30]</span>.</p>
+<p><span class="tag sim">SIMULATION</span> Corrections are solved by shooting through the n-body coast to the entry-interface targets; only those flown historically are executed.</p>
+</section>
+
+<!-- ================================================================ 14 entry -->
+<section data-phase="entry" data-kind="history">
+<h2>Entry and splashdown</h2>
+<div class="box-hist">
+<p><span class="tag hist">HISTORICAL</span> Entry interface (400,000 ft) at GET 195:03:05.7, at 36,194 ft/s and -6.48 deg <span class="src">[70FM30]</span>. The CM entered lift-up, reached a peak load of
+6.73 g about 82 s after entry interface, flew up-control and the final phase, and made three roll reversals <span class="src">[70FM30 sec. 4.1, 5.1]</span>.
+Drogue parachutes deployed at 195:12:06.9 <span class="src">[SP4029 Timeline]</span>. Splashdown at 16:50:35 UTC on 24 July 1969 in the Pacific at 13.30 N, 169.15 W,
+1.7 n mi from the target; the crew were recovered by USS <i>Hornet</i>. Mission duration 195:18:35 <span class="src">[SP4029 Summary]</span>.</p>
+</div>
+<div class="box-sim"><p><span class="tag sim">SIMULATION</span> Peak 6.59 g in the chained run (6.48 g from the historical entry state, history 6.73 g); the hypersonic timeline agrees with 70-FM-30 to within a few seconds.
+Simulated splashdown 0.27 n mi from the target. The simulation has perfect navigation, so its miss and the flight's 1.7 n mi are not like-for-like.</p></div>
+</section>
+<section data-phase="entry" data-kind="gnc">
+<h2>GNC: Apollo entry guidance (Colossus)</h2>
+<p><span class="tag hist">HISTORICAL</span> The command module was flown with its centre of mass offset, so it trimmed at an angle of attack and produced lift. The computer steered by rolling
+that lift vector (bank angle): lift up to fly long and shallow, down to dive. The entry programs in the Colossus listing are P63 (to 0.05 g), P64 (post-0.05 g, initial roll and
+constant drag, then the range-prediction test HUNTEST), P65 (up-control), P66 (Kepler, not used on Apollo 11's range) and P67 (final phase) <span class="src">[COLOSSUS; 70FM30]</span>.</p>
+<span class="eq">Constant drag:   L/D = -LEQ/D0 + C16 (D - D0) - C17 (ṙ - ṙ_ref),   ṙ_ref = -2 HS D0 / V
+Final phase:     R_p = R_togo(V) + (∂R/∂D)(D - D_ref) + (∂R/∂ṙ)(ṙ - ṙ_ref)
+                 L/D = LOD + 4 (θ_H - R_p) / (∂R/∂(L/D))
+Roll command:    σ = ± arccos(L/D / LAD)   (sign from the crossrange corridor test)</span>
+<p><span class="src">[COLOSSUS REENTRY_CONTROL.agc pp. 853-873]</span>, as reconstructed in docs/derivation_2C_entry.md section 5.</p>
+<h3>How the CMC ran it</h3>
+<p><span class="tag hist">HISTORICAL</span> Entry guidance ran every 2 s; the entry digital autopilot ran every 0.1 s and limited roll acceleration to 9.1 deg/s² and roll rate to 20 deg/s
+<span class="src">[COLOSSUS CM_ENTRY_DIGITAL_AUTOPILOT.agc p. 1092]</span>. Navigation during entry was inertial (IMU) from the state vector at entry; there was no external update.</p>
+<h3>This project</h3>
+<p><span class="tag recon">RECONSTRUCTED</span> mission/entry_guidance.py follows the Apollo 11 flight program listing, converted to SI and floating point; the roll loop is a rate- and acceleration-limited
+model of the DAP. The atmosphere (US Standard 1976), constant drag coefficient and parachute data are <span class="tag unv">UNVERIFIED</span> and are the weakest part of the entry model.</p>
+</section>
+
+<!-- ================================================================ about -->
+<section data-phase="all" data-kind="about">
+<h2>About this page</h2>
+<p><b>What you are looking at.</b> The 3D view (Figure 1), the close-up (Figure 2) and the charts (Figure 3) show only <span class="tag sim">SIMULATION</span> output from
+<code>results/mission.json.gz</code>: this project's chain of 14 phases from the pad to splashdown, each phase starting from the previous phase's end state.
+Historical events are drawn at their historical GET, from the sources below; they are not simulation output.</p>
+<p><b>The simulation, in one paragraph.</b> 3-DOF point masses; Earth (with J2), Moon and Sun gravity with analytic ephemerides for July 1969; fixed-step RK4; guidance at a fixed
+rate with zero-order hold; perfect navigation; no attitude dynamics, RCS, consumables or crew actions. Guidance laws are simplified (Saturn ascent, LOI, DOI, TEI) or reconstructed
+from sources (descent after Klumpp; LM ascent after TN D-6846; rendezvous after the Mission F/G techniques document; entry from the Colossus listing). One nominal run, no dispersions.
+Details and every assumption: docs/ASSUMPTIONS.md, docs/derivation_*.md, report/mission/index.md.</p>
+<p><b>Open findings</b> (report/mission section 6): F1, the TLI needs a -441 m/s out-of-plane component, twice the historical plane change; F2, the transearth correction MCC-5 costs
+54 m/s instead of 1.5 m/s because TEI departs from a lunar orbit plane 2.1 deg off the historical one.</p>
+<p><b>Drawing.</b> Earth, Moon and paths are to scale; spacecraft models are enlarged so they stay visible, and their attitude is illustrative except in Saturn ascent,
+powered descent and LM ascent (simulated thrust direction). Coast paths between stored samples are drawn with cubic Hermite interpolation from the stored positions
+and velocities (display only). Earth's surface uses Natural Earth coastlines; the Moon's maria are approximate ellipses <span class="tag unv">UNVERIFIED</span>, not a map.
+The landing site, launch pad and splashdown target are placed from their published coordinates.</p>
+<p><b>Controls.</b> Space: play/pause. Left/right arrows: previous/next event. A URL ending in <code>#t=369500</code> opens at that GET (seconds).</p>
+<h3>Sources</h3>
+<ul class="sources small">
+<li>[SP4029] R. W. Orloff, <i>Apollo by the Numbers</i>, NASA SP-2000-4029, Apollo 11 tables. <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm">nasa.gov</a></li>
+<li>[ALSJ_LANDING] E. M. Jones (ed.), <i>Apollo 11 Lunar Surface Journal</i>, "The First Lunar Landing". <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html">nasa.gov</a></li>
+<li>[ALSJ_ALARMS] P. Adler, "Apollo 11 Program Alarms", <i>Apollo 11 Lunar Surface Journal</i>. <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.1201-pa.html">nasa.gov</a></li>
+<li>[MIT_EYLES] MIT News, "Apollo 11: Don Eyles", 17 July 2009. <a href="https://news.mit.edu/2009/apollo-eyles-0717">news.mit.edu</a></li>
+<li>[KLUMPP] A. R. Klumpp, <i>Apollo Lunar Descent Guidance</i>, MIT Charles Stark Draper Laboratory R-695 / Automatica (1974); read through a text extraction to about p. 53. <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf">nasa.gov</a></li>
+<li>[AFJ_NAV] <i>Apollo 11 Flight Journal</i>, "Day 1, part 4: Navigation and Housekeeping". <a href="https://www.nasa.gov/history/afj/ap11fj/04nav-housekeep.html">nasa.gov</a></li>
+<li>[TND6741] R. T. Savely, B. F. Cockrell, S. Pines, <i>Apollo Experience Report: Onboard Navigational and Alignment Software</i>, NASA TN D-6741, 1972. <a href="https://ntrs.nasa.gov/citations/19720013193">ntrs.nasa.gov</a></li>
+<li>[TND6846] F. V. Bennett, <i>Apollo Experience Report: Mission Planning for Lunar Module Descent and Ascent</i>, NASA TN D-6846, 1972. <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa-tnd-6846pt.1.pdf">nasa.gov</a></li>
+<li>[FG] MSC, <i>Mission F and G Lunar Orbit, vol. 1: Techniques</i>, 1969. <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19750065857_mission-f+g-lunar-orbit-vol1-techniques-19690507.pdf">nasa.gov</a></li>
+<li>[PK] NASA, <i>Apollo 11 Press Kit</i>, 1969. <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PressKit.pdf">nasa.gov</a></li>
+<li>[70FM30] R. Manders, <i>Apollo 11 Entry Postflight Analysis</i>, MSC Internal Note 70-FM-30, 1970. <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap11fj/pdf/19740072963_as11-entry-analysis-19700220.pdf">nasa.gov</a></li>
+<li>[AS506EVAL] <i>Saturn V Launch Vehicle Flight Evaluation Report AS-506, Apollo 11 Mission</i>, MPR-SAT-FE-69-9. <a href="https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf">ibiblio.org</a></li>
+<li>[MSC00171] <i>Apollo 11 Mission Report</i>, MSC-00171, 1969. <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11mr_NoMissingPages_19700008096.pdf">nasa.gov</a></li>
+<li>[COLOSSUS] Apollo 11 command module flight program (Comanche 055), REENTRY_CONTROL.agc and CM_ENTRY_DIGITAL_AUTOPILOT.agc. <a href="https://github.com/chrislgarry/Apollo-11/blob/master/Comanche055/REENTRY_CONTROL.agc">github.com</a></li>
+<li>[HORIZONS] JPL Horizons (DE441), used to check the analytic Moon and Sun ephemerides.</li>
+</ul>
+<p class="small">The links are ordinary hyperlinks; the page itself loads nothing from the network.</p>
+</section>

@@ -285,3 +285,38 @@ Values used only by the game:
 | 1201/1202 alarms during the approach; cause (executive overload), guidance kept running | display events at 34 s and 62 s (times are game choices) | [UNVERIFIED: from model knowledge] | game `RULES.alarmTimes` |
 | "60 / 30 seconds" call-outs | at 60 / 30 s of hover propellant (game definition, not the historical bingo rule) | [UNVERIFIED: from model knowledge] | game `events()` |
 | Hard-landing limits, tilt limits, scoring, attitude rates, difficulty settings | see the game's tables | game design | game `RULES`, `DIFFICULTY` |
+
+## Mission walkthrough (`interactive/mission.html`, mission Phase 4)
+
+The page draws only simulation output from `results/mission.json.gz` and the
+historical events already in the data file. Its history and GNC panels
+(`interactive/src/mission_panels.html`) cite the sources below by id. Read on
+2026-12-17 through a web-fetch text extraction (page numbers as the
+extraction reported them).
+
+### Sources read for the panels
+
+| Id | Document | Used for |
+|---|---|---|
+| ALSJ_LANDING | Apollo 11 Lunar Surface Journal, "The First Lunar Landing" (as in the reference file) | 1202 at 102:38:26/30, "We're Go on that alarm" 102:38:53, 1201 at 102:42:19, P64 102:41:35, manual control / P66 about 102:43:22, quantity light 102:44:31 (5.6 %), "60 seconds" 102:45:02, "30 seconds" 102:45:31, "Contact Light" 102:45:40, landing about 6.6 km long, radar lock-on 102:38:04 |
+| ALSJ_ALARMS | P. Adler, "Apollo 11 Program Alarms", ALSJ ([html](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.1201-pa.html)) | meaning of 1202 (no core sets) and 1201 (no VAC areas), restart behaviour, rendezvous-radar cause. This confirms the meanings the data file's event descriptions still mark UNVERIFIED |
+| MIT_EYLES | MIT News, "Apollo 11: Don Eyles", 17 Jul 2009 ([html](https://news.mit.edu/2009/apollo-eyles-0717)) | radar interface could take up to 15 % of computer time; switch found in auto-track; Klumpp designed / Eyles programmed the descent guidance |
+| KLUMPP | A. R. Klumpp, *Apollo Lunar Descent Guidance* ([NASA copy](https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf)), read to about p. 53 | eq. 7 p. 16 (`a = 12 (R_T − R)/T² + 6 (V_T + V)/T + A_T`, the same form as docs/apollo_guidance.md eq. 7), eq. 11 (LEADTIME, typically 2.2 s), eq. 12 (cubic for T, Newton), frame origin at the site rotating with the Moon (p. 9), P63/P64 (~146 s)/P66 (1 ft/s per click), 2 s cycle, P66 vertical 1 s, DAP 10 Hz (p. 4), throttle: max (~92.7 %) or 11-65 %, 65-93 % forbidden (pp. 6-7, 45), landing radar altitude below ~10 km and velocity below ~610 m/s (p. 4) |
+| AFJ_NAV | Apollo 11 Flight Journal, "Day 1, part 4: Navigation and Housekeeping" ([html](https://www.nasa.gov/history/afj/ap11fj/04nav-housekeep.html)) | ground tracking primary, onboard sightings backup; P23 star-horizon sightings; P52 alignments; state-vector uplinks; MCC-1 scrubbed |
+| TND6741 | R. T. Savely, B. F. Cockrell, S. Pines, *Apollo Experience Report: Onboard Navigational and Alignment Software*, NASA TN D-6741 ([NTRS](https://ntrs.nasa.gov/citations/19720013193)) | Encke integration, 3rd-order Runge-Kutta-Nystrom, weighting-vector measurement update and error-transition matrix (pp. 2-5); rendezvous radar / VHF / sextant measurements (pp. 1, 5-6); two-star alignment, AOT accuracy (p. 7) |
+| SP4029 Summary | as in "Full mission" | crew and roles, CSM-107 *Columbia*, LM-5 *Eagle*, SA-506, EVA 2 h 31 min 40 s, 21.55 kg samples, 21 h 36 min on the surface, USS *Hornet*, mission duration 195:18:35 |
+
+### Values and statements used only by the page
+
+| Item | Value or statement | Source | Where used |
+|---|---|---|---|
+| Lunar maria on the 3D Moon | approximate centres and radii of 15 maria | [UNVERIFIED: from model knowledge]; drawing only | template `MARIA` |
+| Earth coastlines | Natural Earth 1:110m land, rounded to 0.1° | Natural Earth (public domain), `interactive/vendor/ne_110m_land.json` | 3D Earth, ground-track maps |
+| Saturn V guidance computer and platform | LVDC in the Instrument Unit, ST-124-M platform, ~2 s guidance cycle | [UNVERIFIED: from model knowledge] | launch GNC panel |
+| IGM linear-tangent form | `tan(pitch) = A + B t` | [UNVERIFIED: from model knowledge] (already in Mission 2A) | launch GNC panel |
+| SPS steering program | P40, cross-product (velocity-to-be-gained) steering | [UNVERIFIED: from model knowledge] | LOI, TEI panels |
+| Rendezvous targeting programs | P32 CSI, P33 CDH, P34 TPI, P35 midcourse; CSM mirror solutions | [UNVERIFIED: from model knowledge] | rendezvous GNC panel |
+| Lunar-surface alignment | P57, gravity vector plus stars | [UNVERIFIED: from model knowledge] | surface GNC panel |
+| AGS as LM ascent backup | abort guidance system ran in parallel | [UNVERIFIED: from model knowledge] | LM ascent GNC panel |
+| "Houston, Tranquility Base here. The Eagle has landed." | quotation | [UNVERIFIED]: not in the ALSJ excerpt read | descent history panel |
+| Ascent stage fate after jettison | not stated | not in sources read | post-docking panel |
