@@ -17,6 +17,8 @@ plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "sa
                      "axes.grid": True, "grid.color": "#dddddd", "grid.linewidth": 0.6,
                      "font.size": 9, "legend.fontsize": 8, "lines.linewidth": 1.6})
 
+SHORT = {"apollo_band": "Apollo-style\nband avoided", "apollo_noband": "Apollo-style\nband not avoided",
+         "convex": "Convex", "convex_reserve": "Convex\n5 % reserve", "baseline": "Baseline"}
 ORDER = ("apollo_band", "apollo_noband", "convex", "convex_reserve", "baseline")
 
 
@@ -56,8 +58,8 @@ def trajectories(nominal, path):
            xlim=(-12, 0.5), ylim=(0, 3500))
     if hg:
         a2.plot(hg[0] / 1e3, hg[2], "k^", ms=6, label="Apollo-style high gate (design)")
-    a1.legend(loc="upper right")
-    a2.legend(loc="upper left")
+    a1.legend(loc="lower left")
+    a2.legend(loc="upper right")
     _save(fig, path)
 
 
@@ -81,15 +83,21 @@ def throttle(nominal, path):
     band = nominal["forbidden_throttle_band"]
     for ax, m in zip(axes, methods):
         tr = nominal["runs"][m]["trajectory"]
-        ax.step(_arr(tr, "t_s"), _arr(tr, "throttle"), where="post", color=STYLE[m]["color"], label=LABELS[m])
+        ax.step(_arr(tr, "t_s"), _arr(tr, "throttle"), where="post", color=STYLE[m]["color"], label="Throttle setting")
         ax.axhline(1.0, color="black", lw=0.8, ls="--", label="Max thrust")
         ax.axhline(nominal["min_throttle"], color="black", lw=0.8, ls=":", label="Min throttle")
         if band:
             ax.axhspan(band[0], band[1], color="#cccccc", alpha=0.5, lw=0, label="Avoided band (not enforced by sim)")
         ax.set(ylabel="Throttle (-)", ylim=(0, 1.08))
-        ax.legend(loc="lower left", ncol=4)
+        ax.set_title(LABELS[m], fontsize=9, loc="left")
     axes[-1].set_xlabel("Time since PDI (s)")
-    _save(fig, path)
+    handles, labels = axes[0].get_legend_handles_labels()
+    for h in handles[:1]:
+        h.set_color("black")
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.legend(handles, labels, loc="upper center", ncol=4)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def mass(nominal, path):
@@ -112,7 +120,7 @@ def glide_margin(nominal, path):
     ax.axhline(0.0, color="black", lw=0.8)
     ax.set(xlabel="Downrange from site (km, surface arc)", ylabel="Height above cone (m)",
            title=f"Glide-slope margin ({nominal['glide_slope_deg']:.0f} deg cone, within "
-                 f"{nominal['glide_slope_range_m'] / 1e3:.0f} km)", ylim=(-500, 3500))
+                 f"{nominal['glide_slope_range_m'] / 1e3:.0f} km)", ylim=(-500, 2500))
     ax.legend()
     _save(fig, path)
 
@@ -120,7 +128,7 @@ def glide_margin(nominal, path):
 def mc_distributions(mc, keys, labels, path):
     """Box plots (with individual trials as dots) of selected metrics, one panel per metric."""
     methods = [m for m in ORDER if m in mc["methods"]]
-    fig, axes = plt.subplots(1, len(keys), figsize=(3.2 * len(keys), 3.8))
+    fig, axes = plt.subplots(1, len(keys), figsize=(3.4 * len(keys), 4.2))
     rng = np.random.default_rng(0)  # jitter of the dots only
     for ax, key, label in zip(np.atleast_1d(axes), keys, labels):
         data = [metric_array(mc, m, key) for m in methods]
@@ -129,7 +137,7 @@ def mc_distributions(mc, keys, labels, path):
         for i, (m, d) in enumerate(zip(methods, data), 1):
             ax.plot(i + rng.uniform(-0.15, 0.15, d.size), d, "o", ms=2.5, color=STYLE[m]["color"], alpha=0.7)
         ax.set_xticks(range(1, len(methods) + 1))
-        ax.set_xticklabels([LABELS[m].replace(", ", ",\n").replace(" (", "\n(") for m in methods], fontsize=7)
+        ax.set_xticklabels([SHORT[m] for m in methods], fontsize=7, rotation=30, ha="right")
         ax.set_ylabel(label)
     _save(fig, path)
 

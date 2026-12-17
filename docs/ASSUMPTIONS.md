@@ -142,3 +142,35 @@ B7. **Throttle band not enforced** (non-convex); reported by the shared metric.
     compared.
 B8. **Failures**: any non-`optimal` solver status is a failed solve and is
     counted; the law falls back to the last feasible plan.
+
+## Comparison and Monte Carlo (Phase 3)
+
+Items are labelled C1, C2, ... Code: `descent/dispersions.py`,
+`descent/comparison.py`; results: `report/index.md`.
+
+C1. **Dispersions** are independent Gaussians on the initial position and
+    velocity (local downrange / crossrange / up axes at the nominal PDI
+    point), the initial mass (propellant load; dry mass fixed), Isp, and the
+    thrust-magnitude scale. One-sigma values in `docs/SOURCES.md`. They are
+    modelling choices, not Apollo dispersion data. Position offsets are
+    straight offsets along the local axes (0.3 m height error for 1 km, ignored).
+C2. **What the guidance knows.** Both laws are built from the nominal
+    scenario. They see the true state (including mass) at each update, but use
+    nominal Isp and nominal thrust; the dispersed Isp and thrust scale are
+    unknown to them. Apollo-style targets are designed on the nominal scenario
+    and held fixed (A5).
+C3. **Apollo-style law is compared both ways**: band avoided (historical
+    procedure) and band not avoided (like-for-like with the convex law, which
+    does not avoid it).
+C4. **Convex thrust-reserve variant** (sensitivity, not a headline method):
+    the convex law plans with a 95 % thrust ceiling; engine and simulator
+    unchanged. 5 % = 2.5 sigma of the thrust dispersion, fixed before it was
+    run. It was added after the first Monte Carlo pass showed the convex law's
+    propellant tail and touchdown exceedances were tied to thrust shortfalls
+    (correlation −0.84); the plain convex law was not changed.
+C5. **No exclusions.** Every trial of every method enters every statistic.
+    Touchdown limits of 3 m/s vertical and 1.5 m/s horizontal classify
+    landings in the report; they exclude nothing.
+C6. **Statistics**: mean, median, 95th percentile (numpy linear
+    interpolation); paired differences use the percentile bootstrap over
+    trials (10,000 resamples, fixed seed).

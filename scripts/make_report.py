@@ -229,6 +229,20 @@ def thrust_error_correlation(mc):
     return out
 
 
+def overshoot(traj, mc):
+    """{method: (n trials that flew past the site by > 100 m, max downrange past the site in m)} or None.
+
+    Uses the saved trajectories (downrange > 0 means beyond the site).
+    """
+    if traj is None:
+        return None
+    out = {}
+    for m in mc["methods"]:
+        peaks = [max(t["downrange_m"]) for t in traj.get(m, {}).values()]
+        out[m] = (int(sum(p > 100.0 for p in peaks)), float(max(peaks)) if peaks else float("nan"))
+    return out
+
+
 def fallback_thrust_sign(mc, method="convex"):
     """(trials with fallback updates, of which engine weaker than modelled)."""
     runs = [r for r in mc["runs"] if r["method"] == method and r["solver_stats"]]
@@ -238,7 +252,7 @@ def fallback_thrust_sign(mc, method="convex"):
 
 # ---- report text ---------------------------------------------------------------------------
 
-def build_markdown(nominal, mc, summary, paired, outcomes, analysis, corr, figs, provenance):
+def build_markdown(nominal, mc, summary, paired, outcomes, analysis, corr, figs, provenance, over):
     """report/index.md as a string. Every number comes from the results files."""
     N = nominal["runs"]
     nm = {m: N[m]["metrics"] for m in N}
@@ -258,6 +272,13 @@ def build_markdown(nominal, mc, summary, paired, outcomes, analysis, corr, figs,
     a = analysis
     oc = outcomes
     lim_v, lim_h = oc["convex"]["td_vertical_max_mps"], oc["convex"]["td_horizontal_max_mps"]
+
+    if over is None:
+        over_text = ""
+    else:
+        over_text = (f"In {over['convex'][0]} convex trials the vehicle flew more than 100 m past the site before "
+                     f"turning back (worst {over['convex'][1] / 1e3:.1f} km past it, visible in the interactive "
+                     f"viewer); Apollo-style (band avoided): {over['apollo_band'][0]} trials. ")
 
     def pd(pair, key, nd=0):
         q = p[pair][key]
@@ -362,7 +383,8 @@ high-gate range, the convex law {fmt(a['convex']['propellant_after_high_gate_ran
 Apollo-style design deliberately flies a {fmt(a['apollo_band']['t_at_high_gate_range_s'], 0)}-s braking phase
 that holds altitude near 15 km for its first minutes ({fig('fig1_trajectories.png')}), then a long,
 slow approach from a high gate at about 2.2 km altitude, and finishes with a 1 m/s vertical descent from about
-30 m. The convex plan instead dives early and brakes at close to full thrust all the way down: it passes
+30 m. The convex plan instead descends earlier, is lower at every downrange distance inside the last 12 km, and
+brakes at close to full thrust all the way down: it passes
 30 m altitude at {fmt(nm['convex']['horizontal_speed_at_30m_mps'], 0)} m/s horizontal and
 {fmt(nm['convex']['descent_speed_at_30m_mps'], 1)} m/s descent rate, against
 {fmt(nm['apollo_band']['horizontal_speed_at_30m_mps'], 1)} and {fmt(nm['apollo_band']['descent_speed_at_30m_mps'], 1)}
@@ -417,9 +439,8 @@ strongly correlated with the trial's thrust-magnitude error (Pearson r = {corr['
 with band avoided r = {corr['apollo_band']:.2f}; {fig('fig9_mc_fuel_vs_thrust_error.png')}). The guidance
 assumes nominal thrust. The minimum-fuel plan runs the engine near 100 % for most of the descent, so when the
 real engine is a few percent weaker the plan cannot be flown: the re-planned final time keeps slipping,
-re-solves become infeasible, and the law falls back to its last plan. All {fb_trials} convex trials with
-fallback updates had an engine weaker than modelled ({fb_weak} of {fb_trials}). The worst cases arrive
-low and fast and touch down at up to {fmt(s['convex']['touchdown_horizontal_speed_mps']['max'], 0)} m/s
+re-solves become infeasible, and the law falls back to its last plan. Of the {fb_trials} convex trials with
+fallback updates, {fb_weak} had an engine weaker than modelled. {over_text}The worst cases touch down at up to {fmt(s['convex']['touchdown_horizontal_speed_mps']['max'], 0)} m/s
 horizontal and {fmt(s['convex']['touchdown_vertical_speed_mps']['max'], 1)} m/s vertical. The Apollo-style
 law has throttle margin through most of its approach (mean throttle margin in the last 60 s
 {fmt(s['apollo_band']['throttle_margin_last60_mean']['mean'], 2)} against
@@ -578,12 +599,13 @@ def main():
     outcomes = {m: outcome_counts(mc, m) for m in mc["methods"]}
     analysis = nominal_analysis(nominal)
     corr = thrust_error_correlation(mc)
+    over = overshoot(traj, mc)
     (REPORT / "index.md").write_text(build_markdown(nominal, mc, summary, paired, outcomes, analysis, corr,
-                                                    figs, provenance))
+                                                    figs, provenance, over))
     meta = build_meta(nominal, mc, summary, paired, provenance, outcomes)
     (REPORT / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     stats = {"summary": summary, "paired": paired, "outcomes": outcomes, "nominal_analysis": analysis,
-             "thrust_error_correlation": corr, "bootstrap_seed": BOOTSTRAP_SEED, "n_resamples": N_RESAMPLES,
+             "thrust_error_correlation": corr, "overshoot_trials_and_max_m": over, "bootstrap_seed": BOOTSTRAP_SEED, "n_resamples": N_RESAMPLES,
              "provenance": provenance}
     (REPORT / "stats.json").write_text(json.dumps(stats, indent=1, default=float) + "\n")
     page = build_html(interactive_cases(nominal, mc, traj), nominal["forbidden_throttle_band"],

@@ -121,3 +121,49 @@ def test_paired_bootstrap_constant_difference_and_coverage():
 def test_paired_bootstrap_drops_nan_pairs():
     out = paired_bootstrap([1.0, np.nan, 3.0], [0.0, 0.0, np.nan], np.random.default_rng(0))
     assert out["n"] == 1 and out["n_dropped"] == 2
+
+
+# ---- report helpers ------------------------------------------------------------------
+
+def _tiny_traj():
+    return {"t_s": [0.0, 2.0], "downrange_m": [-100.0, 0.0], "crossrange_m": [0.0, 0.0],
+            "altitude_m": [50.0, 0.0], "v_horizontal_mps": [5.0, 0.0], "v_up_mps": [-2.0, -1.0],
+            "throttle": [0.5, 0.5], "mass_kg": [1000.0, 990.0], "glide_margin_m": [None, 0.0]}
+
+
+def test_interactive_page_is_self_contained():
+    from descent.interactive import build_html
+    page = build_html([{"label": "x", "description": "y", "runs": {"convex": _tiny_traj()}}],
+                      [0.65, 0.925], 0.1, "2026-01-01T00:00:00+00:00", "abc")
+    lowered = page.lower()
+    for needle in ("http://", "https://", "src=", "fetch(", "xmlhttprequest", "@import", "url("):
+        assert needle not in lowered, needle
+    assert "__DATA__" not in page and '"convex"' in page
+
+
+def test_meta_validation():
+    from descent.reporting import validate_meta
+    good = {"slug": "s", "title": "t", "summary": "x" * 200, "status": "complete", "date_started": "d",
+            "date_updated": "d", "role": "r", "tags": [], "thumbnail": "t.png", "links": [],
+            "results": [{"metric": "m", "value": 1, "unit": "kg", "conditions": "c"}],
+            "provenance": {"git_hash": "h", "generated_at": "g", "scenario_hash": "s"}}
+    assert validate_meta(good) is good
+    with pytest.raises(ValueError):
+        validate_meta(good | {"summary": "x" * 201})
+    with pytest.raises(ValueError):
+        validate_meta({k: v for k, v in good.items() if k != "provenance"})
+    with pytest.raises(ValueError):
+        validate_meta(good | {"results": [{"metric": "m", "value": 1}]})
+
+
+def test_outcome_counts_classifies_without_excluding():
+    from descent.reporting import outcome_counts
+    def run(trial, tdv, tdh, landed=True, error=None):
+        m = None if error else {"landed": landed, "touchdown_vertical_speed_mps": tdv,
+                                "touchdown_horizontal_speed_mps": tdh}
+        return {"method": "a", "trial": trial, "metrics": m, "solver_stats": None, "error": error}
+    mc = {"runs": [run(0, 1.0, 0.1), run(1, 3.5, 0.1), run(2, 1.0, 2.0), run(3, 0, 0, error="E"),
+                   run(4, 0.5, 0.0, landed=False)]}
+    o = outcome_counts(mc, "a")
+    assert o["n"] == 5 and o["errors"] == [3] and o["not_landed"] == [4]
+    assert o["outside_touchdown_limits"] == [1, 2]
