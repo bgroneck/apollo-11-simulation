@@ -130,6 +130,13 @@ nothing from them is used yet.
 | Entry guidance | *Mission F Entry Summary* ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19700024868_mission-f-entry-summary-19690317.pdf)); entry guidance reports on NTRS ([19680010516](https://ntrs.nasa.gov/api/citations/19680010516/downloads/19680010516.pdf), [19700025343](https://ntrs.nasa.gov/api/citations/19700025343/downloads/19700025343.pdf)); CMC GSOP Colossus 2 section 5.4 ([R-577](https://www.ibiblio.org/apollo/Documents/R-577-Colossus2-Martin-5.4.pdf)) |
 | Flight journals | *Apollo 11 Flight Journal* ([index](https://www.nasa.gov/history/afj/ap11fj/index.html)), *Apollo 11 Lunar Surface Journal* |
 
+## Mission 2C (entry and splashdown)
+
+Sources found online on 2026-12-17. The flight-software listing was read
+from the Virtual AGC transcription on GitHub; the NASA documents through a
+web-fetch tool (text extraction of scans, so table values are approximate).
+Derivation and per-equation citations: `docs/derivation_2C_entry.md`.
+
 ## Mission 2B (lunar surface, LM ascent, rendezvous, post-docking, TEI)
 
 Derivation: `docs/derivation_2B_lm_ascent_rendezvous_tei.md`. Documents read
@@ -140,6 +147,11 @@ extracted).
 
 | Id | Document | Used for |
 |---|---|---|
+| COMANCHE055 | Apollo 11 CM flight program Colossus 2A (Comanche 055, assembled 1 April 1969), Virtual AGC transcription: [`REENTRY_CONTROL.agc`](https://github.com/chrislgarry/Apollo-11/blob/master/Comanche055/REENTRY_CONTROL.agc) (listing pp. 844–882), [`ENTRY_LEXICON.agc`](https://github.com/chrislgarry/Apollo-11/blob/master/Comanche055/ENTRY_LEXICON.agc) (pp. 837–843), [`CM_ENTRY_DIGITAL_AUTOPILOT.agc`](https://github.com/chrislgarry/Apollo-11/blob/master/Comanche055/CM_ENTRY_DIGITAL_AUTOPILOT.agc) (p. 1092) | entry guidance logic, every guidance constant, final-phase reference table, nominal LAD 0.3 and LOD 0.18, roll DAP limits |
+| 70FM30 | (already listed above) sections 1, 3, 4, 4.1, 5.1.1–5.1.4, 6.1, 6.2, Table I | Apollo 11 L/D 0.282, event times, max g, altitudes, ranges, target and splashdown, comparison values |
+| HILLJE69 | E. R. Hillje, *Entry Aerodynamics at Lunar Return Conditions Obtained from the Flight of Apollo 4 (AS-501)*, NASA, Oct 1969 ([NTRS 19690029435](https://ntrs.nasa.gov/api/citations/19690029435/downloads/19690029435.pdf)), symbols list | CM reference area 129.35 ft² |
+| SP4029 | (already listed above) Selected Mission Weights, Timeline | CM weights at entry, drogue, main deploy, landing; drogue and splashdown GETs |
+
 | TND6846 | F. V. Bennett, *Apollo Experience Report: Mission Planning for Lunar Module Descent and Ascent*, NASA TN D-6846, 1972 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa-tnd-6846pt.1.pdf)), pp. 13–14, fig. 14 | ascent targets and guidance description |
 | FG | MSC, *Mission F and G Lunar Orbit, vol. 1: Techniques*, 1969 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/afj/ap10fj/pdf/19750065857_mission-f+g-lunar-orbit-vol1-techniques-19690507.pdf)), sec. 2 p. 2-6, sec. 4.10, 4.13, 4.15 | rendezvous planning rules |
 | PK | NASA, *Apollo 11 Press Kit*, 1969 ([pdf](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/A11_PressKit.pdf)) | APS and SPS thrust; planned rendezvous (15 n mi, 26.6°) |
@@ -148,6 +160,20 @@ extracted).
 
 | Item | Value or equation | Source | Where used |
 |---|---|---|---|
+| Entry guidance (all phases) and constants | `docs/derivation_2C_entry.md` §5 | COMANCHE055 (reconstruction: fixed-point scalings removed by hand, see §5.9 for differences) | `mission/entry_guidance.py` |
+| LAD, LOD | 0.30, 0.18 | COMANCHE055 lexicon nominal values (Apollo 11 pad loads not found) | `entry_guidance.py`, `phases/entry.py` |
+| Roll DAP limits | 9.1 deg/s², 20 deg/s, 2 s roll period, 0.1 s DAP cycle | COMANCHE055 DAP comments | `phases/entry.py` `RollLoop` |
+| CM trim L/D | 0.282 | 70FM30 §4 | `mission/aero.py` |
+| CM reference area | 129.35 ft² (12.017 m²) | HILLJE69 | `mission/aero.py` |
+| CM trim drag coefficient | 1.29, constant | [UNVERIFIED: from model knowledge] | `mission/aero.py` |
+| Point-mass lift/drag equations, bank-angle geometry | `docs/derivation_2C_entry.md` §1 | [UNVERIFIED: from model knowledge] standard result | `mission/aero.py` |
+| Atmosphere | U.S. Standard Atmosphere 1976 (layers to 86 km, tabulated densities 86–150 km) | [UNVERIFIED: from model knowledge] | `mission/atmosphere.py` |
+| Drogue parachutes | 2 × 16.5 ft, C_D0 0.55, deploy 24,000 ft | [UNVERIFIED: from model knowledge] | `mission/aero.py` |
+| Main parachutes | 3 × 83.5 ft, C_D0 0.60, deploy 10,000 ft | [UNVERIFIED: from model knowledge]; C_D0 chosen so the sea-level descent rate is about 31 ft/s, itself [UNVERIFIED] | `mission/aero.py` |
+| Mean Earth radius for distances | 6,371,008.8 m | [UNVERIFIED: from model knowledge] | `phases/entry.py` miss and range metrics |
+| Splashdown target | 13.32° N, 169.17° W | 70FM30 §6.1 | `phases/entry.py` |
+| Historical comparison values | `ENTRY_HISTORY` in `phases/entry.py` | 70FM30 and SP4029, section per value | metrics, derivation §7 |
+
 | APS thrust | 3,500 lbf = 15,568.8 N, constant, not throttleable | PK; TND6846 p. 13 | `lm_ascent.APS_THRUST_N` |
 | APS effective Isp | Δv / (g0 ln(m0/mf)) with SP-4029 ascent Δv 6,070.1 ft/s, 10,776.6 → 5,928.6 lb: 315.7 s | derived from SP4029 | `lm_ascent.APS_ISP_S` |
 | Insertion targets | 60,000 ft altitude, 32.2 ft/s radial rate, 5,535.6 ft/s inertial speed, CSM plane | TND6846 pp. 13–14, fig. 14 | `lm_ascent.insertion_targets` |

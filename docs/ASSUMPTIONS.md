@@ -246,6 +246,37 @@ M12. **No Monte Carlo or dispersion runs** for the full mission (Brad,
     2026-12-17). The descent Monte Carlo from the earlier study stays as it
     is.
 
+## Mission 2C: entry and splashdown (`mission/phases/entry.py`)
+
+E1. **3-DOF trimmed CM.** Point mass with drag and lift; the only control is
+    the bank angle. No attitude dynamics, trim-angle variation or RCS
+    propellant use.
+E2. **Constant aerodynamic coefficients.** C_D 1.29 [UNVERIFIED] and L/D 0.282
+    (Apollo 11 hypersonic, 70-FM-30) at all Mach numbers. This is the main
+    simplification affecting the subsonic part of the trajectory.
+E3. **Atmosphere.** U.S. Standard Atmosphere 1976, no winds, rotating with
+    the Earth. The 1970 reconstruction used a 30° N January atmosphere.
+E4. **Perfect navigation.** The guidance receives the true state and the
+    true sensed acceleration every 2 s; no IMU errors, no AVERAGE G, no D
+    smoothing.
+E5. **Parachutes.** Instant full inflation at the deploy altitudes, no
+    reefing, drag only; drogues released at main deploy. Opening loads in the
+    results are artifacts and are not reported as results.
+E6. **Roll loop.** Rate (20 deg/s) and acceleration (9.1 deg/s²) limited
+    tracking of the bank command every 0.1 s, shortest path unless the
+    guidance asks to roll over the top. No deadbands or jet logic.
+E7. **Mass.** Constant during the guided stage; at drogue deploy, main deploy
+    and splashdown the CM mass steps down by the SP-4029 weight differences.
+    Bookkeeping, not modelled physics.
+E8. **Guidance pad loads.** LAD 0.30 and LOD 0.18 are the flight program's
+    nominal values; Apollo 11's loaded values were not found.
+E9. **Other vehicles at EI.** Any vehicle other than the CM in the start
+    state (e.g. the SM) is dropped at EI with an event; its own entry and
+    breakup are not simulated.
+E10. **Target.** 13.32° N, 169.17° W on the WGS-84 ellipsoid (70-FM-30),
+    rotated with the Earth by the guidance's own time-to-go estimate, as in
+    the flight program.
+
 ## Mission 2B (lunar surface, LM ascent, rendezvous, post-docking, TEI)
 
 Derivation and equations: `docs/derivation_2B_lm_ascent_rendezvous_tei.md`.
