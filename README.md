@@ -23,6 +23,18 @@ a branch, `main`, `/ (root)`) at <https://bgroneck.github.io/apollo-11-simulatio
 `index.html` is the landing page, `_config.yml` leaves source code out of the site,
 and Pages renders the Markdown reports and docs to HTML. A push to `main` updates it.
 
+## Commit hashes in the results
+
+The commit history was rewritten on 2026-12-21 to change commit author
+addresses; file contents and results did not change. Results and reports
+generated before then cite the old hashes:
+
+| Hash in results | Commit in this repository | Used for |
+|---|---|---|
+| `a3a7f04` | `8ef0afa` | descent Monte Carlo, report and viewer |
+| `314b2ec` | `6d7ba90` | `results/nominal.json` |
+| `d4e3fd5` | `be5105f` | full mission data file, report and walkthrough |
+
 ## Run everything from a clean checkout
 
 ```bash
