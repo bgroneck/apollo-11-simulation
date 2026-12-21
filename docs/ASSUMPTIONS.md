@@ -242,7 +242,7 @@ M11. **Constructed reference states.** `touchdown_state()` places the CSM
     backwards without the 4.8 ft/s midcourse correction. Both exist only so
     phases 2A/2B/2C can be developed in parallel; Phase 3 replaces them
     with the chained mission.
-M12. **No Monte Carlo or dispersion runs** for the full mission (Brad,
+M12. **No Monte Carlo or dispersion runs** for the full mission (project owner,
     2026-12-17). The descent Monte Carlo from the earlier study stays as it
     is.
 
@@ -368,7 +368,7 @@ T10. **Lunar altitudes** are above R_MOON = 1,737.4 km; NASA tables use the
 
 ## Mission 3 (full chain, powered-descent adapter; `mission/full_run.py`, `mission/phases/descent_adapter.py`)
 
-P1. **One nominal chain, no dispersions** (Brad's instruction; M12). All phase options at their defaults;
+P1. **One nominal chain, no dispersions** (project owner's instruction; M12). All phase options at their defaults;
     nothing was tuned in Phase 3.
 P2. **Descent dynamics** are the `descent/` package's: spherical Moon in the rotating site frame L with
     the IAU spin vector at PDI held constant for the ~11.5 min descent; no Earth or Sun perturbation.

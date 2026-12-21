@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Apollo 11 mission simulation: interactive walkthrough, lunar lander minigame, and a comparison of Apollo-style and convex descent guidance.">
+<title>Apollo 11 mission simulation and lunar descent guidance</title>
+<style>
+body { font-family: Georgia, "Times New Roman", serif; color: #111; background: #fff; margin: 1.5em auto; max-width: 760px; padding: 0 1em; line-height: 1.45; }
+h1 { font-size: 1.5em; margin-bottom: 0.3em; }
+h2 { font-size: 1.15em; margin: 1.5em 0 0.2em; }
+p { margin: 0.4em 0; }
+a { color: #1a4f8b; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid #999; margin: 0.6em 0; }
+footer { margin-top: 2em; padding-top: 0.6em; border-top: 1px solid #ccc; font-size: 0.9em; color: #333; }
+</style>
+</head>
+<body>
+<h1>Apollo 11 mission simulation and lunar descent guidance</h1>
+<p>A simulation of an Apollo 11-style mission from launch to splashdown, shown next to the historical
+record, and a study comparing Apollo-style lunar descent guidance with modern convex-optimization guidance.</p>
+
+<h2><a href="interactive/mission.html">Mission walkthrough</a></h2>
+<p>Play the mission from the pad to the Pacific, with a 3D view, a close-up of each phase, the event
+timeline, and notes on how guidance, navigation and control worked. The page is about 1.8 MB and is
+easiest to use on a computer screen.</p>
+
+<h2><a href="interactive/lander_game.html">Lander minigame</a></h2>
+<p>Fly the final descent yourself, from about 2.2 km up to touchdown. Use a keyboard, or the on-screen
+buttons on a touch screen.</p>
+<a href="interactive/lander_game.html"><img src="interactive/lander_game.png" width="1102" height="641" alt="The lander minigame after a touchdown, with the lunar module on the surface and flight data around it"></a>
+
+<h2><a href="interactive/index.html">Descent guidance viewer</a></h2>
+<p>Compare simulated descents flown by the reconstructed Apollo-style law and the convex
+minimum-propellant law.</p>
+
+<h2>Reports</h2>
+<ul>
+<li><a href="report/mission/index.html">Full mission: simulation results against history</a></li>
+<li><a href="report/index.html">Apollo-style against convex descent guidance</a></li>
+<li><a href="docs/SOURCES.html">Sources and unverified values</a>, <a href="docs/ASSUMPTIONS.html">assumptions</a></li>
+</ul>
+
+<h2>What is and is not historical</h2>
+<p>The guidance laws are reconstructions or simplifications, not the flight software, except that the
+entry guidance was rebuilt from the published Apollo 11 command module program listing. Some vehicle and
+scenario numbers have not been checked against a source and are marked UNVERIFIED in the reports.</p>
+
+<footer>Source code and instructions for running the simulations:
+<a href="https://github.com/bgroneck/apollo-11-simulation">GitHub repository</a>.
+This is an independent project and is not affiliated with NASA.</footer>
+</body>
+</html>

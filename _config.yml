@@ -1,0 +1,15 @@
+# GitHub Pages (Jekyll) settings: publish from branch main, folder / (root).
+# index.html is the landing page; the Markdown reports and docs are rendered to HTML.
+title: Apollo 11 mission simulation and lunar descent guidance
+description: Interactive walkthrough, lander minigame and simulation reports
+exclude:   # source code and inputs that are not pages (still in the repository)
+  - /descent/
+  - /mission/
+  - /scripts/
+  - /tests/
+  - /results/
+  - /interactive/src/
+  - /interactive/vendor/
+  - /report/mission/index_template.md
+  - /pyproject.toml
+  - /requirements.txt

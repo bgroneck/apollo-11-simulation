@@ -15,6 +15,7 @@ p.note { font-size: 0.9em; color: #333; }
 #view { display: block; width: 100%; background: #000; border: 1px solid #999; }
 #touch { position: absolute; left: 0; right: 0; bottom: 0; display: none; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px; pointer-events: none; }
 #touch .mid { justify-content: center; }
+@media (max-width: 700px) { table { display: block; overflow-x: auto; } }
 @media (max-width: 700px) { #touch .mid { order: -1; width: 100%; } #touch button { min-width: 64px; } }
 #touch .grp { display: flex; gap: 8px; pointer-events: auto; }
 #touch button { font: 15px monospace; color: #eee; background: rgba(40,40,40,0.75); border: 1px solid #888; border-radius: 4px; min-width: 58px; min-height: 48px; }

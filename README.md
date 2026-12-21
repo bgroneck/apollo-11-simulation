@@ -16,6 +16,13 @@ No primary source documents were available: the Apollo-style law is a
 reconstruction with designed targets, and every vehicle and scenario number
 is an UNVERIFIED placeholder (`docs/SOURCES.md`).
 
+## Website
+
+GitHub Pages serves the repository root of `main` (Settings > Pages > Deploy from
+a branch, `main`, `/ (root)`) at <https://bgroneck.github.io/apollo-11-simulation/>.
+`index.html` is the landing page, `_config.yml` leaves source code out of the site,
+and Pages renders the Markdown reports and docs to HTML. A push to `main` updates it.
+
 ## Run everything from a clean checkout
 
 ```bash
